@@ -1,5 +1,5 @@
 MG.mk({
-  id: 'ebo', title: 'Fiebre y sangrado en un viajero que regresó de una zona de brote', area: 'uci', group: 'arbo', diff: 4, lethal: true, org: 'Ébola',
+  id: 'ebo', title: 'Fiebre y sangrado en un viajero que regresó de una zona de brote', area: 'uci', group: 'hemo', diff: 4, lethal: true, org: 'Ébola',
   cats: ['viro', 'diag', 'pato', 'trat'],
   pt: { name: 'Samuel Okoye', age: '38 años · varón', reason: 'fiebre, vómito y sangrado de encías', room: 'uci', mood: 'crit', fx: ['pale'], look: { age: 'adult', sex: 'm', skin: 4, hair: '#111', style: 'short', shirt: '#9bb6d4', gown: true } },
   v: { g: [78, 124, 80, 16, 98, 36.8], b: [112, 96, 60, 24, 95, 39.4], w: [128, 80, 50, 28, 91, 39.8], c: [148, 60, 36, 34, 84, 35.4] },

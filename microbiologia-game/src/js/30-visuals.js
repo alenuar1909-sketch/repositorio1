@@ -146,6 +146,15 @@
     } else if (k === 'tricrom') {
       bg = '#d6e8de'; for (let i = 0; i < 34; i++) g += `<circle cx="${r() * 300}" cy="${r() * 300}" r="${2 + r() * 5}" fill="#9fc6b3" opacity=".6"/>`;
       for (let i = 0; i < 22; i++) { const x = 20 + r() * 260, y = 20 + r() * 260; g += `<ellipse cx="${x}" cy="${y}" rx="7" ry="4.6" fill="#ffd6dc" stroke="#d11d63" stroke-width="1.6" transform="rotate(${r() * 180} ${x} ${y})"/><path d="M${x - 4} ${y} h8" stroke="#d11d63" stroke-width="1.4" transform="rotate(${r() * 180} ${x} ${y})"/>`; }
+    } else if (k === 'plasmo') {
+      bg = '#f4e0dc'; for (let i = 0; i < 54; i++) { const x = 14 + r() * 272, y = 14 + r() * 272, inf = i % 4 === 0; g += `<circle cx="${x}" cy="${y}" r="13" fill="#e9a7a2" stroke="#c96a68" stroke-width="1.2"/>`; if (inf) g += `<circle cx="${x - 2}" cy="${y}" r="5.5" fill="none" stroke="#5a3d9a" stroke-width="2.2"/><circle cx="${x + 3}" cy="${y - 3}" r="2" fill="#5a3d9a"/>`; }
+      g += `<ellipse cx="220" cy="236" rx="10" ry="30" fill="#bda3d9" stroke="#5a3d9a" stroke-width="2" transform="rotate(35 220 236)"/>`;
+    } else if (k === 'afb') {
+      bg = '#cfe0f0'; for (let i = 0; i < 40; i++) g += `<circle cx="${r() * 300}" cy="${r() * 300}" r="${2 + r() * 4}" fill="#a9c4de" opacity=".7"/>`;
+      for (let i = 0; i < 16; i++) { const x = 30 + r() * 240, y = 30 + r() * 240; g += `<rect x="${x}" y="${y}" width="20" height="5" rx="2.5" fill="#d0202e" transform="rotate(${r() * 180} ${x} ${y})"/>`; }
+    } else if (k === 'dark') {
+      bg = '#07090c'; for (let i = 0; i < 3; i++) { const x = 60 + i * 80 + r() * 30, y = 90 + r() * 110; let d = `M${x} ${y}`; for (let j = 1; j <= 8; j++) d += ` q${j % 2 ? 6 : -6} -8 ${12} 0`; g += `<path d="${d}" fill="none" stroke="#f1f5f9" stroke-width="2.6" stroke-linecap="round" transform="rotate(${r() * 60 - 30} ${x + 50} ${y})"/>`; }
+      for (let i = 0; i < 30; i++) g += `<circle cx="${r() * 300}" cy="${r() * 300}" r="1.3" fill="#64748b" opacity=".5"/>`;
     } else if (k === 'gram') {
       bg = '#f3ecf1'; const pm = s.pmn || 0; for (let i = 0; i < pm; i++) { const x = 30 + r() * 240, y = 30 + r() * 240; g += `<circle cx="${x}" cy="${y}" r="14" fill="#e9b9d6" stroke="#b97aa4"/><circle cx="${x - 5}" cy="${y}" r="5" fill="#a3417d"/><circle cx="${x + 3}" cy="${y - 5}" r="5" fill="#a3417d"/><circle cx="${x + 6}" cy="${y + 4}" r="5" fill="#a3417d"/>`; }
       const m = s.morph || 'none', col = s.gram === 'neg' ? '#d9457a' : '#4b2b8f';

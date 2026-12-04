@@ -17,7 +17,7 @@
     const el = h('div', { class: 'splash' });
     el.innerHTML = `<div class="sp-bg">${virus}</div>
       <svg class="sp-ecg" viewBox="0 0 800 120" preserveAspectRatio="none"><path d="M0 60 H160 l16 -4 l12 4 H240 l12 8 l12 -62 l14 90 l10 -36 H420 l20 -14 l22 14 H620 l12 8 l12 -62 l14 90 l10 -36 H800" fill="none" stroke="#3df59a" stroke-width="3" stroke-linejoin="round" pathLength="1"/></svg>
-      <div class="sp-in"><div class="sp-cross">${A.icon('cross')}</div><small class="sp-kicker">Simulador clínico de virología y micología</small><h1><span>MICROBIOLOGY</span><em>The Clinical Experience</em></h1>
+      <div class="sp-in"><div class="sp-cross">${A.icon('cross')}</div><small class="sp-kicker">Simulador clínico de microbiología</small><h1><span>MICROBIOLOGY</span><em>The Clinical Experience</em></h1>
       <p class="sp-sub">Atiende pacientes, interroga, pide estudios en el laboratorio, interpreta resultados y decide el tratamiento. Cada decisión tiene consecuencias.</p>
       <div class="sp-btns"></div><small class="sp-foot">${MG.cases.length} casos clínicos · funciona sin conexión · progreso guardado en este dispositivo</small></div>`;
     const bx = el.querySelector('.sp-btns');
@@ -37,7 +37,7 @@
       <div class="hgrid"><section class="card map"><h3>${A.icon('home')} Hospital Universitario «San Mateo»</h3><div class="mapw">${A.hospital()}</div><small class="mut">Toca un servicio para ver sus pacientes.</small></section>
       <section class="card act"><div class="prog"><div class="ring" style="--p:${MG.pct(done, total)}"><b>${MG.pct(done, total)}%</b></div><div><b>${done}/${total} casos</b><small>del temario atendidos</small></div></div>
       <div class="acts"></div></section></div>
-      <section class="card dir"><div class="dirh"><h3>${A.icon('clip')} Directorio de pacientes</h3><div class="chips" role="tablist"></div></div><div class="cases"></div></section>`;
+      <section class="card dir"><div class="dirh"><h3>${A.icon('clip')} Directorio de pacientes</h3><span class="cnt"></span></div><div class="flt"><div class="fl"><label>Servicio</label><div class="chips ar" role="tablist"></div></div><div class="fl"><label>Tema</label><div class="chips gr" role="tablist"></div></div></div><div class="cases"></div></section>`;
     el.querySelector('.pname').addEventListener('change', e => { p.name = e.target.value.trim() || 'Dr./Dra. Residente'; MG.store.save(); });
     el.querySelector('[data-a=snd]').addEventListener('click', () => { p.sound = !p.sound; MG.store.save(); U.go('hub'); });
     el.querySelector('[data-a=set]').addEventListener('click', () => U.go('settings'));
@@ -50,12 +50,17 @@
     /* mapa */
     el.querySelectorAll('.room').forEach(r => { const f = () => { const k = r.dataset.area; if (k === 'lab') U.go('atlas'); else { setFilter(k); el.querySelector('.dir').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; r.addEventListener('click', f); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
     /* directorio */
-    let filter = 'all'; const chips = el.querySelector('.chips'), list = el.querySelector('.cases');
-    function setFilter(f) { filter = f; paint(); }
+    let fa = 'all', fg = 'all'; const chipsA = el.querySelector('.chips.ar'), chipsG = el.querySelector('.chips.gr'), list = el.querySelector('.cases'), cnt = el.querySelector('.cnt');
+    function setFilter(f) { fa = f; paint(); }
+    const match = (c, a, g) => (a === 'all' || c.area === a) && (g === 'all' || c.group === g);
     function paint() {
-      chips.innerHTML = ''; [['all', 'Todos']].concat(Object.entries(MG.meta.areas).map(([k, v]) => [k, v.n])).concat([['mico', 'Micosis'], ['vir', 'Virus']]).forEach(([k, n]) => chips.append(h('button', { class: 'chip' + (filter === k ? ' on' : ''), onclick: () => setFilter(k) }, n)));
+      chipsA.innerHTML = ''; chipsG.innerHTML = '';
+      [['all', 'Todos']].concat(Object.entries(MG.meta.areas).map(([k, v]) => [k, v.n])).forEach(([k, n]) => chipsA.append(h('button', { class: 'chip' + (fa === k ? ' on' : ''), onclick: () => setFilter(k) }, n, h('i', null, MG.cases.filter(c => match(c, k, fg)).length))));
+      [['all', 'Todos los temas']].concat(Object.entries(MG.meta.groups)).filter(([k]) => k === 'all' || MG.cases.some(c => c.group === k)).forEach(([k, n]) => chipsG.append(h('button', { class: 'chip' + (fg === k ? ' on' : ''), onclick: () => { fg = k; paint(); } }, n, h('i', null, MG.cases.filter(c => match(c, fa, k)).length))));
       list.innerHTML = '';
-      MG.cases.filter(c => filter === 'all' || c.area === filter || (filter === 'mico' && c.group === 'mico') || (filter === 'vir' && c.group !== 'mico')).forEach(c => {
+      const shown = MG.cases.filter(c => match(c, fa, fg)); cnt.textContent = shown.length + ' de ' + MG.cases.length + ' casos'; [chipsA, chipsG].forEach(r => { const a = r.querySelector('.on,.active,[aria-selected="true"]'); if (a && r.scrollTo) r.scrollLeft = Math.max(0, a.offsetLeft - 12); });
+      if (!shown.length) list.append(h('p', { class: 'muted' }, 'No hay casos con esta combinación de servicio y tema. Prueba con otro filtro.'));
+      shown.forEach(c => {
         const dn = d.done[c.id], ar = MG.meta.areas[c.area];
         const b = h('button', { class: 'ccard', style: '--ac:' + ar.c, onclick: () => startCase(c.id) }, h('span', { class: 'cc-a' }, ar.n), h('b', null, c.title), h('small', null, MG.meta.groups[c.group] + ' · ' + U.stars(c.diff || 1)),
           dn ? h('span', { class: 'cc-s ' + dn.last }, OC[dn.last].n + ' · ' + dn.acc + ' %') : h('span', { class: 'cc-s new' }, 'Nuevo'));

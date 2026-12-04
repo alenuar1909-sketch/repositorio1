@@ -176,3 +176,6 @@ textarea{width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(
 }
 @media (max-height:520px) and (orientation:landscape){.cgrid{grid-template-rows:minmax(130px,34%) minmax(0,1fr)}.mon .ecg{display:none}}
 .acts.sticky{margin-top:28px}.viswrap{padding-bottom:6px}.vis .cap,.vis figcaption{padding-bottom:4px}
+
+.flt{display:flex;flex-direction:column;gap:8px;margin:2px 0 12px}.fl{display:flex;align-items:center;gap:10px}.fl label{flex:none;width:62px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.fl .chips{flex:1;display:flex;flex-wrap:wrap;gap:6px}.chip i{font-style:normal;font-size:11px;opacity:.7;margin-left:6px;background:rgba(255,255,255,.12);border-radius:8px;padding:0 6px}.chip.on i{background:rgba(0,0,0,.2)}.dirh .cnt{color:var(--mut);font-size:13px}.dirh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media (max-width:640px){.fl{flex-direction:column;align-items:stretch;gap:4px}.fl label{width:auto}.fl .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.fl .chip{flex:none;white-space:nowrap}}

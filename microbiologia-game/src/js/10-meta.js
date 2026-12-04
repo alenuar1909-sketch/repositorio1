@@ -10,8 +10,9 @@ MG.meta.skills = {
 };
 MG.meta.groups = {
   resp: 'Virus respiratorios', gi: 'Virus gastrointestinales', exan: 'Exantemáticos y congénitos', herp: 'Herpesvirus', neuro: 'Neurotropos y priones',
-  arbo: 'Arbovirus y fiebres hemorrágicas', hep: 'Hepatitis virales', vih: 'VIH y VPH', mico: 'Micosis'
+  hemo: 'Fiebres hemorrágicas', arbo: 'Arbovirus', hep: 'Hepatitis virales', vih: 'VIH y VPH', mico: 'Micosis', bact: 'Bacterias', para: 'Parásitos'
 };
+MG.meta.nonViral = ['mico', 'bact', 'para'];
 MG.meta.areas = {
   urg: { n: 'Urgencias', c: '#ff6b6b' }, ce: { n: 'Consulta externa', c: '#2dd4bf' }, ped: { n: 'Pediatría', c: '#fbbf24' },
   hosp: { n: 'Hospitalización', c: '#60a5fa' }, uci: { n: 'Cuidados intensivos', c: '#c084fc' }

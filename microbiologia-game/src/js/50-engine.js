@@ -160,7 +160,7 @@
   };
   E.checkAch = function () {
     const d = S(), done = Object.keys(d.done), st = d.ach._stats || {}, byGroup = g => done.filter(id => { const c = CASE(id); return c && c.group === g; }).length;
-    const virOk = done.filter(id => { const c = CASE(id); return c && c.group !== 'mico' && d.done[id].acc >= 70; }).length;
+    const virOk = done.filter(id => { const c = CASE(id); return c && MG.meta.nonViral.indexOf(c.group) < 0 && d.done[id].acc >= 70; }).length;
     const s = {
       n: done.length, total: MG.cases.length, dxFirst: st.dxFirst || 0, best: d.profile.bestStreak, perfect: st.perfect || 0, virDone: virOk, micDone: byGroup('mico'),
       labGood: d.lab.good, txGood: d.totals.tx[0], rescued: st.rescued || 0, level: MG.meta.levelOf(d.profile.xp)

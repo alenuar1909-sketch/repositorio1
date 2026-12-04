@@ -17,7 +17,7 @@ MG.mk({
   deb: ['VPH: papilomavirus DNA bicatenario sin envoltura; E6 y E7 oncogénicas.', 'Lesión de alto grado en citología con factores de riesgo.', 'E6 degrada p53 y E7 inactiva Rb; la integración viral perpetúa la proliferación.', 'Sin tratamiento del CIN 3 puede progresar a cáncer invasor.', 'Vacunación antes de la exposición y tamizaje con citología o DNA VPH.', 'La biopsia dirigida define el grado de neoplasia intraepitelial.']
 });
 MG.mk({
-  id: 'den', title: 'Fiebre alta con dolor detrás de los ojos tras una picadura', area: 'hosp', group: 'arbo', diff: 3, lethal: true, org: 'Dengue',
+  id: 'den', title: 'Fiebre alta con dolor detrás de los ojos tras una picadura', area: 'hosp', group: 'hemo', diff: 3, lethal: true, org: 'Dengue',
   cats: ['viro', 'diag', 'pato', 'trat'],
   pt: { name: 'Lucía Fernández', age: '22 años · mujer', reason: 'fiebre y dolor muscular', room: 'hosp', mood: 'ill', fx: ['flush'], look: { age: 'adult', sex: 'f', skin: 2, hair: '#2a1a12', style: 'long', shirt: '#8fb2a4' } },
   v: { g: [80, 116, 74, 16, 98, 36.8], b: [108, 108, 70, 20, 98, 39.2], w: [128, 92, 66, 24, 94, 38.0], c: [146, 74, 62, 32, 88, 36.2] },
