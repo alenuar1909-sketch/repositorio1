@@ -1,7 +1,7 @@
 // QA estático de los casos: node tests/qa.js
 global.window = global; global.MG = { cases: [] };
 const fs = require('fs'), path = require('path');
-const dir = path.join(__dirname, '../src/js/data/cases');
+const dir = path.join(__dirname, '../src/js/data/cases'); new Function(fs.readFileSync(path.join(__dirname, '../src/js/45-mk.js'), 'utf8'))();
 fs.readdirSync(dir).sort().forEach(f => { new Function(fs.readFileSync(path.join(dir, f), 'utf8'))(); });
 let issues = 0, longest = 0, total = 0;
 const bad = m => { issues++; console.log('  ✗', m); };
