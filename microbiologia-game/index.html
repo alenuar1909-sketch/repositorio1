@@ -1355,7 +1355,7 @@ MG.mk = function (c) {
       [['all', 'Todos']].concat(Object.entries(MG.meta.areas).map(([k, v]) => [k, v.n])).forEach(([k, n]) => chipsA.append(h('button', { class: 'chip' + (fa === k ? ' on' : ''), onclick: () => setFilter(k) }, n, h('i', null, MG.cases.filter(c => match(c, k, fg)).length))));
       [['all', 'Todos los temas']].concat(Object.entries(MG.meta.groups)).filter(([k]) => k === 'all' || MG.cases.some(c => c.group === k)).forEach(([k, n]) => chipsG.append(h('button', { class: 'chip' + (fg === k ? ' on' : ''), onclick: () => { fg = k; paint(); } }, n, h('i', null, MG.cases.filter(c => match(c, fa, k)).length))));
       list.innerHTML = '';
-      const shown = MG.cases.filter(c => match(c, fa, fg)); cnt.textContent = shown.length + ' de ' + MG.cases.length + ' casos'; [chipsA, chipsG].forEach(r => { const a = r.querySelector('.on,.active,[aria-selected="true"]'); if (a && r.scrollTo) r.scrollLeft = Math.max(0, a.offsetLeft - 12); });
+      const shown = MG.cases.filter(c => match(c, fa, fg)); cnt.textContent = shown.length + ' de ' + MG.cases.length + ' casos'; [chipsA, chipsG].forEach(r => { const a = r.querySelector('.on,.active,[aria-selected="true"]'); if (a && r.scrollTo) r.scrollLeft = Math.max(0, r.scrollLeft + a.getBoundingClientRect().left - r.getBoundingClientRect().left - 8); });
       if (!shown.length) list.append(h('p', { class: 'muted' }, 'No hay casos con esta combinación de servicio y tema. Prueba con otro filtro.'));
       shown.forEach(c => {
         const dn = d.done[c.id], ar = MG.meta.areas[c.area];
