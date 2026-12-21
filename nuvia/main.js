@@ -1,0 +1,104 @@
+/* nuvia: menú, ejemplos y animaciones.
+   Todo el contenido vive en el HTML: si este archivo o GSAP fallan, la página se sigue leyendo. */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const animar = window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Menú */
+  const boton = $('.abrir'), panel = $('.panel'), velo = $('.velo');
+  const fondo = $$('main, .pie, .flotante, .saltar, .barra .logo');
+  const abierto = () => boton.getAttribute('aria-expanded') === 'true';
+
+  function menu(abrir, devolverFoco = true) {
+    boton.setAttribute('aria-expanded', abrir);
+    boton.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+    panel.classList.toggle('abierto', abrir);
+    velo.classList.toggle('abierto', abrir);
+    document.documentElement.classList.toggle('menu-abierto', abrir);
+    fondo.forEach(e => { e.inert = abrir; });
+    if (abrir) $('a', panel).focus();
+    else if (devolverFoco) boton.focus();
+  }
+  boton.addEventListener('click', () => menu(!abierto()));
+  velo.addEventListener('click', () => menu(false));
+  document.addEventListener('keydown', e => {
+    if (!abierto()) return;
+    if (e.key === 'Escape') return menu(false);
+    if (e.key !== 'Tab') return;
+    const foco = [boton, ...$$('a', panel)];
+    const i = foco.indexOf(document.activeElement);
+    e.preventDefault();
+    foco[(i + (e.shiftKey ? -1 : 1) + foco.length) % foco.length].focus();
+  });
+  // Al volver con el botón "atrás" el menú no debe seguir abierto
+  addEventListener('pageshow', e => { if (e.persisted && abierto()) menu(false, false); });
+
+  /* Ejemplos: los enlaces se vuelven pestañas */
+  const lista = $('.giros');
+  if (lista) {
+    const tabs = $$('a', lista);
+    lista.setAttribute('role', 'tablist');
+    const elegir = (tab, foco) => {
+      tabs.forEach(t => {
+        const si = t === tab, demo = $(t.hash);
+        t.setAttribute('aria-selected', si);
+        t.tabIndex = si ? 0 : -1;
+        demo.classList.toggle('activa', si);
+        if (si && foco && animar) gsap.fromTo(demo.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4, stagger: .06, clearProps: 'all' });
+      });
+      if (foco) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      const demo = $(t.hash);
+      t.setAttribute('role', 'tab');
+      t.setAttribute('aria-controls', demo.id);
+      demo.setAttribute('role', 'tabpanel');
+      demo.setAttribute('aria-labelledby', t.id);
+      t.addEventListener('click', e => { e.preventDefault(); elegir(t, true); });
+      t.addEventListener('keydown', e => {
+        const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (e.key === ' ') { e.preventDefault(); elegir(t, true); }
+        if (n === undefined) return;
+        e.preventDefault();
+        elegir(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+    elegir(tabs.find(t => t.hash === location.hash) || tabs[0]);
+  }
+
+  /* El enlace al aviso de privacidad lo abre */
+  const abrirAviso = () => { if (location.hash === '#privacidad') { const a = $('#privacidad'); if (a) a.open = true; } };
+  abrirAviso();
+  addEventListener('hashchange', abrirAviso);
+
+  if (!animar || !('IntersectionObserver' in window)) return;
+
+  /* Avisa una sola vez cuando el elemento entra en pantalla */
+  const alVer = (elementos, hacer, umbral) => {
+    const ojo = new IntersectionObserver(vistos => vistos.forEach(v => {
+      if (v.isIntersecting) { ojo.unobserve(v.target); hacer(v.target); }
+    }), { threshold: umbral });
+    elementos.forEach(e => ojo.observe(e));
+  };
+
+  /* Entradas suaves: solo lo que aún no está a la vista */
+  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight);
+  gsap.set(porEntrar, { opacity: 0, y: 24 });
+  alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', clearProps: 'opacity,transform' }), 0);
+
+  /* Chat: pregunta, "escribiendo" y respuesta */
+  const chat = $('.chat');
+  if (chat && chat.getBoundingClientRect().top > innerHeight * .6) {
+    const pregunta = $('.cliente', chat), respuesta = $('.turno .burbuja', chat), puntos = $('.escribiendo', chat);
+    gsap.set([pregunta, respuesta], { opacity: 0, y: 16 });
+    alVer([chat], () => {
+      gsap.timeline({ defaults: { duration: .35, ease: 'power2.out' } })
+        .to(pregunta, { opacity: 1, y: 0 }, .2)
+        .to(puntos, { opacity: 1, duration: .2 }, '+=.4')
+        .to($$('i', puntos), { y: -5, duration: .22, stagger: .12, repeat: 1, yoyo: true, ease: 'sine.inOut' })
+        .to(puntos, { opacity: 0, duration: .15 })
+        .to(respuesta, { opacity: 1, y: 0 }, '<.05');
+    }, .5);
+  }
+})();
