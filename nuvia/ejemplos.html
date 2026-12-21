@@ -38,10 +38,10 @@
 <nav class="panel" id="menu" aria-label="Menú principal">
     <ul>
       <li><a href="index.html">Inicio</a></li>
-      <li><a href="servicios.html">Servicios</a></li>
-      <li><a href="ejemplos.html" aria-current="page">Ejemplos</a></li>
-      <li><a href="proceso.html">Cómo trabajamos</a></li>
-      <li><a href="contacto.html">Contacto</a></li>
+      <li><a href="index.html#servicios">Servicios</a></li>
+      <li class="sub"><a href="ejemplos.html" aria-current="page">Ejemplos</a></li>
+      <li><a href="index.html#como-trabajamos">Cómo trabajamos</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
     </ul>
     <a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20un%20negocio%20y%20quiero%20info"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>WhatsApp</a>
 </nav>
@@ -51,64 +51,45 @@
 <section class="portada">
   <div class="ancho">
     <h1>Mira cómo quedaría tu negocio<span class="punto">.</span></h1>
-    <p class="tenue">Elige un giro. Las marcas son ficticias.</p>
+    <p class="tenue">Ábrelas y recórrelas. Las marcas son ficticias.</p>
   </div>
 </section>
 
 <section class="seccion claro" aria-label="Ejemplos por giro">
   <div class="ancho">
+    <div class="sitios">
+      <article class="tarjeta sitio entra">
+        <a class="vista" href="https://indigo-crane-211821.hostingersite.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <img src="assets/elite-dental.webp" width="1200" height="750" alt="" fetchpriority="high" decoding="async">
+          <img class="cel" src="assets/elite-dental-celular.webp" width="360" height="779" alt="" loading="lazy" decoding="async">
+        </a>
+        <p class="etiqueta">Demo</p>
+        <h2>Élite Dental</h2>
+        <p class="tenue">Clínica dental. Tratamientos, resultados y citas.</p>
+        <a class="enlace" href="https://indigo-crane-211821.hostingersite.com/" target="_blank" rel="noopener">Abrir Élite Dental<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="oculto"> (se abre en otra pestaña)</span></a>
+      </article>
+      <article class="tarjeta sitio entra">
+        <a class="vista" href="https://lemonchiffon-mallard-336855.hostingersite.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <img src="assets/casa-nopal.webp" width="1200" height="750" alt="" loading="lazy" decoding="async">
+          <img class="cel" src="assets/casa-nopal-celular.webp" width="360" height="779" alt="" loading="lazy" decoding="async">
+        </a>
+        <p class="etiqueta">Demo</p>
+        <h2>Casa Nopal</h2>
+        <p class="tenue">Restaurante. Menú, galería y reservaciones.</p>
+        <a class="enlace" href="https://lemonchiffon-mallard-336855.hostingersite.com/" target="_blank" rel="noopener">Abrir Casa Nopal<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="oculto"> (se abre en otra pestaña)</span></a>
+      </article>
+    </div>
+    <h2 class="mas-giros">Más giros</h2>
     <div class="giros" aria-label="Giro del negocio">
-      <a id="ver-dentista" href="#dentista">Dentista</a>
-      <a id="ver-restaurante" href="#restaurante">Restaurante</a>
       <a id="ver-salon" href="#salon">Salón de eventos</a>
       <a id="ver-taller" href="#taller">Taller mecánico</a>
       <a id="ver-estetica" href="#estetica">Estética</a>
       <a id="ver-veterinaria" href="#veterinaria">Veterinaria</a>
     </div>
-    <div class="tarjeta demo activa" id="dentista" style="--fondo:#DDF3F5;--tinta:#0E4A57;--acento:#0E6E80">
+    <div class="tarjeta demo activa" id="salon" style="--fondo:#E3EDDD;--tinta:#1F3B2D;--acento:#2F6B4A">
       <div class="info">
         <p class="etiqueta">Demo</p>
-        <h2>Sonrisa Norte</h2>
-        <p class="tenue">Dentista. Citas y precios a la vista.</p>
-        <div class="mensajes">
-          <p class="burbuja cliente"><span class="oculto">Cliente: </span>¿Atienden los sábados?</p>
-          <p class="burbuja"><span class="oculto">Respuesta: </span>¡Hola! Sí, de 9:00 a 2:00. ¿Te agendo este sábado?</p>
-        </div>
-      </div>
-      <div class="tel" role="img" aria-label="Página web de ejemplo de Sonrisa Norte: Tu sonrisa, sin vueltas.">
-        <span class="marca">Sonrisa Norte</span>
-        <svg viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="98" r="78" fill="#BFE5E9"/><path d="M150 52c-14-10-44-12-50 14-5 24 8 38 12 58 3 16 5 32 14 32 11 0 9-34 24-34s13 34 24 34c9 0 11-16 14-32 4-20 17-34 12-58-6-26-36-24-50-14z" fill="#fff"/><path d="M200 66c-6-26-36-24-50-14 24-4 34 12 30 36-3 20-12 40-6 68 9 0 11-16 14-32 4-20 17-34 12-58z" fill="#E3F2F4"/><path d="M114 74c2-8 8-12 15-12" stroke="#BFE5E9" stroke-width="6" stroke-linecap="round" fill="none"/><path d="m228 38 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#0E6E80"/><path d="m66 112 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#0E6E80"/></svg>
-        <span class="cuerpo">
-          <span class="lema">Tu sonrisa, sin vueltas</span>
-          <span class="cta">Agendar cita</span>
-          <span class="fila"><span>Limpieza</span><span>45 min</span></span><span class="fila"><span>Resinas</span><span>30 min</span></span>
-        </span>
-      </div>
-    </div>
-    <div class="tarjeta demo" id="restaurante" style="--fondo:#FFE3C2;--tinta:#5A1F12;--acento:#B5381B">
-      <div class="info">
-        <p class="etiqueta">Demo</p>
-        <h2>La Cazuela de Lola</h2>
-        <p class="tenue">Restaurante. Menú, horario y reservaciones.</p>
-        <div class="mensajes">
-          <p class="burbuja cliente"><span class="oculto">Cliente: </span>¿Abren hoy en la noche?</p>
-          <p class="burbuja"><span class="oculto">Respuesta: </span>¡Hola! Sí, cerramos a las 11:00. ¿Te aparto una mesa?</p>
-        </div>
-      </div>
-      <div class="tel" role="img" aria-label="Página web de ejemplo de La Cazuela de Lola: Guisos de olla, todos los días.">
-        <span class="marca">La Cazuela de Lola</span>
-        <svg viewBox="0 0 300 180" aria-hidden="true"><path d="M0 142h300v38H0z" fill="#B5381B"/><path d="M118 60c-10-12 10-18 0-32M150 56c-10-12 10-18 0-32M182 60c-10-12 10-18 0-32" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M66 92H48a12 12 0 0 0 0 24h24M234 92h18a12 12 0 0 1 0 24h-24" fill="none" stroke="#5A1F12" stroke-width="9"/><path d="M62 84h176c0 46-26 72-60 72h-56c-34 0-60-26-60-72z" fill="#8A3017"/><path d="M196 84h42c0 46-26 72-60 72h-20c26-8 38-36 38-72z" fill="#5A1F12"/><ellipse cx="150" cy="84" rx="88" ry="14" fill="#5A1F12"/><ellipse cx="150" cy="85" rx="76" ry="9" fill="#E8743B"/><circle cx="126" cy="84" r="5" fill="#fff"/><circle cx="146" cy="88" r="4" fill="#6FA13B"/><circle cx="170" cy="83" r="5" fill="#6FA13B"/><path d="M84 112l12 14 12-14 12 14 12-14 12 14 12-14" fill="none" stroke="#FFC46B" stroke-width="5" stroke-linejoin="round"/></svg>
-        <span class="cuerpo">
-          <span class="lema">Guisos de olla, todos los días</span>
-          <span class="cta">Apartar mesa</span>
-          <span class="fila"><span>Mole de olla</span><span>$140</span></span><span class="fila"><span>Pozole rojo</span><span>$120</span></span>
-        </span>
-      </div>
-    </div>
-    <div class="tarjeta demo" id="salon" style="--fondo:#E3EDDD;--tinta:#1F3B2D;--acento:#2F6B4A">
-      <div class="info">
-        <p class="etiqueta">Demo</p>
-        <h2>Jardín Encino Azul</h2>
+        <h3>Jardín Encino Azul</h3>
         <p class="tenue">Salón de eventos. Fotos, capacidad y fechas.</p>
         <div class="mensajes">
           <p class="burbuja cliente"><span class="oculto">Cliente: </span>¿Para cuántas personas es?</p>
@@ -128,7 +109,7 @@
     <div class="tarjeta demo" id="taller" style="--fondo:#FFD84D;--tinta:#22262B;--acento:#22262B">
       <div class="info">
         <p class="etiqueta">Demo</p>
-        <h2>Taller Rueda Fija</h2>
+        <h3>Taller Rueda Fija</h3>
         <p class="tenue">Taller mecánico. Servicios, horario y ubicación.</p>
         <div class="mensajes">
           <p class="burbuja cliente"><span class="oculto">Cliente: </span>¿Hacen cambio de aceite?</p>
@@ -148,7 +129,7 @@
     <div class="tarjeta demo" id="estetica" style="--fondo:#F7D9E0;--tinta:#5B1A36;--acento:#9C2F5B">
       <div class="info">
         <p class="etiqueta">Demo</p>
-        <h2>Estudio Alma Rosa</h2>
+        <h3>Estudio Alma Rosa</h3>
         <p class="tenue">Estética. Servicios, precios y citas.</p>
         <div class="mensajes">
           <p class="burbuja cliente"><span class="oculto">Cliente: </span>¿Tienen lugar mañana?</p>
@@ -168,7 +149,7 @@
     <div class="tarjeta demo" id="veterinaria" style="--fondo:#CFE6FF;--tinta:#17335C;--acento:#1F5FBF">
       <div class="info">
         <p class="etiqueta">Demo</p>
-        <h2>Patas y Compañía</h2>
+        <h3>Patas y Compañía</h3>
         <p class="tenue">Veterinaria. Vacunas, consultas y urgencias.</p>
         <div class="mensajes">
           <p class="burbuja cliente"><span class="oculto">Cliente: </span>¿Vacunan cachorros?</p>
@@ -190,15 +171,15 @@
 </section>
 
 <div class="siguiente">
-  <div class="ancho"><a class="boton" href="proceso.html">Ver cómo trabajamos<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="ancho"><a class="boton" href="index.html#como-trabajamos">Ver cómo trabajamos<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div>
 </main>
 
 <footer class="pie">
   <div class="ancho">
     <a class="logo" href="index.html" aria-label="nuvia, ir a Inicio">nuvia<i></i></a>
-    <p class="tenue">Páginas web y respuestas automáticas. Querétaro, México.</p>
-    <p class="tenue"><a href="contacto.html#privacidad">Aviso de privacidad</a></p>
+    <p class="tenue">Páginas web y respuestas automáticas.</p>
+    <p class="tenue"><a href="index.html#privacidad">Aviso de privacidad</a></p>
   </div>
 </footer>
 <a class="flotante" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20un%20negocio%20y%20quiero%20info" aria-label="Escríbenos por WhatsApp"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg></a>

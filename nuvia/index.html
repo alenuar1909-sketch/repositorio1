@@ -22,12 +22,22 @@
 <link rel="preload" href="assets/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+(d=>{
+  d.add('js');
+  // La entrada animada sale al llegar o recargar, no al volver desde Ejemplos
+  const n=(performance.getEntriesByType('navigation')[0]||{}).type;
+  const interna=document.referrer.startsWith(location.origin+'/');
+  if(!location.hash&&n!=='back_forward'&&(n==='reload'||!interna)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.add('intro');
+})(document.documentElement.classList)
+</script>
 <script src="assets/gsap.min.js" defer></script>
 <script src="main.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<div class="entrada" aria-hidden="true"><span class="logo">n<span>uvia</span><i></i></span></div>
 
 <header class="barra">
   <div class="ancho">
@@ -37,18 +47,18 @@
 </header>
 <nav class="panel" id="menu" aria-label="Menú principal">
     <ul>
-      <li><a href="index.html" aria-current="page">Inicio</a></li>
-      <li><a href="servicios.html">Servicios</a></li>
-      <li><a href="ejemplos.html">Ejemplos</a></li>
-      <li><a href="proceso.html">Cómo trabajamos</a></li>
-      <li><a href="contacto.html">Contacto</a></li>
+      <li><a href="#inicio" aria-current="page">Inicio</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li class="sub"><a href="ejemplos.html">Ejemplos</a></li>
+      <li><a href="#como-trabajamos">Cómo trabajamos</a></li>
+      <li><a href="#contacto">Contacto</a></li>
     </ul>
     <a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20un%20negocio%20y%20quiero%20info"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>WhatsApp</a>
 </nav>
 <div class="velo"></div>
 
 <main id="contenido" tabindex="-1">
-<section class="portada">
+<section class="portada" id="inicio">
   <div class="ancho">
     <h1>Que te encuentren. Y que nadie se quede sin respuesta<span class="punto">.</span></h1>
     <p class="tenue">Páginas web y respuestas automáticas de WhatsApp e Instagram para negocios en Querétaro.</p>
@@ -56,32 +66,7 @@
   </div>
 </section>
 
-<section class="seccion claro" aria-label="Conoce nuvia">
-  <div class="ancho accesos">
-    <a class="tarjeta acceso entra" href="servicios.html">
-      <h2>Servicios</h2>
-      <p class="tenue">Qué hacemos y cuánto cuesta</p>
-      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="8" y="14" width="64" height="52" rx="8"/><path d="M8 28h64M18 42h26M18 52h16"/><circle class="p" cx="58" cy="50" r="6"/></svg>
-    </a>
-    <a class="tarjeta acceso entra" href="ejemplos.html">
-      <h2>Ejemplos</h2>
-      <p class="tenue">Mira cómo quedaría tu negocio</p>
-      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="22" y="6" width="36" height="68" rx="8"/><path d="M30 18h20v18H30zM30 46h20M30 54h10"/><circle class="p" cx="47" cy="62" r="6"/></svg>
-    </a>
-    <a class="tarjeta acceso entra" href="proceso.html">
-      <h2>Cómo trabajamos</h2>
-      <p class="tenue">4 pasos sencillos</p>
-      <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M10 62h12V48h16V34h16V20h6"/><path d="M10 74h60"/><circle class="p" cx="67" cy="20" r="6"/></svg>
-    </a>
-    <a class="tarjeta acceso entra" href="contacto.html">
-      <h2>Contacto</h2>
-      <p class="tenue">Escríbenos</p>
-      <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 12h40a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H34L20 68V56a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z"/><path d="M24 30h32M24 41h14"/><circle class="p" cx="54" cy="42" r="6"/></svg>
-    </a>
-  </div>
-</section>
-
-<section class="seccion" style="padding-bottom:0">
+<section class="seccion pegada" aria-label="Respuestas automáticas">
   <div class="ancho dos">
     <div class="entra">
       <h2>Tu negocio contesta aunque tú estés ocupado<span class="punto">.</span></h2>
@@ -100,16 +85,105 @@
   </div>
 </section>
 
-<div class="siguiente">
-  <div class="ancho"><a class="boton" href="servicios.html">Ver servicios<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-</div>
+<section class="seccion claro" id="servicios">
+  <div class="ancho">
+    <p class="etiqueta entra">Servicios</p>
+    <h2 class="entra">Qué hacemos y cuánto cuesta<span class="punto violeta">.</span></h2>
+    <ul class="problemas entra">
+      <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8.5 8.5l4 4M12.5 8.5l-4 4"/></svg>No te encuentran en internet</li>
+      <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Contestas tarde y se van</li>
+      <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></svg>Repites lo mismo todo el día</li>
+    </ul>
+    <div class="planes">
+      <article class="tarjeta plan entra">
+        <h3>Web</h3>
+        <p class="precio"><small>desde</small> $4,000 <small>MXN</small></p>
+        <p class="tenue">Página de una sección con botón de WhatsApp.</p>
+        <a class="enlace" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesa%20una%20p%C3%A1gina%20web%20para%20mi%20negocio">Preguntar por la web<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+      <article class="tarjeta plan entra">
+        <h3>Respuestas</h3>
+        <p class="precio">$1,500 <small>MXN</small></p>
+        <p class="mas">de instalación + desde $500 al mes</p>
+        <p class="tenue">Precios, horarios, ubicación y citas.</p>
+        <a class="enlace" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesan%20las%20respuestas%20autom%C3%A1ticas%20para%20mi%20negocio">Preguntar por las respuestas<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+      <article class="tarjeta plan entra">
+        <h3>Completo</h3>
+        <p class="precio"><small>desde</small> $5,000 <small>MXN</small></p>
+        <p class="mas">+ mensualidad</p>
+        <p class="tenue">Los dos: tu página web y tus respuestas automáticas.</p>
+        <a class="enlace" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesa%20el%20paquete%20completo%20para%20mi%20negocio">Preguntar por el completo<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+    </div>
+    <div class="dos muestra entra">
+      <div>
+        <h3>Mira cómo quedaría tu negocio</h3>
+        <p class="tenue">Páginas de muestra para distintos giros.</p>
+        <a class="boton" href="ejemplos.html">Ver ejemplos<svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <a class="par" href="ejemplos.html" tabindex="-1" aria-hidden="true"><img src="assets/elite-dental.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"><img src="assets/casa-nopal.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"></a>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="como-trabajamos">
+  <div class="ancho dos arriba">
+    <div class="entra">
+      <p class="etiqueta">Cómo trabajamos</p>
+      <h2>4 pasos sencillos<span class="punto">.</span></h2>
+    </div>
+    <ol class="pasos">
+      <li class="entra"><b aria-hidden="true">1</b><h3>Platicamos 15 minutos</h3><p class="tenue">Nos cuentas qué vendes y qué te preguntan más.</p></li>
+      <li class="entra"><b aria-hidden="true">2</b><h3>Recibes la propuesta</h3><p class="tenue">Qué incluye y cuánto cuesta.</p></li>
+      <li class="entra"><b aria-hidden="true">3</b><h3>Anticipo del 50%</h3><p class="tenue">Con eso empezamos.</p></li>
+      <li class="entra"><b aria-hidden="true">4</b><h3>Entregamos y publicamos</h3><p class="tenue">Tu negocio queda en línea.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="seccion claro" id="preguntas">
+  <div class="ancho dos arriba">
+    <h2 class="entra">Preguntas frecuentes</h2>
+    <div class="preguntas" style="margin-top:0">
+      <details name="preguntas"><summary>¿Cuánto tarda?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Depende de lo que necesite tu negocio. En la propuesta te damos la fecha de entrega. Empezamos en cuanto recibimos el anticipo y tu información.</p></div></details>
+      <details name="preguntas"><summary>¿Qué debo entregar?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Tu logo, si tienes, y fotos de tu negocio. También tus precios, horarios, ubicación y las preguntas que más te hacen. Nos lo mandas todo por WhatsApp.</p></div></details>
+      <details name="preguntas"><summary>¿Puedo pedir cambios?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Sí. Antes de publicar te enseñamos cómo va y ajustamos lo que haga falta. Si después quieres agregar algo nuevo, te decimos cuánto cuesta antes de hacerlo.</p></div></details>
+      <details name="preguntas"><summary>¿Qué incluye la mensualidad?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Mantener funcionando tus respuestas automáticas de WhatsApp e Instagram, y actualizarlas cuando cambien tus precios, horarios o ubicación. Va desde $500 MXN al mes.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="contacto">
+  <div class="ancho dos arriba">
+    <div class="entra">
+      <p class="etiqueta">Contacto</p>
+      <h2>¿Qué negocio tienes? Te decimos cómo se vería<span class="punto">.</span></h2>
+    </div>
+    <div class="contacto">
+      <a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20un%20negocio%20y%20quiero%20info"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Escríbenos por WhatsApp</a>
+    <!-- PENDIENTE: cuando exista la cuenta, quita estas marcas de comentario y pon la URL
+    <p class="redes"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.5 7.5v.01"/></svg><a href="URL DE LA CUENTA">Instagram</a></p>
+    -->
+    <!-- Correo: agregar hola@DOMINIO cuando exista -->
+    <details class="aviso" id="privacidad">
+      <summary>Aviso de privacidad<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <div>
+        <p>Responsable: nuvia.</p>
+        <p>Este sitio no tiene formularios ni pide datos personales. Si nos escribes por WhatsApp o Instagram, recibimos tu nombre, tu número o usuario y lo que nos cuentes. Lo usamos solo para responderte, preparar tu propuesta y dar seguimiento al servicio.</p>
+        <p>Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, por el mismo medio en que nos escribiste. WhatsApp e Instagram tratan tus datos según sus propios avisos. Si este aviso cambia, lo publicaremos en esta página.</p>
+      </div>
+    </details>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="pie">
   <div class="ancho">
     <a class="logo" href="index.html" aria-label="nuvia, ir a Inicio">nuvia<i></i></a>
-    <p class="tenue">Páginas web y respuestas automáticas. Querétaro, México.</p>
-    <p class="tenue"><a href="contacto.html#privacidad">Aviso de privacidad</a></p>
+    <p class="tenue">Páginas web y respuestas automáticas.</p>
+    <p class="tenue"><a href="#privacidad">Aviso de privacidad</a></p>
   </div>
 </footer>
 <a class="flotante" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20un%20negocio%20y%20quiero%20info" aria-label="Escríbenos por WhatsApp"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg></a>

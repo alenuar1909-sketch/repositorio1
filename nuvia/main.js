@@ -11,6 +11,7 @@
   const abierto = () => boton.getAttribute('aria-expanded') === 'true';
 
   function menu(abrir, devolverFoco = true) {
+    if (abrir) marcar();
     boton.setAttribute('aria-expanded', abrir);
     boton.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
     panel.classList.toggle('abierto', abrir);
@@ -21,6 +22,15 @@
     else if (devolverFoco) boton.focus();
   }
   boton.addEventListener('click', () => menu(!abierto()));
+  // En Inicio, el menú marca la sección que se está viendo
+  const secciones = $$('main > section[id]').filter(s => $(`.panel a[href="#${s.id}"]`));
+  const marcar = () => {
+    if (!secciones.length) return;
+    const actual = secciones.filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop() || secciones[0];
+    $$('.panel a').forEach(a => a.removeAttribute('aria-current'));
+    $(`.panel a[href="#${actual.id}"]`).setAttribute('aria-current', 'true');
+  };
+  $$('.panel a[href^="#"]').forEach(a => a.addEventListener('click', () => menu(false, false)));
   velo.addEventListener('click', () => menu(false));
   document.addEventListener('keydown', e => {
     if (!abierto()) return;
