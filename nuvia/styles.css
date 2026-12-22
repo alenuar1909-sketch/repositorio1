@@ -369,7 +369,8 @@ details p+p{margin-top:16px}
 .claro details>div{color:var(--tenue-claro)}
 
 @media (min-width:760px){
-  .extras{grid-template-columns:1fr 1fr;gap:64px}
+  .extras article{display:grid;grid-template-columns:1fr auto;column-gap:48px;align-items:center}
+  .extras .enlace{grid-area:1/2/3/3;align-self:center;margin:0}
   .quienes{grid-template-columns:1fr 1fr;column-gap:64px}
   .quienes div{padding-block:28px}
   .js .recorrido.vivo{display:grid;grid-template-columns:1fr 1fr;gap:0 72px;align-items:start}
