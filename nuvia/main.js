@@ -7,7 +7,7 @@
 
   /* Menú */
   const boton = $('.abrir'), panel = $('.panel'), velo = $('.velo');
-  const fondo = $$('main, .pie, .flotante, .saltar, .barra .logo');
+  const fondo = $$('main, .pie, .flotante, .saltar, .barra .logo, .barra .cotizar');
   const abierto = () => boton.getAttribute('aria-expanded') === 'true';
 
   function menu(abrir, devolverFoco = true) {
@@ -81,6 +81,19 @@
   const abrirAviso = () => { if (location.hash === '#privacidad') { const a = $('#privacidad'); if (a) a.open = true; } };
   abrirAviso();
   addEventListener('hashchange', abrirAviso);
+
+  /* Cotizar: arma el mensaje y abre WhatsApp. No se guarda ni se envía nada a otro lado. */
+  const forma = $('#cotizar');
+  if (forma) {
+    forma.addEventListener('submit', e => {
+      e.preventDefault();
+      const d = new FormData(forma), v = k => String(d.get(k) || '').trim();
+      const mensaje = [`Hola nuvia, soy ${v('nombre')}.`, `Mi negocio: ${v('negocio')}.`, `Me interesa: ${v('servicio')}.`, v('text')].filter(Boolean).join('\n');
+      window.open(`${forma.action}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    });
+    // El botón flotante no debe tapar el formulario
+    if ('IntersectionObserver' in window) new IntersectionObserver(v => $('.flotante').classList.toggle('quieto', v[0].isIntersecting)).observe(forma);
+  }
 
   if (!animar || !('IntersectionObserver' in window)) return;
 
