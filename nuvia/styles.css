@@ -302,6 +302,70 @@ details p+p{margin-top:16px}
   .forma{padding:40px}
 }
 
+.puntos{display:none}
+
+/* CELULAR: composición propia. iPad y computadora no pasan por aquí */
+@media (max-width:600px){
+  :root{--barra:64px}
+  a,button,summary{-webkit-tap-highlight-color:transparent}
+  h2{font-size:clamp(2rem,9.6vw,2.6rem);line-height:1.06}
+
+  /* Portada: mensaje, botones y las dos muestras en la primera pantalla */
+  .portada{padding-block:24px 0}
+  .js .portada{padding-top:calc(var(--barra) + 28px)}
+  .portada h1{font-size:clamp(1.8rem,9.2vw,2.6rem);line-height:1.04}
+  .portada .tenue{margin-top:16px;font-size:1.0625rem;line-height:1.5}
+  .dato{margin-top:12px;font-size:1rem;line-height:1.5}
+  .portada .botones{margin-top:20px;gap:10px}
+  .portada .botones .boton{flex:1 1 auto;padding-inline:16px;white-space:nowrap}
+  .js .portada:not(#inicio){padding-bottom:48px}
+  .escena{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px -20px 0;padding:0 20px 44px;height:400px;overflow:clip}
+  .escena img,.escena .cel{position:static;width:100%;height:auto;border:5px solid var(--hueso);border-radius:28px;outline:0;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+  .escena picture{transform:rotate(-4deg)}
+  .escena .cel{margin-top:44px;transform:rotate(4deg)}
+  .escena figcaption{left:0;right:0;bottom:0;padding:56px 20px 8px;text-align:center;background:linear-gradient(transparent,var(--azul-noche) 62%)}
+  .pegada{padding-top:56px}
+  .dos{gap:32px}
+  .chat{max-width:none}
+
+  .problemas li{padding-block:14px;font-size:1.125rem}
+
+  /* Planes: tarjetas que se pasan con el dedo */
+  .planes{display:flex;gap:12px;margin-inline:-20px;padding:8px 20px 28px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .planes::-webkit-scrollbar{display:none}
+  .plan{flex:0 0 84%;scroll-snap-align:start}
+  .plan h3{font-size:1.5rem;font-weight:700}
+  .plan .precio{font-size:2.5rem}
+  .incluye{margin-block:20px 24px;padding-top:20px}
+  .puntos{display:flex;justify-content:center;gap:8px}
+  .puntos i{width:8px;height:8px;border-radius:4px;background:var(--azul-noche);opacity:.25;transition:width .3s,opacity .3s}
+  .puntos .on{width:28px;background:var(--violeta);opacity:1}
+  .planes~.nota{text-align:center;margin-top:16px}
+  .banda{margin-top:32px;padding:28px 24px}
+  .banda .boton,.muestra .boton,.platica+.boton{width:100%}
+
+  /* Razones: ícono al lado, se leen de un vistazo */
+  .razones{gap:28px}
+  .razones li{display:grid;grid-template-columns:52px 1fr;column-gap:16px}
+  .razones .avatar{grid-row:span 2;width:52px;height:52px;border-radius:16px}
+  .razones h3{margin-top:0}
+
+  .tarjeta.forma{padding:28px 20px}
+  .forma input,.forma select{min-height:54px}
+  .forma select{-webkit-appearance:none;appearance:none;background:linear-gradient(45deg,transparent 50%,var(--violeta) 50%) calc(100% - 23px) 50%/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--violeta) 50%) calc(100% - 16px) 50%/7px 7px no-repeat,var(--blanco)}
+
+  /* Ejemplos: la página en celular es la protagonista */
+  .sitio{padding:12px 12px 24px}
+  .sitio .vista{margin-bottom:16px;padding-bottom:0;aspect-ratio:1/1.02;overflow:hidden;border-radius:12px}
+  .vista>img:not(.cel){width:100%;height:100%;object-fit:cover;object-position:22% 50%;filter:brightness(.5)}
+  .vista .cel{left:50%;right:auto;bottom:auto;top:28px;width:58%;transform:translateX(-50%);border:5px solid var(--hueso);border-radius:26px}
+  .sitio>:not(.vista){margin-left:8px}
+  .giros{flex-wrap:nowrap;margin-inline:-20px;padding-inline:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .giros::-webkit-scrollbar{display:none}
+  .giros a{flex:none}
+  .pie{padding-block:48px 100px}
+}
+
 @media (prefers-reduced-motion:no-preference){
   .portada .ancho>*{animation:entrar .6s ease-out backwards}
   .portada .ancho>:nth-child(2){animation-delay:.08s}

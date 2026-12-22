@@ -91,8 +91,39 @@
       const mensaje = [`Hola nuvia, soy ${v('nombre')}.`, `Mi negocio: ${v('negocio')}.`, `Me interesa: ${v('servicio')}.`, v('text')].filter(Boolean).join('\n');
       window.open(`${forma.action}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
     });
-    // El botón flotante no debe tapar el formulario
-    if ('IntersectionObserver' in window) new IntersectionObserver(v => $('.flotante').classList.toggle('quieto', v[0].isIntersecting)).observe(forma);
+  }
+
+  /* El flotante se aparta cuando quedaría encima de un botón, un enlace o el formulario */
+  const flotante = $('.flotante'), evitar = $$('main .boton, main .enlace, main summary, #cotizar');
+  let pendiente = false;
+  const apartar = () => {
+    pendiente = false;
+    const x = innerWidth - 84, y = innerHeight - 84;
+    flotante.classList.toggle('quieto', evitar.some(e => {
+      const r = e.getBoundingClientRect();
+      return r.width && r.right > x && r.left < innerWidth && r.bottom > y && r.top < innerHeight + 24;
+    }));
+  };
+  const revisar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(apartar); } };
+  addEventListener('scroll', revisar, { passive: true });
+  addEventListener('resize', revisar);
+  revisar();
+
+  /* Celular: puntos que indican en qué plan vas */
+  const planes = $('.planes');
+  if (planes) {
+    const puntos = document.createElement('div'), n = planes.children.length;
+    puntos.className = 'puntos';
+    puntos.setAttribute('aria-hidden', 'true');
+    puntos.innerHTML = '<i></i>'.repeat(n);
+    planes.after(puntos);
+    const marcar = () => {
+      const max = planes.scrollWidth - planes.clientWidth, i = max > 0 ? Math.round(planes.scrollLeft / max * (n - 1)) : 0;
+      [...puntos.children].forEach((p, k) => p.classList.toggle('on', k === i));
+      revisar();
+    };
+    planes.addEventListener('scroll', marcar, { passive: true });
+    marcar();
   }
 
   if (!animar || !('IntersectionObserver' in window)) return;
@@ -106,7 +137,7 @@
   };
 
   /* Entradas suaves: solo lo que aún no está a la vista */
-  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight);
+  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight && !(e.matches('.plan') && innerWidth <= 600));
   gsap.set(porEntrar, { opacity: 0, y: 24 });
   alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', clearProps: 'opacity,transform' }), 0);
 
