@@ -44,27 +44,30 @@
   // Al volver con el botón "atrás" el menú no debe seguir abierto
   addEventListener('pageshow', e => { if (e.persisted && abierto()) menu(false, false); });
 
-  /* Ejemplos: los enlaces se vuelven pestañas */
-  const lista = $('.giros');
+  /* Asistente: los enlaces se vuelven pestañas */
+  const lista = $('[data-tabs]');
   if (lista) {
     const tabs = $$('a', lista);
     lista.setAttribute('role', 'tablist');
     const elegir = (tab, foco) => {
       tabs.forEach(t => {
-        const si = t === tab, demo = $(t.hash);
+        const si = t === tab, vista = $(t.hash);
         t.setAttribute('aria-selected', si);
         t.tabIndex = si ? 0 : -1;
-        demo.classList.toggle('activa', si);
-        if (si && foco && animar) gsap.fromTo(demo.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4, stagger: .06, clearProps: 'all' });
+        vista.classList.toggle('activa', si);
+        if (si && foco && animar) gsap.fromTo(vista, { opacity: 0 }, { opacity: 1, duration: .4, clearProps: 'all' });
       });
-      if (foco) tab.focus();
+      if (foco) {
+        tab.focus({ preventScroll: true });
+        lista.scrollTo({ left: tab.offsetLeft - lista.offsetLeft - (lista.clientWidth - tab.offsetWidth) / 2, behavior: animar ? 'smooth' : 'auto' });
+      }
     };
     tabs.forEach((t, i) => {
-      const demo = $(t.hash);
+      const vista = $(t.hash);
       t.setAttribute('role', 'tab');
-      t.setAttribute('aria-controls', demo.id);
-      demo.setAttribute('role', 'tabpanel');
-      demo.setAttribute('aria-labelledby', t.id);
+      t.setAttribute('aria-controls', vista.id);
+      vista.setAttribute('role', 'tabpanel');
+      vista.setAttribute('aria-labelledby', t.id);
       t.addEventListener('click', e => { e.preventDefault(); elegir(t, true); });
       t.addEventListener('keydown', e => {
         const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
@@ -77,6 +80,41 @@
     elegir(tabs.find(t => t.hash === location.hash) || tabs[0]);
   }
 
+  /* Recorrido: en pantallas anchas avanza solo y se puede pausar o elegir un paso */
+  const zona = $('.recorrido');
+  const ancha = matchMedia('(min-width:760px)');
+  const armar = () => {
+    if (!zona || !ancha.matches || zona.classList.contains('vivo')) return;
+    const tramos = $$('.tramos > li', zona), pausa = document.createElement('button');
+    let actual = 0, corre = Boolean(animar), visible = false, reloj;
+    const ir = i => {
+      actual = i;
+      tramos.forEach((t, k) => { t.classList.toggle('activo', k === i); $('h3 button', t).setAttribute('aria-expanded', k === i); });
+    };
+    const sigue = () => {
+      clearInterval(reloj);
+      pausa.textContent = corre ? 'Pausar el recorrido' : 'Reproducir el recorrido';
+      if (corre && visible) reloj = setInterval(() => ir((actual + 1) % tramos.length), 4500);
+    };
+    tramos.forEach((t, i) => {
+      const h = $('h3', t), b = document.createElement('button');
+      b.type = 'button';
+      b.append(...h.childNodes);
+      h.append(b);
+      t.addEventListener('click', () => { corre = false; ir(i); sigue(); });
+    });
+    pausa.type = 'button';
+    pausa.className = 'pausa';
+    pausa.addEventListener('click', () => { corre = !corre; sigue(); });
+    $('.tramos', zona).after(pausa);
+    zona.classList.add('vivo');
+    ir(0);
+    sigue();
+    if ('IntersectionObserver' in window) new IntersectionObserver(v => { visible = v[0].isIntersecting; sigue(); }, { threshold: .3 }).observe(zona);
+  };
+  armar();
+  ancha.addEventListener('change', armar);
+
   /* El enlace al aviso de privacidad lo abre */
   const abrirAviso = () => { if (location.hash === '#privacidad') { const a = $('#privacidad'); if (a) a.open = true; } };
   abrirAviso();
@@ -88,7 +126,7 @@
     forma.addEventListener('submit', e => {
       e.preventDefault();
       const d = new FormData(forma), v = k => String(d.get(k) || '').trim();
-      const mensaje = [`Hola nuvia, soy ${v('nombre')}.`, `Mi negocio: ${v('negocio')}.`, `Me interesa: ${v('servicio')}.`, v('text')].filter(Boolean).join('\n');
+      const mensaje = [`Hola nuvia, soy ${v('nombre')}.`, `Mi clínica: ${v('negocio')}.`, `Me interesa: ${v('servicio')}.`, v('text')].filter(Boolean).join('\n');
       window.open(`${forma.action}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
     });
   }
@@ -140,19 +178,4 @@
   const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight && !(e.matches('.plan') && innerWidth <= 600));
   gsap.set(porEntrar, { opacity: 0, y: 24 });
   alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', clearProps: 'opacity,transform' }), 0);
-
-  /* Chat: pregunta, "escribiendo" y respuesta */
-  const chat = $('.chat');
-  if (chat && chat.getBoundingClientRect().top > innerHeight * .6) {
-    const pregunta = $('.cliente', chat), respuesta = $('.turno .burbuja', chat), puntos = $('.escribiendo', chat);
-    gsap.set([pregunta, respuesta], { opacity: 0, y: 16 });
-    alVer([chat], () => {
-      gsap.timeline({ defaults: { duration: .35, ease: 'power2.out' } })
-        .to(pregunta, { opacity: 1, y: 0 }, .2)
-        .to(puntos, { opacity: 1, duration: .2 }, '+=.4')
-        .to($$('i', puntos), { y: -5, duration: .22, stagger: .12, repeat: 1, yoyo: true, ease: 'sine.inOut' })
-        .to(puntos, { opacity: 0, duration: .15 })
-        .to(respuesta, { opacity: 1, y: 0 }, '<.05');
-    }, .5);
-  }
 })();
