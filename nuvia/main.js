@@ -113,6 +113,25 @@
     addEventListener('resize', () => mover(ultimo));
   }
 
+  /* Calculadora de fugas: todo se queda en el navegador hasta que la persona manda el mensaje */
+  const calc = $('#calc');
+  if (calc) {
+    const n = id => Math.min(+$(id).max, Math.max(0, parseFloat($(id).value) || 0));
+    const pesos = v => '$' + Math.round(v).toLocaleString('es-MX'), enviar = $('#c-enviar'), base = enviar.href;
+    let toco = false;
+    const cuenta = () => {
+      const cita = n('#c-cita'), sem = 52 / 12;
+      const f = [n('#c-faltas') * sem * cita, n('#c-mensajes') * sem * .3 * cita, n('#c-planes') * .2 * n('#c-plan')], t = f[0] + f[1] + f[2];
+      f.forEach((v, i) => { $(`#c-r${i + 1}`).textContent = pesos(v); });
+      $('#c-total').textContent = pesos(t);
+      enviar.href = toco ? base + encodeURIComponent(`. La calculadora me dio ${pesos(t)} al mes.`) : base;
+    };
+    calc.addEventListener('input', () => { toco = true; cuenta(); });
+    calc.addEventListener('submit', e => e.preventDefault());
+    calc.hidden = $('#saldo').hidden = false;
+    cuenta();
+  }
+
   /* Recorrido: en pantallas anchas avanza solo y se puede pausar o elegir un paso */
   const zona = $('.recorrido');
   const ancha = matchMedia('(min-width:760px)');

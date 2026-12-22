@@ -26,7 +26,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:cal
 body{margin:0;background:var(--negro);color:var(--gris);font:400 1.0625rem/1.5 Inter,"Inter respaldo",system-ui,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
-h1{font-weight:650;font-size:clamp(3rem,8.4vw,7rem);line-height:.98;letter-spacing:-.052em;text-wrap:balance}
+h1{font-weight:650;font-size:clamp(2.75rem,7.4vw,6.25rem);line-height:.98;letter-spacing:-.052em;text-wrap:balance}
 h2{font-weight:650;font-size:clamp(2.25rem,5.4vw,4.25rem);line-height:1.04;letter-spacing:-.044em;text-wrap:balance}
 h3{font-weight:600;font-size:1.375rem;line-height:1.25;letter-spacing:-.022em}
 a{color:inherit}
@@ -98,7 +98,7 @@ main:focus{outline:none}
 .js .portada{padding-top:calc(var(--barra) + 64px)}
 .lema{font-weight:550;font-size:clamp(1.0625rem,1.8vw,1.375rem);letter-spacing:-.02em}
 .brillo{background:linear-gradient(95deg,#B4A2FF,#79B4FF 48%,#5FF0D6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.portada h1{max-width:11ch;margin:12px auto 0}
+.portada h1{max-width:12ch;margin:12px auto 0}
 .portada .tenue{max-width:31em;margin:24px auto 0;font-size:clamp(1.125rem,1.8vw,1.375rem);line-height:1.4;letter-spacing:-.018em}
 .portada .botones{justify-content:center;margin-top:28px}
 .tele{position:relative;isolation:isolate;max-width:1080px;margin:72px auto 0}
@@ -113,6 +113,47 @@ main:focus{outline:none}
 .tele figcaption,.pie-foto{margin-top:20px;font-size:.875rem;color:var(--tenue-oscuro)}
 .claro .pie-foto{color:var(--tenue-claro)}
 .pie-foto{text-align:center}
+
+/* Qué hacemos */
+.prods{display:grid;gap:16px;margin-top:56px}
+.prod{display:flex;flex-direction:column;align-items:flex-start;padding:28px;border-radius:var(--r);background:var(--blanco)}
+.num{margin-bottom:28px;font-weight:650;font-size:3.5rem;line-height:1;letter-spacing:-.05em;color:var(--violeta)}
+.prod h3{margin-bottom:12px;font-size:1.625rem;letter-spacing:-.032em}
+.prod h3 .estado{display:block;width:max-content;margin:10px 0 0}
+.prod .tenue{margin-top:8px}
+.prod .precio{margin-top:auto;padding-top:32px;font-weight:650;font-size:2.25rem;line-height:1.1;letter-spacing:-.045em}
+.prod .precio small{font-weight:500;font-size:1rem;letter-spacing:-.01em}
+.prod .mas{font-weight:500}
+.prod .enlace{margin-top:12px}
+.rubro{margin-bottom:14px;font-weight:550}
+
+/* Fugas */
+.fugas{margin-top:56px;border-bottom:1px solid var(--borde-oscuro)}
+.fugas li{display:grid;grid-template-columns:44px 1fr;gap:16px 12px;padding-block:28px;border-top:1px solid var(--borde-oscuro)}
+.fugas b{font-weight:650;font-size:2.25rem;line-height:.9;letter-spacing:-.05em;color:#FF8A73;font-variant-numeric:tabular-nums}
+.fugas h3+.tenue{margin-top:6px}
+.tapa{grid-column:2}
+.quien{margin-top:6px;font-size:.9375rem;color:var(--tenue-oscuro)}
+.dato{display:grid;gap:16px 40px;align-items:center;margin-top:56px}
+.cifra{justify-self:start;font-weight:650;font-size:clamp(5rem,13vw,9rem);line-height:.95;letter-spacing:-.065em}
+.dato p{font-size:1.25rem;line-height:1.35;letter-spacing:-.02em}
+.dato .cifra{font-size:clamp(5rem,13vw,9rem);line-height:.95;letter-spacing:-.065em}
+.dato figcaption{margin-top:12px;font-size:.875rem;color:var(--tenue-oscuro)}
+.calc-nota{margin-top:16px}
+.calc{display:grid;grid-template-columns:1fr 132px;align-items:center;margin-top:28px}
+.calc label{padding-block:14px;padding-right:16px;line-height:1.35}
+.calc label,.calc .campo{min-height:76px;display:flex;align-items:center;border-top:1px solid var(--borde-claro)}
+.campo{gap:6px;font-weight:600}
+.campo input{width:100%;min-width:0;min-height:48px;margin-left:auto;padding:8px 14px;border:1px solid #86868B;border-radius:14px;background:var(--blanco);color:inherit;font:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.saldo{padding:32px 28px;border-radius:var(--r);background:var(--negro);color:var(--gris)}
+.claro .saldo .tenue{color:var(--tenue-oscuro)}
+.saldo .total{margin-top:8px;font-weight:650;font-size:clamp(3rem,6.4vw,4.75rem);line-height:1.05;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#FF8A73;overflow-wrap:anywhere}
+.saldo dl{margin-block:28px}
+.saldo dl div{display:flex;justify-content:space-between;gap:16px;padding-block:12px;border-top:1px solid var(--borde-oscuro)}
+.saldo dd{font-weight:600;font-variant-numeric:tabular-nums}
+.claro .saldo .boton{width:100%;background:var(--blanco);color:var(--tinta)}
+.claro .saldo .boton:hover{background:#DEDEE3}
+.letra{margin-top:16px;font-size:.875rem}
 
 /* Odontograma vivo */
 .odonto{padding-bottom:72px;overflow:clip}
@@ -210,14 +251,16 @@ main:focus{outline:none}
 .incluye li{display:flex;gap:10px}
 .incluye .icono{width:20px;height:20px;margin-top:2px;color:var(--violeta)}
 .nota{margin-top:24px;font-size:.9375rem}
+.costos{margin-top:56px}
+.costos table{width:100%;border-collapse:collapse;text-align:left}
+.costos caption{margin-bottom:16px;font-weight:600;font-size:1.5rem;letter-spacing:-.03em;text-align:left}
+.costos th,.costos td{padding:18px 20px 18px 0;border-top:1px solid var(--borde-claro);vertical-align:top;font-weight:400;line-height:1.4}
+.costos tbody th,.costos thead th{font-weight:600}
+.costos thead td,.costos thead th{border:0;padding-block:0 12px}
 .vitrina{position:relative;display:block;margin-top:56px;text-decoration:none;text-align:center}
 .vitrina .grande{width:100%;border-radius:var(--r)}
 .vitrina .cel{position:absolute;right:4%;bottom:40px;width:19%;border:5px solid var(--tinta);border-radius:30px}
 .vitrina .boton{margin-top:32px}
-.quienes{display:grid;margin-top:40px}
-.quienes div{padding-block:22px;border-top:1px solid var(--borde-claro)}
-.quienes dt{font-weight:600;font-size:1.5rem;letter-spacing:-.03em}
-.quienes dd{margin-top:4px;color:var(--tenue-claro)}
 
 /* Proceso, preguntas y contacto */
 .pasos{display:grid;gap:32px}
@@ -295,10 +338,18 @@ details p+p{margin-top:14px}
   .pza{grid-column:span 2;min-height:430px;padding:36px}
   .pza.doble{grid-column:span 3}
   .banda{grid-template-columns:1fr auto;align-items:center;padding:48px}
-  .planes{grid-template-columns:repeat(3,1fr)}
+  .planes,.prods{grid-template-columns:repeat(3,1fr)}
+  .prod{padding:36px}
+  .fugas li{grid-template-columns:72px 1fr 1fr;gap:0 40px;padding-block:32px}
+  .fugas b{font-size:3.25rem}
+  .tapa{grid-column:3}
+  .dato{grid-template-columns:auto 1fr;margin-top:80px}
+  .dato>div{max-width:34rem}
+  .saldo{padding:44px;position:sticky;top:calc(var(--barra) + 24px)}
+  .costos th[scope=row]{width:22%}
+  .costos td{width:26%}
   .tarjeta{padding:36px}
-  .quienes{grid-template-columns:1fr 1fr;column-gap:64px}
-  .dos{grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+    .dos{grid-template-columns:1fr 1fr;gap:72px;align-items:start}
   .pie{padding-block:64px 40px}
   .pie .ancho{grid-template-columns:1fr 1fr;gap:48px 64px}
   .legal{grid-column:1/-1;padding-right:88px}
@@ -318,7 +369,7 @@ details p+p{margin-top:14px}
 }
 @keyframes sube{from{opacity:0;transform:translateY(16px)}}
 @media (min-width:940px){
-  .enlaces{display:flex;gap:30px;margin-inline:auto}
+  .enlaces{display:flex;gap:26px;margin-inline:auto}
   .enlaces a{padding-block:12px;font-size:.875rem;color:#D2D2D7;text-decoration:none;transition:color .2s}
   .enlaces a:hover{color:#fff}
   .barra .cotizar{margin-left:0}
@@ -344,6 +395,13 @@ details p+p{margin-top:14px}
   .js .puntos{display:flex;justify-content:center;gap:8px;margin-top:20px}
   .puntos i{width:8px;height:8px;border-radius:8px;background:rgba(0,0,0,.2);transition:width .3s,background .3s}
   .puntos .on{width:24px;background:var(--tinta)}
+  .costos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .costos tr,.costos tbody th,.costos tbody td{display:block}
+  .costos tbody tr{padding-block:20px;border-top:1px solid var(--borde-claro)}
+  .costos tbody th,.costos tbody td{padding:0;border:0}
+  .costos tbody th{margin-bottom:8px;font-size:1.25rem;letter-spacing:-.025em}
+  .costos tbody td{display:grid;grid-template-columns:112px 1fr;gap:8px;padding-block:6px}
+  .costos tbody td::before{content:attr(data-t);color:var(--tenue-claro)}
   .vitrina .grande{display:none}
   .vitrina .cel{position:static;width:70%;margin-inline:auto;border-width:7px;border-radius:40px}
   .banda .boton,.vitrina .boton{width:100%}
