@@ -1,4 +1,4 @@
-/* nuvia: menú, ejemplos y animaciones.
+/* nuvia: menú, demostraciones y animaciones.
    Todo el contenido vive en el HTML: si este archivo o GSAP fallan, la página se sigue leyendo. */
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
@@ -44,40 +44,73 @@
   // Al volver con el botón "atrás" el menú no debe seguir abierto
   addEventListener('pageshow', e => { if (e.persisted && abierto()) menu(false, false); });
 
-  /* Asistente: los enlaces se vuelven pestañas */
-  const lista = $('[data-tabs]');
-  if (lista) {
-    const tabs = $$('a', lista);
-    lista.setAttribute('role', 'tablist');
-    const elegir = (tab, foco) => {
-      tabs.forEach(t => {
-        const si = t === tab, vista = $(t.hash);
-        t.setAttribute('aria-selected', si);
-        t.tabIndex = si ? 0 : -1;
-        vista.classList.toggle('activa', si);
-        if (si && foco && animar) gsap.fromTo(vista, { opacity: 0 }, { opacity: 1, duration: .4, clearProps: 'all' });
-      });
-      if (foco) {
-        tab.focus({ preventScroll: true });
-        lista.scrollTo({ left: tab.offsetLeft - lista.offsetLeft - (lista.clientWidth - tab.offsetWidth) / 2, behavior: animar ? 'smooth' : 'auto' });
-      }
+  /* Avanza solo mientras se ve; al tocar una opción se queda ahí */
+  const ciclo = (caja, botones, poner, ms) => {
+    let i = 0, toco = false, reloj;
+    const ir = k => { i = k; botones.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); poner(botones[k]); };
+    botones.forEach((b, k) => b.addEventListener('click', () => { toco = true; clearInterval(reloj); ir(k); }));
+    botones[0].parentElement.hidden = false;
+    ir(0);
+    if (animar && 'IntersectionObserver' in window) new IntersectionObserver(v => {
+      clearInterval(reloj);
+      if (v[0].isIntersecting && !toco) reloj = setInterval(() => ir((i + 1) % botones.length), ms);
+    }, { threshold: .4 }).observe(caja);
+  };
+
+  /* Odontograma: dientes realistas que se marcan con la frase */
+  const boca = $('#boca');
+  if (boca && window.Dientes) {
+    const pinta = (n, marcas) => `<b>${n}</b>${Dientes.dibuja(n, marcas, [], 'asistente/')}`;
+    const armarBoca = () => {
+      boca.innerHTML = Dientes.arcos.map((a, i) => `<div class="arco">${a.map(n => `<span data-d="${n}" style="flex-grow:${Dientes.ancho(n)}">${i ? pinta(n, []).replace(/(<b>.*?<\/b>)(.*)/s, '$2$1') : pinta(n, [])}</span>`).join('')}</div>`).join('');
+      boca.classList.remove('sola');
+      let antes = null, tecleo;
+      const pon = (n, m) => {
+        const s = $(`[data-d="${n}"]`, boca), abajo = n > 30, t = pinta(n, m);
+        s.innerHTML = abajo ? t.replace(/(<b>.*?<\/b>)(.*)/s, '$2$1') : t;
+        s.classList.toggle('viva', m.length > 0);
+        return s;
+      };
+      ciclo(boca, $$('#dictados button'), b => {
+        clearInterval(tecleo);
+        if (antes) pon(antes, []);
+        boca.classList.remove('foco');
+        const n = +b.dataset.n, texto = `“${b.textContent}”`, f = $('#frase');
+        antes = n;
+        const marca = () => {
+          const s = pon(n, [{ tipo: b.dataset.t, caras: b.dataset.c ? b.dataset.c.split(',') : [] }]);
+          boca.classList.add('foco');
+          const libre = boca.offsetWidth - boca.parentElement.clientWidth + 40;
+          boca.style.transform = libre > 1 ? `translateX(${-Math.max(0, Math.min(libre, s.offsetLeft - boca.offsetLeft + s.offsetWidth / 2 - innerWidth / 2 + 20))}px)` : '';
+        };
+        if (!animar) { f.textContent = texto; return marca(); }
+        let k = 0;
+        f.textContent = '“';
+        tecleo = setInterval(() => { f.textContent = texto.slice(0, ++k); if (k >= texto.length) { clearInterval(tecleo); marca(); } }, 32);
+      }, 5200);
     };
-    tabs.forEach((t, i) => {
-      const vista = $(t.hash);
-      t.setAttribute('role', 'tab');
-      t.setAttribute('aria-controls', vista.id);
-      vista.setAttribute('role', 'tabpanel');
-      vista.setAttribute('aria-labelledby', t.id);
-      t.addEventListener('click', e => { e.preventDefault(); elegir(t, true); });
-      t.addEventListener('keydown', e => {
-        const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-        if (e.key === ' ') { e.preventDefault(); elegir(t, true); }
-        if (n === undefined) return;
-        e.preventDefault();
-        elegir(tabs[(n + tabs.length) % tabs.length], true);
-      });
-    });
-    elegir(tabs.find(t => t.hash === location.hash) || tabs[0]);
+    if ('IntersectionObserver' in window) { const o = new IntersectionObserver(v => { if (v[0].isIntersecting) { o.disconnect(); armarBoca(); } }, { rootMargin: '500px' }); o.observe(boca); } else armarBoca();
+  }
+
+  /* Radiografía: acerca la pieza elegida al centro */
+  const placa = $('#placa');
+  if (placa) {
+    const lienzo = $('.lienzo', placa), sitio = { 25: [1453, 395], 46: [718, 630], 38: [1775, 585] };
+    let ultimo = '';
+    const mover = p => {
+      ultimo = p;
+      placa.classList.toggle('cerca', Boolean(p));
+      if (!p) { lienzo.style.transform = ''; return; }
+      const e = lienzo.offsetWidth / 2260, z = innerWidth < 760 ? 1.9 : 2.5, W = lienzo.offsetWidth, H = lienzo.offsetHeight, m = lienzo.offsetLeft;
+      const x = Math.min(-m, Math.max(placa.clientWidth - m - W * z, placa.clientWidth / 2 - m - sitio[p][0] * e * z)), y = Math.min(0, Math.max(H - H * z, H / 2 - sitio[p][1] * e * z));
+      lienzo.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+      const g = $('.pieza', placa);
+      g.dataset.p = p;
+      g.style.left = m + x + sitio[p][0] * e * z + 'px';
+      g.style.top = y + sitio[p][1] * e * z + 'px';
+    };
+    ciclo(placa, $$('#acercar button'), b => mover(b.dataset.p), 4200);
+    addEventListener('resize', () => mover(ultimo));
   }
 
   /* Recorrido: en pantallas anchas avanza solo y se puede pausar o elegir un paso */
@@ -175,7 +208,7 @@
   };
 
   /* Entradas suaves: solo lo que aún no está a la vista */
-  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight && !(e.matches('.plan') && innerWidth <= 600));
+  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight && !(e.matches('.plan') && innerWidth < 760));
   gsap.set(porEntrar, { opacity: 0, y: 24 });
   alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', clearProps: 'opacity,transform' }), 0);
 })();

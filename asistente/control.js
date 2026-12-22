@@ -18,9 +18,9 @@ async function ciclo(){
   catch(e){if(e.c===404||e.c===400){viva=false;$('conexion').textContent='Sin conexión';di('Este código ya venció. Escanea otra vez el de la pantalla.');$('acciones').replaceChildren();return}if(++fallos>2)$('conexion').textContent='Sin señal';}
   setTimeout(ciclo,800);
 }
-const voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:manda,alTerminar(){$('mic').setAttribute('aria-pressed','false')},alError:t=>t&&di(t)});
+const voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:manda,alTerminar(){document.body.classList.remove('oye');$('mic').setAttribute('aria-pressed','false')},alError:t=>t&&di(t)});
 $('mic').onclick=()=>{if(!voz){di('Este navegador no tiene dictado. Usa el micrófono de tu teclado en el campo de abajo.');$('texto').focus();return}
-  if(voz.activo)voz.parar();else{$('oido').textContent='Te escucho…';$('mic').setAttribute('aria-pressed','true');voz.iniciar()}};
+  if(voz.activo)voz.parar();else{$('oido').textContent='Te escucho…';document.body.classList.add('oye');$('mic').setAttribute('aria-pressed','true');voz.iniciar()}};
 $('barra').onsubmit=e=>{e.preventDefault();manda($('texto').value);$('texto').value=''};
 if(!sala){viva=false;$('conexion').textContent='Sin conexión';di('Abre la demostración en la pantalla grande y escanea su código.')}else{pide('',{a:'orden',sala,texto:'@hola'}).catch(()=>{});ciclo()}
 })();

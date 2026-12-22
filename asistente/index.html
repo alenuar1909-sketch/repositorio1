@@ -2,15 +2,15 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#111A3A">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000">
 <title>nuvia · asistente de consultorio (demostración)</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div class="app" id="app" inert>
   <aside class="lado">
-    <div class="marca">nuvia</div>
+    <div class="marca">nuvia<i></i></div>
     <div class="reloj"><strong id="hora">--:--</strong><span id="dia"></span></div>
     <section id="actual" class="actual"></section>
     <section class="siguen"><h2>Siguen hoy</h2><ol id="siguen"></ol></section>
@@ -30,16 +30,16 @@
 </div>
 <section class="entrada" id="entrada" aria-labelledby="tEntrada">
   <div class="caja">
-    <p class="marca">nuvia</p>
+    <p class="marca">nuvia<i></i></p>
     <h1 id="tEntrada">Háblale al consultorio.</h1>
     <p>Pide una radiografía, dicta el odontograma, arma el presupuesto y agenda la siguiente cita. El paciente lo ve en la tele.</p>
     <div class="une" id="une" hidden><div id="qr" class="qr"></div><div><strong>Usa tu celular como micrófono</strong><p id="uneTexto">Escanea el código con la cámara. Después toca Empezar en esta pantalla.</p></div></div>
     <button type="button" class="b menta grande" id="empezar">Empezar</button>
-    <p class="nota">Todo es inventado: pacientes, precios y radiografía. No dictes datos de personas reales; el reconocimiento de voz lo hace el navegador por internet.</p>
+    <p class="nota">Pacientes, precios y citas son inventados. La radiografía es real: <a href="https://commons.wikimedia.org/wiki/File:X-ray_of_all_32_human_teeth.jpg" target="_blank" rel="noopener">Ruhrfisch</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, recortada y con más contraste. Los dientes se hicieron con BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC BY-SA 2.1 Japón</a>. No dictes datos de personas reales; el reconocimiento de voz lo hace el navegador por internet.</p>
   </div>
 </section>
 <div id="papel" class="papel" aria-hidden="true"></div>
 <noscript><p style="position:fixed;inset:auto 0 0;background:#fff;padding:1rem;z-index:99">Esta demostración necesita JavaScript.</p></noscript>
-<script src="assets/qrcode.js"></script><script src="cerebro.js?v=1"></script><script src="radiografia.js?v=1"></script><script src="voz.js?v=1"></script><script src="app.js?v=1"></script>
+<script src="assets/qrcode.js"></script><script src="cerebro.js?v=2"></script><script src="radiografia.js?v=2"></script><script src="dientes.js?v=2"></script><script src="voz.js?v=2"></script><script src="app.js?v=2"></script>
 </body>
 </html>
