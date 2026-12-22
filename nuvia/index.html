@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <script>
 (d=>{
   d.add('js');
@@ -31,8 +31,8 @@
 })(document.documentElement.classList)
 </script>
 <script src="assets/gsap.min.js" defer></script>
-<script src="asistente/dientes.js?v=2" defer></script>
-<script src="main.js?v=7" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="asistente/dientes.js?v=3" defer></script>
+<script src="main.js?v=8" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -74,7 +74,7 @@
     </div>
     <figure class="tele">
       <p class="dictado" aria-hidden="true"><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>“Agranda la pieza 25”</p>
-      <div class="marco"><picture><source media="(max-width:759px)" srcset="assets/demo-radiografia-celular.webp" width="488" height="776"><img src="assets/demo-radiografia.webp" width="1600" height="900" alt="El asistente muestra una radiografía panorámica real acercada a la pieza 25" fetchpriority="high" decoding="async"></picture></div>
+      <div class="marco"><picture><source media="(max-width:759px)" srcset="assets/demo-radiografia-celular.webp?v=2" width="488" height="776"><img src="assets/demo-radiografia.webp?v=2" width="1600" height="900" alt="El asistente muestra una radiografía panorámica real acercada a la pieza 25" fetchpriority="high" decoding="async"></picture></div>
       <figcaption>Nuestro software para la clínica, en piloto. Demostración con datos inventados. La radiografía es real y no es del paciente que aparece.</figcaption>
     </figure>
   </div>
@@ -99,7 +99,7 @@
       <li class="entra"><b aria-hidden="true">2</b><div><h3>El paciente que te buscó y no te encontró</h3><p class="tenue">Le recomendaron tu clínica, no halló tratamientos ni dirección y siguió buscando.</p></div><div class="tapa"><p>Una página propia con lo que haces y un botón para escribirte.</p><p class="quien">Página web <span class="estado ya">Disponible</span></p></div></li>
       <li class="entra"><b aria-hidden="true">3</b><div><h3>El sillón vacío</h3><p class="tenue">No llegó y no avisó. La renta, la luz y tu asistente se pagan igual.</p></div><div class="tapa"><p>Un recordatorio el día anterior, para confirmar o cambiar la cita.</p><p class="quien">WhatsApp automático <span class="estado">En piloto</span></p></div></li>
       <li class="entra"><b aria-hidden="true">4</b><div><h3>El “lo pienso”</h3><p class="tenue">No entendió para qué necesita la corona, así que no la aceptó.</p></div><div class="tapa"><p>Ve su diente en grande y el tratamiento marcado sobre él.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">5</b><div><h3>El presupuesto que se quedó en papel</h3><p class="tenue">Se lo llevó escrito a mano y nadie lo volvió a mencionar.</p></div><div class="tapa"><p>El presupuesto se arma mientras hablas y queda listo para su WhatsApp.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
+      <li class="entra"><b aria-hidden="true">5</b><div><h3>El presupuesto que se quedó en papel</h3><p class="tenue">Se lo llevó escrito a mano y nadie lo volvió a mencionar.</p></div><div class="tapa"><p>El software te avisa a quién escribirle y deja listo el mensaje.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
       <li class="entra"><b aria-hidden="true">6</b><div><h3>El que se fue sin su siguiente cita</h3><p class="tenue">Dijo “luego te marco” y el tratamiento quedó a medias.</p></div><div class="tapa"><p>Agendas con la voz antes de que se levante del sillón.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
       <li class="entra"><b aria-hidden="true">7</b><div><h3>El abono que nadie apuntó</h3><p class="tenue">Pagó una parte y no queda claro cuánto debe.</p></div><div class="tapa"><p>Registras el pago al momento y ves el saldo.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
     </ol>
@@ -131,6 +131,7 @@
       <p class="tenue">al mes, según tus números</p>
       <dl><div><dt>Sillón vacío</dt><dd id="c-r1"></dd></div><div><dt>Mensajes sin contestar</dt><dd id="c-r2"></dd></div><div><dt>Presupuestos sin retomar</dt><dd id="c-r3"></dd></div></dl>
       <a class="boton" id="c-enviar" href="https://wa.me/524427112888?text=Hola%20nuvia,%20quiero%20revisar%20las%20fugas%20de%20dinero%20de%20mi%20cl%C3%ADnica%20dental">Revisar mis fugas contigo</a>
+      <p class="paga" id="c-paga"></p>
       <p class="tenue letra">Es una estimación de ventas, no de ganancia. Suponemos que 3 de cada 10 mensajes acabarían en cita y que 2 de cada 10 presupuestos se aceptarían. Ninguna herramienta recupera el total.</p>
     </div>
   </div>
@@ -143,7 +144,7 @@
       <p class="tenue">Dices lo que ves y el paciente lo entiende al momento. Nada se guarda hasta que tú confirmas.</p>
     </div>
     <p class="frase"><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="frase">“Caries en la 26, oclusal y mesial”</span></p>
-    <div class="boca sola" id="boca" role="img" aria-label="Odontograma con dientes realistas, vistos de lado y por arriba"><noscript><img src="assets/demo-odontograma.webp" width="1600" height="900" alt=""></noscript></div>
+    <div class="boca sola" id="boca" role="img" aria-label="Odontograma con dientes realistas, vistos de lado y por arriba"><noscript><img src="assets/demo-odontograma.webp?v=2" width="1600" height="900" alt=""></noscript></div>
     <div class="opciones" id="dictados" hidden>
       <button type="button" data-n="26" data-t="caries" data-c="oclusal,mesial">Caries en la 26, oclusal y mesial</button>
       <button type="button" data-n="11" data-t="corona">Corona en la 11</button>
@@ -164,8 +165,10 @@
 
 <section class="seccion claro" id="consultorio">
   <div class="ancho">
-    <div class="titulo entra"><h2>Todo el consultorio, con la voz.</h2><p class="tenue">Tu celular es el micrófono. La tele hace el resto.</p></div>
+    <div class="titulo entra"><h2>Todo el consultorio, con la voz.</h2><p class="tenue">Cuatro pantallas, no cincuenta botones: hoy, paciente, agenda y sala de espera.</p></div>
     <div class="mosaico">
+      <article class="pza noche entera entra"><div class="junto"><h3>Ves cuánto dinero recuperas</h3><p class="tenue">Presupuestos sin respuesta, citas sin confirmar y saldos, en una sola lista. Cuando un paciente acepta o paga, el contador sube.</p><p class="tenue">Es privada, para tu equipo. Cifras de ejemplo.</p></div>
+        <dl class="contador"><div><dt>En riesgo</dt><dd>$28,300</dd></div><div><dt>Recuperado este mes</dt><dd class="sube">$8,500</dd></div></dl></article>
       <article class="pza doble entra"><h3>El presupuesto se arma mientras hablas</h3><p class="tenue">“El implante en quince mil.” El total cambia y queda listo para mandarse por WhatsApp.</p>
         <div class="cuenta"><p><span>Resina, pieza 26</span><span>$1,200</span></p><p><span>Implante, pieza 46</span><span><s>$18,000</s>$15,000</span></p><p class="suma"><span>Total</span><span>$16,200</span></p></div></article>
       <article class="pza doble entra"><h3>La siguiente cita, antes de que se levante</h3><p class="tenue">“Agéndalo el jueves a las diez.” Si está ocupado, te ofrece otros horarios.</p>
@@ -274,8 +277,8 @@
       <h2>4 pasos sencillos.</h2>
     </div>
     <ol class="pasos">
-      <li class="entra"><b aria-hidden="true">1</b><h3>Platicamos 15 minutos</h3><p class="tenue">Nos cuentas qué tratamientos ofreces y qué te preguntan más.</p></li>
-      <li class="entra"><b aria-hidden="true">2</b><h3>Recibes la propuesta</h3><p class="tenue">Qué incluye y cuánto cuesta.</p></li>
+      <li class="entra"><b aria-hidden="true">1</b><h3>Platicamos 15 minutos</h3><p class="tenue">Nos cuentas cómo llegan tus pacientes y dónde se te atoran.</p></li>
+      <li class="entra"><b aria-hidden="true">2</b><h3>Recibes la propuesta</h3><p class="tenue">Qué incluye, cuánto cuesta y la cuenta de tus fugas con tus números.</p></li>
       <li class="entra"><b aria-hidden="true">3</b><h3>Anticipo del 50%</h3><p class="tenue">Con eso empezamos.</p></li>
       <li class="entra"><b aria-hidden="true">4</b><h3>Entregamos y publicamos</h3><p class="tenue">Tu página queda en línea en 20 días hábiles.</p></li>
     </ol>

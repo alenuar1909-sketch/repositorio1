@@ -124,6 +124,8 @@
       const f = [n('#c-faltas') * sem * cita, n('#c-mensajes') * sem * .3 * cita, n('#c-planes') * .2 * n('#c-plan')], t = f[0] + f[1] + f[2];
       f.forEach((v, i) => { $(`#c-r${i + 1}`).textContent = pesos(v); });
       $('#c-total').textContent = pesos(t);
+      const meses = Math.floor(n('#c-plan') / 990);
+      $('#c-paga').textContent = meses > 1 ? `Un solo presupuesto de ${pesos(n('#c-plan'))} equivale a ${meses} mensualidades del software.` : '';
       enviar.href = toco ? base + encodeURIComponent(`. La calculadora me dio ${pesos(t)} al mes.`) : base;
     };
     calc.addEventListener('input', () => { toco = true; cuenta(); });

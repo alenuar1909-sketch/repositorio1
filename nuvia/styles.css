@@ -198,6 +198,14 @@ main:focus{outline:none}
 .pza .botones{justify-content:flex-start}
 .pza.noche{background:var(--negro);color:var(--gris)}
 .claro .pza.noche .tenue{color:var(--tenue-oscuro)}
+.contador{display:grid;gap:20px;font-variant-numeric:tabular-nums}
+.contador dt{color:var(--tenue-oscuro)}
+.contador dd{font-weight:650;font-size:clamp(3rem,6.4vw,4.75rem);line-height:1.05;letter-spacing:-.055em;color:#FF8A73}
+.contador .sube{color:#3DDC97}
+.pza.entera{min-height:0;gap:36px}
+.pza.entera>div{margin:0;padding:0}
+.entera h3{font-size:clamp(1.625rem,3vw,2.25rem);line-height:1.1;letter-spacing:-.036em}
+.paga{margin-top:20px;font-weight:550}
 .cuenta{font-variant-numeric:tabular-nums}
 .cuenta p{display:flex;justify-content:space-between;gap:12px;padding-block:10px;border-top:1px solid var(--borde-claro)}
 .cuenta s{margin-right:6px;color:var(--tenue-claro)}
@@ -337,6 +345,9 @@ details p+p{margin-top:14px}
   .mosaico{grid-template-columns:repeat(6,1fr)}
   .pza{grid-column:span 2;min-height:430px;padding:36px}
   .pza.doble{grid-column:span 3}
+  .pza.entera{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:56px;padding:48px}
+  .entera .junto{max-width:27rem}
+  .contador{grid-template-columns:auto auto;gap:48px}
   .banda{grid-template-columns:1fr auto;align-items:center;padding:48px}
   .planes,.prods{grid-template-columns:repeat(3,1fr)}
   .prod{padding:36px}

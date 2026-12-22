@@ -102,6 +102,15 @@ function entender(texto,ctx){
   if(/^(inicio|ve al inicio|pantalla principal|menu)$/.test(t))return{tipo:'ver',vista:'inicio'};
   if(/^(anota|apunta|nota|escribe)\b/.test(t)&&!hs.length&&(hr===null||/^\w+ que\b/.test(t))){
     const q=String(texto).trim().replace(/^\S+\s*(que\s+)?[:,]?\s*/i,'');return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
+  const quien=k=>((ctx.hoy||{})[k]||[]).find(p=>new RegExp('\\b'+limpiar(p).split(' ')[0]+'\\b').test(t));
+  if(ctx.hoy){let q;
+    if(/\b(acepto|aceptado|autorizo)\b/.test(t)&&(q=quien('seg')))return{tipo:'resuelto',lista:'seg',nombre:q};
+    if(/\b(confirmo|si viene)\b/.test(t)&&(q=quien('conf')))return{tipo:'resuelto',lista:'conf',nombre:q};
+    if(/\b(pago|liquido|abono)\b/.test(t)&&(q=quien('sal')))return{tipo:'resuelto',lista:'sal',nombre:q,monto:ms[0]||0};
+    if(/\b(escribel\w*|escribir\w*|recuerdal\w*|seguimiento|retoma\w*|confirmacion)\b/.test(t))for(const k of['seg','conf','sal'])if(q=quien(k))return{tipo:'seguir',lista:k,nombre:q};
+    if(/\b(agend\w*|cita|dale)\b/.test(t)&&(q=quien('sol')))return{tipo:'solicitud',nombre:q,fecha:fe,min:hr};
+  }
+  if(/^(hoy|mi dia)$|\b(fugas?|pendientes?|tablero|en riesgo|recuperad[oa]s?|hoy en la clinica|resumen del dia)\b/.test(t))return{tipo:'ver',vista:'hoy'};
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
   if(/\bsala( de espera)?\b/.test(t))return{tipo:'ver',vista:'sala'};
   if(/\b(siguiente|proximo|cambia de) paciente\b/.test(t))return{tipo:'paciente',siguiente:true};
