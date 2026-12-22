@@ -1,0 +1,26 @@
+(function(){
+'use strict';
+const $=i=>document.getElementById(i),sala=(location.hash.match(/sala=([a-f0-9]{32})/)||[])[1];let ver='',fallos=0,viva=true;
+const di=t=>{$('respuesta').textContent=t};
+const pide=async(q,cuerpo)=>{const r=await fetch('api.php'+(q||''),cuerpo?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}:{cache:'no-store'});if(!r.ok)throw Object.assign(new Error('red'),{c:r.status});return r.json()};
+async function manda(t){t=t.trim();if(!t||!viva)return;$('oido').textContent='“'+t+'”';try{await pide('',{a:'orden',sala,texto:t})}catch(e){di('No se pudo enviar. Revisa tu internet e inténtalo otra vez.')}}
+function boton(txt,cls,f){const b=document.createElement('button');b.type='button';b.className='b '+cls;b.textContent=txt;b.onclick=f;return b}
+function pinta(e){
+  const j=JSON.stringify(e);if(j===ver||!e)return;ver=j;$('pac').textContent=e.paciente||'';di(e.respuesta||'');const a=$('acciones');a.replaceChildren();
+  if(e.pendiente)a.append(boton('Confirmar','menta',()=>manda('sí')),boton('Cancelar','',()=>manda('no')));
+  (e.opciones||[]).forEach((o,i)=>a.append(boton((i+1)+'. '+o,'',()=>manda('opción '+(i+1)))));
+  if(typeof e.enlace==='string'&&e.enlace.startsWith('https://wa.me/')){const l=document.createElement('a');l.className='b menta';l.textContent='Abrir en WhatsApp';l.href=e.enlace;l.target='_blank';l.rel='noopener noreferrer';a.append(l)}
+  $('ideas').replaceChildren(...(a.childElementCount?[]:e.ideas||[]).map(t=>boton(t,'chico',()=>manda(t))));
+}
+async function ciclo(){
+  if(!viva)return;
+  if(!document.hidden)try{const r=await pide('?a=estado&sala='+sala);fallos=0;$('conexion').textContent='Conectado';pinta(r.e)}
+  catch(e){if(e.c===404||e.c===400){viva=false;$('conexion').textContent='Sin conexión';di('Este código ya venció. Escanea otra vez el de la pantalla.');$('acciones').replaceChildren();return}if(++fallos>2)$('conexion').textContent='Sin señal';}
+  setTimeout(ciclo,800);
+}
+const voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:manda,alTerminar(){$('mic').setAttribute('aria-pressed','false')},alError:t=>t&&di(t)});
+$('mic').onclick=()=>{if(!voz){di('Este navegador no tiene dictado. Usa el micrófono de tu teclado en el campo de abajo.');$('texto').focus();return}
+  if(voz.activo)voz.parar();else{$('oido').textContent='Te escucho…';$('mic').setAttribute('aria-pressed','true');voz.iniciar()}};
+$('barra').onsubmit=e=>{e.preventDefault();manda($('texto').value);$('texto').value=''};
+if(!sala){viva=false;$('conexion').textContent='Sin conexión';di('Abre la demostración en la pantalla grande y escanea su código.')}else{pide('',{a:'orden',sala,texto:'@hola'}).catch(()=>{});ciclo()}
+})();

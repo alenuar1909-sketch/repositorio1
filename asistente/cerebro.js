@@ -1,0 +1,148 @@
+/* Entiende frases en español y las convierte en acciones. No toca la pantalla. */
+(function(raiz){
+'use strict';
+const U={cero:0,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+const D={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+const C={cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+const DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function limpiar(t){
+  return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/(\d)[.,](\d{3})(?!\d)/g,'$1$2').replace(/(\d)\.00\b/g,'$1')
+    .replace(/\b([1-4])\.([1-8])\b/g,'$1$2')
+    .replace(/\s*(?:%|por ciento)/g,' % ').replace(/[$¿?¡!"“”;]/g,' ').replace(/,/g,' , ').replace(/\.(?=\s|$)/g,' , ')
+    .replace(/\s+/g,' ').trim();
+}
+/* "treinta y seis" → 36 · "tres seis" → 36 · "ocho mil quinientos" → 8500 */
+function numeros(t){
+  const p=t.split(' '),out=[];let i=0;
+  const chico=()=>{ // número menor a mil desde i
+    let v=0,hay=false,w=p[i];
+    if(/^\d{1,3}$/.test(w)){i++;return +w}
+    if(w in C){v+=C[w];hay=true;w=p[++i]}
+    if(w in D){v+=D[w];hay=true;i++;if(p[i]==='y'&&U[p[i+1]]>0&&U[p[i+1]]<10){v+=U[p[i+1]];i+=2}else if(U[p[i]]>0&&U[p[i]]<10&&!C[w])v+=U[p[i++]]}
+    else if(w in U){const a=U[w];hay=true;i++;
+      if(v===0&&a>0&&a<10&&U[p[i]]>0&&U[p[i]]<10&&p[i+1]!=='mil'){v=a*10+U[p[i++]]}else v+=a}
+    return hay?v:null;
+  };
+  while(i<p.length){
+    if(p[i]==='un'&&p[i+1]==='mil')i++;
+    const ini=i;let v=p[i]==='mil'?1:chico();
+    if(v===null){out.push(p[i++]);continue}
+    if(p[i]==='mil'){i++;v*=1000;const j=i;if(i<p.length&&(p[i] in C||p[i] in D||p[i] in U||/^\d{3}$/.test(p[i]))){const r=chico();if(r!==null)v+=r;else i=j}}
+    if(i===ini)i++;
+    out.push(String(v));
+  }
+  return out.join(' ').replace(/(\d) %/g,'$1%');
+}
+const TIPOS=[
+  ['caries',/^(caries|picad[ao]s?|cariad[ao]s?)$/],['endodoncia',/^(endodoncias?|conductos?)$/],['corona',/^(coronas?)$/],
+  ['implante',/^(implantes?)$/],['extraccion',/^(extraccion(es)?|extraer(la|lo)?|sacar(la|lo)?)$/],
+  ['ausente',/^(falta|faltan|ausentes?|faltante|perdid[ao])$/],['resina',/^(resinas?|obturacion(es)?|empastes?|amalgamas?)$/]];
+const EXTRA=[['limpieza',/\blimpiezas?\b/],['blanqueamiento',/\bblanqueamientos?\b/],['guarda',/\bguardas?\b(?! (el|la|los|eso|todo|cambios))/]];
+const CARAS={oclusal:'oclusal',incisal:'oclusal',mesial:'mesial',distal:'distal',vestibular:'vestibular',lingual:'lingual',palatina:'lingual',palatino:'lingual',palatal:'lingual'};
+const tipoDe=w=>{for(const [n,r] of TIPOS)if(r.test(w))return n;return null};
+const pieza=w=>/^[1-4][1-8]$/.test(w)?+w:null;
+const piezas=t=>[...new Set(t.split(' ').map(pieza).filter(Boolean))];
+const montos=t=>(t.match(/\b\d{3,6}\b(?!%)/g)||[]).map(Number);
+function concepto(t){for(const w of t.split(' ')){const k=tipoDe(w);if(k&&k!=='ausente')return k}for(const [n,r] of EXTRA)if(r.test(t))return n;return null}
+
+function hallazgos(t){
+  const res=[];let g={t:[],p:[],c:[],pri:null},ult=[];
+  const cierra=()=>{const ps=g.p.length?g.p:ult;for(const p of ps)for(const k of g.t)res.push({pieza:p,tipo:k,caras:k==='caries'||k==='resina'?[...g.c]:[]});if(g.p.length)ult=g.p;g={t:[],p:[],c:[],pri:null}};
+  for(const w of t.split(' ')){
+    const k=tipoDe(w),p=pieza(w);
+    if(k){if(g.t.length&&g.p.length)cierra();g.pri=g.pri||'t';g.t.push(k)}
+    else if(p){if(g.pri==='p'&&g.t.length)cierra();g.pri=g.pri||'p';g.p.push(p)}
+    else if(CARAS[w])g.c.push(CARAS[w]);
+  }
+  cierra();return res;
+}
+function fecha(t,ahora){
+  const h=new Date(ahora);h.setHours(0,0,0,0);const mas=n=>{const d=new Date(h);d.setDate(d.getDate()+n);return d.getTime()};
+  if(/\bpasado manana\b/.test(t))return mas(2);
+  if(/\bhoy\b/.test(t))return mas(0);
+  let m;
+  if(m=t.match(/\ben (\d+|una?) (dias?|semanas?|mes(?:es)?)\b/)){const n=+m[1]||1;if(m[2][0]==='d')return mas(n);if(m[2][0]==='s')return mas(7*n);
+    const d=new Date(h),dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(dia,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.getTime()}
+  if(m=t.match(new RegExp('\\b(\\d{1,2}) de ('+MESES.join('|')+')\\b'))){const d=new Date(h.getFullYear(),MESES.indexOf(m[2]),+m[1]);if(d.getDate()!==+m[1])return null;if(d<h)d.setFullYear(d.getFullYear()+1);return d.getTime()}
+  for(let i=0;i<7;i++)if(new RegExp('\\b'+DIAS[i]+'\\b').test(t))return mas(((i-h.getDay()+7)%7)||7);
+  if(/(?<!\bla )\bmanana\b/.test(t))return mas(1);
+  if(m=t.match(/\bdia (\d{1,2})\b/)){const d=new Date(h);d.setDate(1);if(+m[1]<h.getDate())d.setMonth(d.getMonth()+1);const mes=d.getMonth();d.setDate(+m[1]);return d.getMonth()===mes&&+m[1]>0?d.getTime():null}
+  return null;
+}
+function hora(t){
+  let m,h,min=0,suf='';
+  if(m=t.match(/\bcuarto para las? (\d{1,2}|una)\b(.*)/)){h=(m[1]==='una'?1:+m[1])-1||12;min=45;suf=m[2]}
+  else if(m=t.match(/\ba las? (\d{1,2}|una)(?::(\d\d)| y (media|cuarto|\d{1,2})| (\d\d)(?= |$))?(.*)/)){
+    h=m[1]==='una'?1:+m[1];min=m[2]?+m[2]:m[3]==='media'?30:m[3]==='cuarto'?15:m[3]?+m[3]:m[4]?+m[4]:0;suf=m[5]||''}
+  else return null;
+  if(h>23||min>59)return null;
+  if(/de la (tarde|noche)|\bp\.? ?m\b/.test(suf)){if(h<12)h+=12}
+  else if(/de la manana|\ba\.? ?m\b/.test(suf)){if(h===12)h=0}
+  else if(h<8)h+=12;
+  return h*60+min;
+}
+function entender(texto,ctx){
+  ctx=ctx||{};const t=numeros(limpiar(texto)),ahora=ctx.ahora||Date.now(),n=t.split(' ').length;let m;
+  if(!t)return{tipo:'nada'};
+  const ps=piezas(t),ms=montos(t),con=concepto(t),hs=hallazgos(t),hr=hora(t),fe=fecha(t,ahora);
+  const cita=/\b(citas?|agend\w*|turnos?|horarios?)\b/.test(t);
+  if(ctx.opciones){
+    m=t.match(/^(?:la |el |opcion |numero |la opcion |la numero |quiero la )*(1|2|3|primera|segunda|tercera|primero|segundo|tercero)(?: opcion| por favor)?$/);
+    if(m)return{tipo:'opcion',n:/^\d/.test(m[1])?+m[1]:'pst'.indexOf(m[1][0])+1};
+  }
+  if(ctx.pendiente){
+    if(/^(si|confirm\w*|guardar?(lo|la|los)?|correcto|dale|listo|ok|okey|acept\w*|adelante|envialo|mandalo)\b/.test(t)&&n<=5&&!hs.length)return{tipo:'si'};
+    if(/^(no|cancel\w*|descart\w*|borralo|olvidalo)\b/.test(t)&&n<=4&&!cita)return{tipo:'no'};
+  }
+  if(/^(deshacer|deshaz\w*|regresa el cambio)/.test(t))return{tipo:'deshacer'};
+  if(/^(ayuda|que puedes hacer|que puedo decir)/.test(t))return{tipo:'ver',vista:'ayuda'};
+  if(/^(inicio|ve al inicio|pantalla principal|menu)$/.test(t))return{tipo:'ver',vista:'inicio'};
+  if(/^(anota|apunta|nota|escribe)\b/.test(t)&&!hs.length&&(hr===null||/^\w+ que\b/.test(t))){
+    const q=String(texto).trim().replace(/^\S+\s*(que\s+)?[:,]?\s*/i,'');return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
+  if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
+  if(/\bsala( de espera)?\b/.test(t))return{tipo:'ver',vista:'sala'};
+  if(/\b(siguiente|proximo|cambia de) paciente\b/.test(t))return{tipo:'paciente',siguiente:true};
+  if(/\b(pago|abono|abona|anticipo|pagos)\b/.test(t)){const x=montos(t)[0]||+(t.match(/\b\d{2}\b/)||[])[0];
+    if(x)return{tipo:'pago',monto:x,metodo:/tarjeta/.test(t)?'Tarjeta':/transfer/.test(t)?'Transferencia':'Efectivo'};return{tipo:'ver',vista:'cuenta'}}
+  if(/\b(cuanto debe|saldo|estado de cuenta|cuenta|cobros|caja)\b/.test(t))return{tipo:'ver',vista:'cuenta'};
+  const noche=(ctx.pacientes||[]).find(p=>limpiar(p).split(' ').some(w=>w.length>2&&new RegExp('\\b'+w+'\\b').test(t)));
+  if(cita||hr!==null||/\bagenda\b/.test(t)){
+    if(/\b(cancela\w*|quita\w*|borra\w*|elimina\w*)\b/.test(t))return{tipo:'cancelarCita'};
+    const pide=/\b(agenda(lo|la|le|r|me)|agendal\w+|anotal\w*|anotar|apartal\w*|programa\w*|dale cita|ponle|haz(le)?|nueva cita|mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)||/^(una )?cita (para|el|a)\b/.test(t);
+    if(hr!==null||pide)return{tipo:'agendar',fecha:fe,min:hr,mover:/\b(mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)};
+    return{tipo:'ver',vista:'agenda',fecha:fe,semana:/proxima semana|semana que (entra|viene)/.test(t)?1:0};
+  }
+  if(/\b(whats\w*|wasap|guasap)\b|\b(manda|mandal\w*|mandasel\w*|envia|envial\w*|enviasel\w*|mandar\w*|enviar\w*)\b/.test(t))return{tipo:'whatsapp'};
+  if(m=t.match(/descuento.*?\b(\d{1,3})%/)||t.match(/\b(\d{1,3})% de descuento/))return +m[1]<=100?{tipo:'descuento',pct:+m[1]}:{tipo:'nose'};
+  if(/\bdescuento\b/.test(t))return ms.length?{tipo:'descuento',monto:ms[0]}:/\b(quita|sin|borra)\b/.test(t)?{tipo:'descuento',pct:0}:{tipo:'faltaDescuento'};
+  const quita=/\b(quita\w*|borra\w*|elimina\w*|limpia (la|el))\b/.test(t);
+  if(con&&ms.length)return{tipo:'precio',concepto:con,pieza:ps[0]||null,monto:ms[ms.length-1]};
+  if(quita&&con&&(!ps.length||/presupuesto/.test(t)))return{tipo:'quitar',concepto:con,pieza:ps[0]||null};
+  if(quita&&ps.length)return{tipo:'borrarPieza',piezas:ps};
+  if(EXTRA.some(([k])=>k===con))return{tipo:'agregar',concepto:con};
+  if(/\b(presupuesto|cotizacion|precios?)\b/.test(t))return{tipo:'ver',vista:'presupuesto'};
+  const rx=/\b(radiografia|placa|panoramica|rayos)\b/.test(t),enRx=ctx.vista==='radiografia'||rx;
+  if(/\b(aleja\w*|completa|reduce\w*|quita(le)? el zoom)\b/.test(t))return{tipo:'zoom',modo:'todo'};
+  if(/\b(agranda\w*|agrandes|acerca\w*|acerques|zoom|amplia\w*|enfoca\w*)\b/.test(t))return ps.length?{tipo:'zoom',pieza:ps[0]}:{tipo:'zoom',modo:'mas'};
+  if(enRx){
+    if(/\b(numera\w*|numeros|lee\w*|piezas|dientes)\b/.test(t))return{tipo:'numeros'};
+    if(/\b(invierte|invertir|negativo|contraste)\b/.test(t))return{tipo:'invertir'};
+    if(m=t.match(/\b(izquierda|derecha|arriba|abajo)\b/))return{tipo:'mover',dir:m[1]};
+    if(ps.length&&!hs.length)return{tipo:'zoom',pieza:ps[0]};
+  }
+  if(rx)return{tipo:'ver',vista:'radiografia'};
+  if(hs.length){
+    if(/\b(no (tiene|hay|veo|presenta|es)|sin|descartad[ao])\b/.test(t))return{tipo:'negado'};
+    return{tipo:'hallazgos',lista:hs}}
+  if(/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'odontograma'};
+  if(noche)return{tipo:'paciente',nombre:noche};
+  if(/\b(ficha|expediente|historial|historia|antecedentes|paciente|notas)\b/.test(t))return{tipo:'ver',vista:'ficha'};
+  if(con)return{tipo:'faltaPieza',concepto:con};
+  return{tipo:'nose'};
+}
+raiz.Cerebro={entender,limpiar,numeros,DIAS,MESES};
+if(typeof module!=='undefined')module.exports=raiz.Cerebro;
+})(typeof window!=='undefined'?window:globalThis);

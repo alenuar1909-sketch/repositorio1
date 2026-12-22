@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#111A3A">
+<title>nuvia · asistente de consultorio (demostración)</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" inert>
+  <aside class="lado">
+    <div class="marca">nuvia</div>
+    <div class="reloj"><strong id="hora">--:--</strong><span id="dia"></span></div>
+    <section id="actual" class="actual"></section>
+    <section class="siguen"><h2>Siguen hoy</h2><ol id="siguen"></ol></section>
+    <p class="aviso">Demostración con datos inventados</p>
+  </aside>
+  <main>
+    <nav id="nav" aria-label="Secciones"></nav>
+    <div id="escena" class="escena" tabindex="-1"></div>
+    <div id="confirma" class="confirma" hidden><p id="confirmaTexto"></p><button type="button" class="b menta" data-di="sí">Confirmar</button><button type="button" class="b" data-di="no">Cancelar</button></div>
+    <form id="barra" class="barra">
+      <button type="button" id="mic" class="mic" aria-label="Hablar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <div class="dicho"><p id="oido" class="oido"></p><p id="respuesta" role="status">Toca el micrófono y dime qué necesitas.</p></div>
+      <label class="escribe"><span class="oculto">Escribe una orden</span><input id="texto" autocomplete="off" maxlength="300" placeholder="O escribe la orden"></label>
+      <button type="button" id="sonido" class="b chico" aria-pressed="true">Voz activada</button>
+    </form>
+  </main>
+</div>
+<section class="entrada" id="entrada" aria-labelledby="tEntrada">
+  <div class="caja">
+    <p class="marca">nuvia</p>
+    <h1 id="tEntrada">Háblale al consultorio.</h1>
+    <p>Pide una radiografía, dicta el odontograma, arma el presupuesto y agenda la siguiente cita. El paciente lo ve en la tele.</p>
+    <div class="une" id="une" hidden><div id="qr" class="qr"></div><div><strong>Usa tu celular como micrófono</strong><p id="uneTexto">Escanea el código con la cámara. Después toca Empezar en esta pantalla.</p></div></div>
+    <button type="button" class="b menta grande" id="empezar">Empezar</button>
+    <p class="nota">Todo es inventado: pacientes, precios y radiografía. No dictes datos de personas reales; el reconocimiento de voz lo hace el navegador por internet.</p>
+  </div>
+</section>
+<div id="papel" class="papel" aria-hidden="true"></div>
+<noscript><p style="position:fixed;inset:auto 0 0;background:#fff;padding:1rem;z-index:99">Esta demostración necesita JavaScript.</p></noscript>
+<script src="assets/qrcode.js"></script><script src="cerebro.js"></script><script src="radiografia.js"></script><script src="voz.js"></script><script src="app.js"></script>
+</body>
+</html>

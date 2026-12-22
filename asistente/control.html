@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#111A3A">
+<title>nuvia · control</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+</head>
+<body class="control">
+<header><span class="marca">nuvia</span><span id="conexion">Conectando…</span></header>
+<main>
+  <p id="pac" class="pac"></p>
+  <p id="oido" class="oido"></p>
+  <p id="respuesta" class="gran" role="status">Conectando con la pantalla…</p>
+  <div id="acciones" class="acciones"></div>
+</main>
+<footer>
+  <div id="ideas" class="ideas"></div>
+  <button type="button" id="mic" class="mic enorme" aria-label="Hablar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <form id="barra"><label class="escribe"><span class="oculto">Escribe una orden</span><input id="texto" autocomplete="off" maxlength="300" placeholder="O escribe la orden"></label><button class="b">Enviar</button></form>
+  <p class="aviso">Demostración. No dictes datos de personas reales.</p>
+</footer>
+<script src="voz.js"></script><script src="control.js"></script>
+</body>
+</html>
