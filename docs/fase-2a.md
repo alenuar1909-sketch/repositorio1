@@ -1,6 +1,6 @@
 # NUVIA, Fase 2A: base real
 
-Construida y probada en local. **Todavía no está publicada.** Vive en `app/`; la demostración sigue aparte en `asistente/`, sin base de datos. Las dos usan la misma pantalla y las mismas órdenes.
+Publicada en `/app/` y probada en local. En línea falta probarla con una cuenta: aún no existe el administrador ni ninguna clínica. El código está en `app/`; la demostración sigue aparte en `asistente/`, sin base de datos. Las dos usan la misma pantalla y las mismas órdenes.
 
 ## Estado
 
