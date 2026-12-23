@@ -45,8 +45,8 @@ async function abre(){
   $('cuenta').onclick=()=>{D.sucursales();$('dCuenta').showModal()};$('salir').onclick=async()=>{try{await api('salir')}finally{location.reload()}};
   forma($('fClave'),async d=>{await api('cambiar_clave',d);$('fClave').reset();$('fClave').querySelector('.mal').textContent='';$('dCuenta').close();Nuvia.di('Contraseña cambiada. Se cerraron tus otras sesiones.')});
   $('conecta').onclick=()=>{$('dCel').showModal();Nuvia.une()};$('suelta').onclick=()=>Nuvia.suelta();
-  D.persona=s.yo.nombre;await guion('organizacion.js?v=1');D.aviso(s);await guion('expediente.js?v=4');await guion('clinico.js?v=1');await guion('gestion.js?v=2');
-  for(const f of['assets/qrcode.js','cerebro.js?v=8','dientes.js?v=6','voz.js?v=5','app.js?v=9'])await guion('../asistente/'+f);
+  D.persona=s.yo.nombre;await guion('organizacion.js?v=1');D.aviso(s);await guion('expediente.js?v=5');await guion('clinico.js?v=1');await guion('gestion.js?v=3');await guion('automatico.js?v=1');
+  for(const f of['assets/qrcode.js','cerebro.js?v=9','dientes.js?v=6','voz.js?v=6','app.js?v=10'])await guion('../asistente/'+f);
   setTimeout(vigila,4000);
 }
 
@@ -76,7 +76,7 @@ function cambios(a,b){
   if(a.turno!==b.turno)o.push({t:'turno',v:b.turno});return o;
 }
 const PIDE={pieza:'clinico.editar','nota+':'clinico.editar','nota-':'clinico.editar',extras:'presupuesto.editar',plan:'clinico.editar',precio:'presupuesto.editar',desc:'presupuesto.editar',enviado:'presupuesto.ver',aceptado:'presupuesto.ver','pago+':'pagos.registrar','pago-':'pagos.anular','devol+':'pagos.anular','cita~':'agenda.editar','cita+':'agenda.editar','cita-':'agenda.editar','cita=':'agenda.editar',turno:'agenda.editar'};
-const VE={hoy:'presupuesto.ver',pacientes:'pacientes.ver',inicio:'pacientes.ver',ficha:'clinico.ver',expediente:'clinico.ver',radiografia:'clinico.ver',odontograma:'clinico.ver',encias:'clinico.ver',boca:'clinico.ver',plan:'presupuesto.ver',presupuesto:'presupuesto.ver',whatsapp:'presupuesto.ver',cuenta:'pagos.ver',agenda:'agenda.ver',sala:'agenda.ver',clinica:'equipo.administrar',gestion:'pacientes.ver',ayuda:'pacientes.ver'};
+const VE={hoy:'presupuesto.ver',pacientes:'pacientes.ver',inicio:'pacientes.ver',ficha:'clinico.ver',expediente:'clinico.ver',radiografia:'clinico.ver',odontograma:'clinico.ver',encias:'clinico.ver',boca:'clinico.ver',plan:'presupuesto.ver',presupuesto:'presupuesto.ver',whatsapp:'pacientes.ver',mensajes:'pacientes.ver',ordenes:'pacientes.ver',cuenta:'pagos.ver',agenda:'agenda.ver',sala:'agenda.ver',clinica:'equipo.administrar',gestion:'pacientes.ver',ayuda:'pacientes.ver'};
 const D={
   estado:null,clinica:'',precios:{},guardando:false,nuevo:false,
   puede:p=>permisos.has(p),deja:v=>!!VE[v]&&permisos.has(VE[v]),
@@ -96,12 +96,12 @@ const D={
       if((D.nuevo||editando)&&D.puede('pacientes.editar')){const p=editando||{nombre:'',nacimiento:'',telefono:'',motivo:'',alergia:''};
         return `<header class="cab"><h1>${editando?'Editar datos':'Paciente nuevo'}</h1></header><form class="forma" id="fPac"><label>Nombre completo<input name="nombre" maxlength="120" required value="${esc(p.nombre)}"></label><div class="par"><label>Fecha de nacimiento<input type="date" name="nacimiento" value="${esc(p.nacimiento)}"></label><label>Teléfono, 10 dígitos<input type="tel" name="telefono" inputmode="tel" value="${esc(p.telefono)}"></label></div><label>Motivo de consulta<input name="motivo" maxlength="300" value="${esc(p.motivo)}"></label>${D.puede('clinico.ver')?`<label>Alergias<input name="alergia" maxlength="300" value="${esc(p.alergia)}" placeholder="Déjalo vacío si no tiene"></label>`:''}<p class="mal" role="alert"></p><div class="filas" style="margin:0"><button class="b menta">Guardar</button><button type="button" class="b" id="noPac">Cancelar</button></div></form>`}
       const op=Nuvia.opciones?.();return `<header class="cab"><h1>${op?'¿Cuál paciente?':'Pacientes'}</h1></header>${op?'':`<div class="busca"><input id="buscaPac" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar paciente" value="${esc(filtro)}">${D.puede('pacientes.editar')?'<button type="button" class="b menta" id="nuevoPac">Nuevo</button>':''}</div>`}<ul class="gente" id="listaPac">${D.lista(op)}</ul>`},
-    clinica:()=>`<header class="cab"><h1>${esc(D.clinica)}</h1></header><div class="pest" role="group" aria-label="Secciones de la clínica">${[['equipo','Equipo'],['permisos','Permisos'],['datos','Datos'],['precios','Precios'],['formatos','Formatos'],['plan','Plan y sucursales'],['actividad','Actividad']].map(([k,t])=>`<button type="button" class="b chico" data-pes="${k}" aria-pressed="${k===pesta}">${t}</button>`).join('')}</div><div id="pes"><p class="suave">Cargando…</p></div>`
+    clinica:()=>`<header class="cab"><h1>${esc(D.clinica)}</h1></header><div class="pest" role="group" aria-label="Secciones de la clínica">${[['equipo','Equipo'],['permisos','Permisos'],['datos','Datos'],['precios','Precios'],['formatos','Formatos'],['plan','Plan y sucursales'],['automatico','Automático'],['actividad','Actividad']].map(([k,t])=>`<button type="button" class="b chico" data-pes="${k}" aria-pressed="${k===pesta}">${t}</button>`).join('')}</div><div id="pes"><p class="suave">Cargando…</p></div>`
   },
   lista(op){const E=window.Nuvia?Nuvia.estado():D.estado,f=limpio(filtro).trim(),dig=f.replace(/\D/g,''),l=op?op.map(id=>E.pac.find(p=>p.id===id)):E.pac.filter(p=>!f||f.split(/\s+/).every(w=>limpio(p.nombre).includes(w))||(dig.length>2&&p.telefono.includes(dig)));
     return l.slice(0,60).map((p,i)=>`<li><button type="button" class="fila-pac" data-pac="${p.id}">${op?`<span class="num">${i+1}</span>`:''}<span class="q"><strong>${esc(p.nombre)}</strong><small>${[p.edad===null?'':p.edad+' años',p.telefono,esc(p.motivo)].filter(Boolean).join(' · ')||'Sin más datos'}</small></span></button></li>`).join('')+(l.length>60?`<li class="suave">Hay ${l.length-60} más. Escribe el nombre para encontrarlos.</li>`:'')||`<li class="suave">${E.pac.length?'Nadie coincide con esa búsqueda.':'Todavía no hay pacientes. Agrega el primero.'}</li>`},
   monta(v,e){
-    D.montaExp(v,e);D.montaGes(v,e);
+    D.montaExp(v,e);D.montaGes(v,e);D.montaAuto(v);
     if(v!=='pacientes'){editando=null;D.nuevo=false}
     if(v==='pacientes'){
       const f=$('fPac');if(f){f.nombre.focus();let aviso=false;const id=azar(),ed=editando,ver=ed&&versiones[ed.id];$('noPac').onclick=()=>{editando=null;D.nuevo=false;ed?Nuvia.abre(ed.id):Nuvia.ver('pacientes')};
@@ -121,7 +121,7 @@ async function vigila(){
 
 /* ---------- Clínica: equipo, permisos, precios y actividad ---------- */
 async function clinica(z){
-  if(pesta==='formatos')return D.formatos(z);if(pesta==='datos')return D.datosClinica(z);if(pesta==='plan')return D.miPlan(z);
+  if(pesta==='formatos')return D.formatos(z);if(pesta==='datos')return D.datosClinica(z);if(pesta==='plan')return D.miPlan(z);if(pesta==='automatico')return D.automatico(z);
   if(pesta==='actividad'){const pinta=async(antes)=>{const r=await api('actividad',antes?{antes}:{});return r};let r=await pinta();if(!z.isConnected)return;
     const fila=x=>`<li><div class="q"><strong>${esc(x.accion[0].toUpperCase()+x.accion.slice(1))}${x.paciente?', '+esc(x.paciente):''}</strong><small>${esc(x.quien||'Sin cuenta')} · ${new Date(x.en).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small>${detalle(x)?`<small style="display:block">${esc(detalle(x))}</small>`:''}</div></li>`;
     z.innerHTML=`<ul class="gente">${r.l.map(fila).join('')}</ul><button type="button" class="b" id="masAct"${r.l.length<50?' hidden':''}>Ver más</button>`;

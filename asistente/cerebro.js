@@ -108,12 +108,18 @@ function entender(texto,ctx){
     m=t.match(/^(?:la |el |opcion |numero |la opcion |la numero |quiero la )*(1|2|3|primera|segunda|tercera|primero|segundo|tercero)(?: opcion| por favor)?$/);
     if(m)return{tipo:'opcion',n:/^\d/.test(m[1])?+m[1]:'pst'.indexOf(m[1][0])+1};
   }
+  if(ctx.lista&&/^(no|corrige|corregir|perdon|mejor|digo|era|es)\b/.test(t)&&!/^no (tiene|hay|veo|presenta)\b/.test(t)){const k=TIPOS.find(([,r])=>t.split(' ').some(w=>r.test(w))),c=[...new Set(t.split(' ').map(w=>CARAS[w]).filter(Boolean))];if(ps.length===1||k||c.length)return{tipo:'corregir',pieza:ps[0]||null,concepto:k?k[0]:null,caras:c}}
   if(ctx.pendiente){
     if(/^(si|confirm\w*|guardar?(lo|la|los)?|correcto|dale|listo|ok|okey|acept\w*|adelante|envialo|mandalo)\b/.test(t)&&n<=5&&!hs.length)return{tipo:'si'};
     if(/^(no|cancel\w*|descart\w*|borralo|olvidalo)\b/.test(t)&&n<=4&&!cita)return{tipo:'no'};
   }
   if(/^(deshacer|deshaz\w*|regresa el cambio)/.test(t))return{tipo:'deshacer'};
   if(/^(rehacer|rehaz\w*|vuelve a hacerlo)/.test(t))return{tipo:'rehacer'};
+  if(/^corrige( eso| lo ultimo| la ultima( orden)?)?$/.test(t))return{tipo:'deshacer'};
+  if(/\bque (hiciste|fue lo ultimo)\b|\bultima (orden|accion)\b/.test(t))return{tipo:'ordenes',ultima:true};
+  if(/\bhistorial de (ordenes|comandos|acciones)\b|^(mis )?ordenes$/.test(t))return{tipo:'ordenes'};
+  if(/\bcontrol (con la mano|gestual|con gestos)\b|\bgestos\b/.test(t))return{tipo:'gestos',on:!/\b(apaga|desactiva|quita|deten)\w*/.test(t)};
+  if(/\b(deja de (escuchar|esperar)|ya no escuches)\b/.test(t))return{tipo:'noVigila'};
   if(/^(ayuda|que puedes hacer|que puedo decir)/.test(t))return{tipo:'ver',vista:'ayuda'};
   if(/^(inicio|ve al inicio|pantalla principal|menu)$/.test(t))return{tipo:'ver',vista:'inicio'};
   if(/^(anota|apunta|nota|escribe)\b/.test(t)&&!hs.length&&(hr===null||/^\w+ que\b/.test(t))){
@@ -124,9 +130,11 @@ function entender(texto,ctx){
     if(/\bhistorial\b/.test(t)&&/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'boca'};
     if(/\b(encias?|periodontograma|periodontal|sondaje)\b/.test(t))return{tipo:'ver',vista:'encias'};
   }
+  if(!cita&&/\btratamientos? (pendientes?|por hacer)\b|\bque (le )?falta por hacer/.test(t))return{tipo:'ver',vista:'plan'};
+  if(ctx.real&&(/\b(recordatorio|indicaciones)\b/.test(t)||/\bmensajes?\b/.test(t)))return{tipo:'ver',vista:'mensajes',pl:/\bindicaciones\b/.test(t)?'indicaciones':/\brecordatorio\b/.test(t)?/\b(saldo|pago)\b/.test(t)?'saldo':'cita':''};
   if(ctx.real&&!cita){
     if(/\b(devolucion|devuelv\w*|devolvi|reembols\w*)\b/.test(t)){const x=ms[0]||+(t.match(/\b\d{2}\b/)||[])[0];return x?{tipo:'devolver',monto:x,metodo:/tarjeta/.test(t)?'Tarjeta':/transfer/.test(t)?'Transferencia':'Efectivo'}:{tipo:'ver',vista:'cuenta'}}
-    const g=[['tareas',/\btareas?\b/],['inventario',/\b(inventario|existencias|almacen)\b/],['laboratorio',/\blaboratorios?\b/],['reportes',/\b(reportes?|estadisticas|ingresos|ganancias|productividad)\b/],['caja',/\b(gastos?|movimientos|caja)\b/]].find(x=>x[1].test(t));if(g&&!hs.length)return{tipo:'ver',vista:'gestion',pes:g[0]};
+    const g=[['tareas',/\btareas?\b/],['tendencias',/\btendencias?\b/],['inventario',/\b(inventario|existencias|almacen)\b/],['laboratorio',/\blaboratorios?\b/],['reportes',/\b(reportes?|estadisticas|ingresos|ganancias|productividad)\b/],['caja',/\b(gastos?|movimientos|caja)\b/]].find(x=>x[1].test(t));if(g&&!hs.length)return{tipo:'ver',vista:'gestion',pes:g[0]};
   }
   if(ctx.real&&/\bagenda (del |de este |de |por )?mes\b/.test(t))return{tipo:'ver',vista:'agenda',fecha:null,semana:0,modo:'mes'};
   if(ctx.real&&/\bagenda (del |por )?dia$/.test(t))return{tipo:'ver',vista:'agenda',fecha:null,semana:0,modo:'dia'};
@@ -168,7 +176,7 @@ function entender(texto,ctx){
   if(cita||hr!==null||/\bagenda\b/.test(t)){
     if(/\b(cancela\w*|quita\w*|borra\w*|elimina\w*)\b/.test(t))return{tipo:'cancelarCita'};
     const pide=/\b(agenda(lo|la|le|r|me)|agenda (un|una|su) (?!semana)|agendal\w+|anotal\w*|anotar|apartal\w*|programa\w*|dale cita|ponle|haz(le)?|nueva cita|mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)||/^(una )?cita (para|el|a)\b/.test(t);
-    if(hr!==null||pide)return{tipo:'agendar',fecha:fe,min:hr,mover:/\b(mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)};
+    if(hr!==null||pide)return{tipo:'agendar',fecha:fe,min:hr,...(m=t.match(/\b(?:para|una|su|la) (revision|limpieza|valoracion|control|endodoncia|extraccion|corona|resina|urgencia)\b/))?{que:m[1]}:{},mover:/\b(mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)};
     return{tipo:'ver',vista:'agenda',fecha:fe,semana:/proxima semana|semana que (entra|viene)/.test(t)?1:0};
   }
   if(/\b(whats\w*|wasap|guasap)\b|\b(manda|mandal\w*|mandasel\w*|envia|envial\w*|enviasel\w*|mandar\w*|enviar\w*)\b/.test(t))return{tipo:'whatsapp'};
@@ -184,6 +192,7 @@ function entender(texto,ctx){
   if(/\b(aleja\w*|completa|reduce\w*|quita(le)? el zoom)\b/.test(t))return{tipo:'zoom',modo:'todo'};
   if(/\b(agranda\w*|agrandes|acerca\w*|acerques|zoom|amplia\w*|enfoca\w*)\b/.test(t))return ps.length?{tipo:'zoom',pieza:ps[0]}:{tipo:'zoom',modo:'mas'};
   if(enRx){
+    if((m=t.match(/\b(siguiente|proxima|otra|anterior) (?:imagen|radiografia|placa|foto)\b/))||(m=t.match(/\b(?:imagen|radiografia|placa|foto) (siguiente|anterior)\b/)))return{tipo:'imagen',dir:m[1]==='anterior'?-1:1};
     if(/\b(numera\w*|numeros|lee\w*|piezas|dientes)\b/.test(t))return{tipo:'numeros'};
     if(/\b(invierte|invertir|negativo|contraste)\b/.test(t))return{tipo:'invertir'};
     if(m=t.match(/\b(izquierda|derecha|arriba|abajo)\b/))return{tipo:'mover',dir:m[1]};

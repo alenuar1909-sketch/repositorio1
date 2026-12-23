@@ -1,12 +1,12 @@
 Options -Indexes
-<FilesMatch "^(config.*|nucleo|expediente|gestion|organizacion)\.php$|\.(sql|md)$">
+<FilesMatch "^(config.*|nucleo|expediente|gestion|organizacion|automatico)\.php$|\.(sql|md)$">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "no-referrer"
   Header always set X-Robots-Tag "noindex, nofollow"
   Header always set Strict-Transport-Security "max-age=31536000"
-  Header always set Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+  Header always set Permissions-Policy "camera=(self), geolocation=(), microphone=(self)"
 </IfModule>

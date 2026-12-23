@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000">
 <title>NUVIA</title>
 <link rel="icon" href="../asistente/assets/favicon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="../asistente/styles.css?v=6"><link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="../asistente/styles.css?v=7"><link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <section class="entrada" id="acceso"><div class="caja" id="caja"><p class="marca">nuvia<i></i></p><p role="status">Abriendo…</p></div></section>
@@ -26,7 +26,7 @@
       <button type="button" id="mic" class="mic" aria-label="Hablar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <div class="dicho"><p id="oido" class="oido"></p><p id="respuesta" role="status"></p></div>
       <label class="escribe"><span class="oculto">Escribe una orden</span><input id="texto" autocomplete="off" maxlength="300" placeholder="O escribe la orden"></label>
-      <button type="button" id="sonido" class="b chico" aria-pressed="true">Voz activada</button>
+      <button type="button" id="ajusta" class="b chico">Opciones</button>
     </form>
   </main>
 </div>
@@ -42,6 +42,6 @@
 <dialog id="dFirma" class="hoja amplia" aria-labelledby="tFirma"><h2 id="tFirma">Consentimiento</h2><p id="sinFormato" class="suave" hidden>Todavía no hay formatos revisados. El gerente los revisa en Clínica, Formatos.</p><form id="fFirma" class="forma"><div id="conFormato" class="forma" style="margin:0"><label>Formato<select name="formato"></select></label><label id="pideTrat">Tratamiento y pieza<input name="tratamiento" maxlength="300" placeholder="Por ejemplo, extracción de la pieza 36"></label><p class="legal" id="textoCon"></p><div class="par"><label>Nombre de quien firma<input name="firmante" maxlength="120" required></label><label>Firma como<select name="relacion"><option>Paciente</option><option>Madre o padre</option><option>Tutor o representante</option></select></label></div><div><p class="suave">Firma aquí con el dedo</p><canvas id="trazo" class="trazo" width="900" height="300" aria-label="Espacio para firmar"></canvas></div><p class="mal" role="alert"></p><div class="filas" style="margin:0"><button class="b menta">Guardar consentimiento</button><button type="button" class="b" id="otraFirma">Firmar de nuevo</button></div></div><div><button type="button" class="b" data-cierra>Cancelar</button></div></form></dialog>
 <div id="papel" class="papel" aria-hidden="true"></div>
 <noscript><p style="position:fixed;inset:auto 0 0;background:#fff;color:#000;padding:1rem;z-index:99">NUVIA necesita JavaScript.</p></noscript>
-<script src="datos.js?v=6"></script>
+<script src="datos.js?v=7"></script>
 </body>
 </html>
