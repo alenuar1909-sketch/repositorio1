@@ -1,6 +1,6 @@
 # Etapa 2. Tablero de interesados
 
-Estado: hecho y probado en copia local. **No publicado.**
+Estado: publicada el 23 de diciembre de 2026, base en versión 8. En el sitio publicado no se ha probado con una cuenta.
 
 Un interesado es quien escribe o llama y todavía no es paciente. Se captura a mano. NUVIA no recibe, contesta ni envía mensajes.
 
