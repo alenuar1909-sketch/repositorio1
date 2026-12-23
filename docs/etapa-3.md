@@ -1,6 +1,6 @@
 # Etapa 3. WhatsApp oficial con IA
 
-Estado: construida y probada en copia local contra un Meta y una IA **simulados**. No está publicada. Nunca se ha conectado a Meta ni a la IA reales.
+Estado: publicada el 23 de diciembre de 2026, base en versión 9, apagada hasta capturar las llaves. Probada contra un Meta y una IA **simulados**. Nunca se ha conectado a Meta ni a la IA reales. En el sitio publicado no se ha probado con una cuenta.
 
 | Función | Estado |
 |---|---|
