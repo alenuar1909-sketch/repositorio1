@@ -10,3 +10,9 @@ Options -Indexes
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set Permissions-Policy "camera=(self), geolocation=(), microphone=(self)"
 </IfModule>
+# Preguntar siempre si hay una versión nueva de la página; css y js cambian de número
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
