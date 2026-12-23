@@ -124,6 +124,12 @@ function entender(texto,ctx){
     if(/\bhistorial\b/.test(t)&&/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'boca'};
     if(/\b(encias?|periodontograma|periodontal|sondaje)\b/.test(t))return{tipo:'ver',vista:'encias'};
   }
+  if(ctx.real&&!cita){
+    if(/\b(devolucion|devuelv\w*|devolvi|reembols\w*)\b/.test(t)){const x=ms[0]||+(t.match(/\b\d{2}\b/)||[])[0];return x?{tipo:'devolver',monto:x,metodo:/tarjeta/.test(t)?'Tarjeta':/transfer/.test(t)?'Transferencia':'Efectivo'}:{tipo:'ver',vista:'cuenta'}}
+    const g=[['tareas',/\btareas?\b/],['inventario',/\b(inventario|existencias|almacen)\b/],['laboratorio',/\blaboratorios?\b/],['reportes',/\b(reportes?|estadisticas|ingresos|ganancias|productividad)\b/],['caja',/\b(gastos?|movimientos|caja)\b/]].find(x=>x[1].test(t));if(g&&!hs.length)return{tipo:'ver',vista:'gestion',pes:g[0]};
+  }
+  if(ctx.real&&/\bagenda (del |de este |de |por )?mes\b/.test(t))return{tipo:'ver',vista:'agenda',fecha:null,semana:0,modo:'mes'};
+  if(ctx.real&&/\bagenda (del |por )?dia$/.test(t))return{tipo:'ver',vista:'agenda',fecha:null,semana:0,modo:'dia'};
   /* Etapas y avance del tratamiento */
   const cual=con==='resina'?'caries':con;
   if(!cita&&(m=t.match(/\b(?:etapa|fase) (\d)\b/))&&(cual||ps.length))return +m[1]>=1&&+m[1]<=5?{tipo:'etapa',etapa:+m[1],concepto:cual,pieza:ps[0]||null}:{tipo:'nose'};
@@ -150,7 +156,7 @@ function entender(texto,ctx){
     if(/\b(paciente nuevo|nuevo paciente|registra(r)? (a )?un paciente|alta de paciente)\b/.test(t))return{tipo:'ver',vista:'pacientes',nuevo:true};
     if(/^((muestra(me)?|abre|ve a|ver) )?(la )?(lista de |los |mis )?pacientes$/.test(t))return{tipo:'ver',vista:'pacientes'};
     if(m=t.match(/^(?:la |el )?(?:pieza |diente )?([1-4][1-8]|[5-8][1-5])$/))return{tipo:'zoom',pieza:+m[1]};
-    if(/\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica'};
+    if(/\b(mi|la) clinica$|^clinica$|\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica'};
   }
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
   if(/\bsala( de espera)?\b/.test(t))return{tipo:'ver',vista:'sala'};

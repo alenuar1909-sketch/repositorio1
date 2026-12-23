@@ -8,13 +8,13 @@ const PIEZA = '([1-4][1-8]|[5-8][1-5])'; // permanentes y de leche
 const EXTRAS = ['limpieza', 'blanqueamiento', 'guarda'];
 const CARAS = ['oclusal', 'mesial', 'distal', 'vestibular', 'lingual'];
 const PRECIOS = ['caries' => 1200, 'endodoncia' => 4500, 'corona' => 8500, 'implante' => 18000, 'extraccion' => 1500, 'sellador' => 450, 'carilla' => 6000, 'limpieza' => 900, 'blanqueamiento' => 3800, 'guarda' => 2500];
-const PERMISOS = ['pacientes.ver', 'pacientes.editar', 'clinico.ver', 'clinico.editar', 'presupuesto.ver', 'presupuesto.editar', 'pagos.ver', 'pagos.registrar', 'pagos.anular', 'agenda.ver', 'agenda.editar'];
+const PERMISOS = ['pacientes.ver', 'pacientes.editar', 'clinico.ver', 'clinico.editar', 'presupuesto.ver', 'presupuesto.editar', 'pagos.ver', 'pagos.registrar', 'pagos.anular', 'agenda.ver', 'agenda.editar', 'gastos.ver', 'gastos.editar', 'inventario.ver', 'inventario.editar', 'laboratorio.ver', 'laboratorio.editar', 'reportes.ver'];
 const SOLO_GERENTE = ['equipo.administrar', 'actividad.ver', 'clinica.editar'];
 const ROLES = [
-  'odontologo' => ['pacientes.ver', 'pacientes.editar', 'clinico.ver', 'clinico.editar', 'presupuesto.ver', 'presupuesto.editar', 'pagos.ver', 'agenda.ver', 'agenda.editar'],
-  'asistente' => ['pacientes.ver', 'clinico.ver', 'agenda.ver', 'agenda.editar'],
-  'recepcion' => ['pacientes.ver', 'pacientes.editar', 'presupuesto.ver', 'pagos.ver', 'pagos.registrar', 'agenda.ver', 'agenda.editar'],
-  'finanzas' => ['pacientes.ver', 'presupuesto.ver', 'pagos.ver', 'pagos.registrar', 'pagos.anular'],
+  'odontologo' => ['pacientes.ver', 'pacientes.editar', 'clinico.ver', 'clinico.editar', 'presupuesto.ver', 'presupuesto.editar', 'pagos.ver', 'agenda.ver', 'agenda.editar', 'inventario.ver', 'laboratorio.ver', 'laboratorio.editar'],
+  'asistente' => ['pacientes.ver', 'clinico.ver', 'agenda.ver', 'agenda.editar', 'inventario.ver', 'inventario.editar', 'laboratorio.ver', 'laboratorio.editar'],
+  'recepcion' => ['pacientes.ver', 'pacientes.editar', 'presupuesto.ver', 'pagos.ver', 'pagos.registrar', 'agenda.ver', 'agenda.editar', 'inventario.ver', 'laboratorio.ver'],
+  'finanzas' => ['pacientes.ver', 'presupuesto.ver', 'pagos.ver', 'pagos.registrar', 'pagos.anular', 'gastos.ver', 'gastos.editar', 'inventario.ver', 'laboratorio.ver', 'reportes.ver'],
 ];
 
 final class Aviso extends Exception { public function __construct(string $m, public int $http = 400, public string $tipo = 'dato') { parent::__construct($m); } }
