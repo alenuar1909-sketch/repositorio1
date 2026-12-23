@@ -10,20 +10,20 @@ function estado(array $u): array {
   if ($ver('pacientes.ver')) {
     foreach (todos('SELECT * FROM pacientes WHERE clinica_id=? AND archivado IS NULL ORDER BY nombre,id', [$c]) as $p) $pac[$p['id']] = [
       'id' => $p['id'], 'ver' => $p['version'], 'nombre' => $p['nombre'], 'nacimiento' => $p['nacimiento'], 'telefono' => $p['telefono'], 'motivo' => $p['motivo'], 'alergia' => $ver('clinico.ver') ? $p['alergia'] : '',
-      'boca' => [], 'avisos' => [], 'placas' => [], 'notas' => [], 'pagos' => [], 'extras' => [], 'precios' => [], 'desc' => ['pct' => 0, 'monto' => 0], 'enviado' => null, 'aceptado' => null,
+      'boca' => [], 'avisos' => [], 'placas' => [], 'notas' => [], 'pagos' => [], 'extras' => [], 'plan' => $ver('clinico.ver') || $ver('presupuesto.ver') ? (json_decode($p['plan'] ?? '{}', true) ?: []) : [], 'precios' => [], 'desc' => ['pct' => 0, 'monto' => 0], 'enviado' => null, 'aceptado' => null,
     ];
     if ($ver('presupuesto.ver')) foreach (todos('SELECT id,extras,precios,desc_pct,desc_monto,enviado,aceptado,aceptado_monto FROM pacientes WHERE clinica_id=? AND archivado IS NULL', [$c]) as $p) {
       $x = &$pac[$p['id']]; $x['extras'] = json_decode($p['extras'], true); $x['precios'] = json_decode($p['precios'], true); $x['desc'] = ['pct' => (float)$p['desc_pct'], 'monto' => (float)$p['desc_monto']];
       $x['enviado'] = $p['enviado'] ? $p['enviado'] * 1000 : null; $x['aceptado'] = $p['aceptado'] ? ['f' => $p['aceptado'] * 1000, 'monto' => (float)$p['aceptado_monto']] : null; unset($x);
     }
     // Quien solo ve presupuestos recibe la pieza y el tratamiento por cobrar, no el resto de lo clínico.
-    if ($ver('clinico.ver') || $ver('presupuesto.ver')) foreach (todos('SELECT paciente_id,pieza,tipo,caras FROM hallazgos WHERE clinica_id=? AND baja IS NULL ORDER BY id', [$c]) as $h)
-      if (isset($pac[$h['paciente_id']]) && ($ver('clinico.ver') || in_array($h['tipo'], TRATAMIENTOS, true))) $pac[$h['paciente_id']]['boca'][$h['pieza']][] = ['tipo' => $h['tipo'], 'caras' => $ver('clinico.ver') && $h['caras'] !== '' ? explode(',', $h['caras']) : []];
+    if ($ver('clinico.ver') || $ver('presupuesto.ver')) foreach (todos('SELECT paciente_id,pieza,tipo,caras,vez FROM hallazgos WHERE clinica_id=? AND baja IS NULL ORDER BY id', [$c]) as $h)
+      if (isset($pac[$h['paciente_id']]) && ($ver('clinico.ver') || in_array($h['tipo'], TRATAMIENTOS, true))) $pac[$h['paciente_id']]['boca'][$h['pieza']][] = ['tipo' => $h['tipo'], 'caras' => $ver('clinico.ver') && $h['caras'] !== '' ? explode(',', $h['caras']) : []] + ($h['vez'] > 1 ? ['vez' => $h['vez']] : []);
     if ($ver('clinico.ver')) foreach (todos('SELECT n.paciente_id,n.uid,n.texto,n.en,u.nombre FROM notas n JOIN usuarios u ON u.id=n.por WHERE n.clinica_id=? AND n.baja IS NULL ORDER BY n.id', [$c]) as $n) if (isset($pac[$n['paciente_id']])) $pac[$n['paciente_id']]['notas'][] = ['id' => $n['uid'], 'f' => $n['en'] * 1000, 't' => $n['texto'], 'por' => $n['nombre']];
     if ($ver('clinico.ver')) paraEstado($c, $pac);
     if ($ver('pagos.ver')) foreach (todos('SELECT paciente_id,uid,monto,metodo,en FROM pagos WHERE clinica_id=? AND baja IS NULL ORDER BY id', [$c]) as $g) if (isset($pac[$g['paciente_id']])) $pac[$g['paciente_id']]['pagos'][] = ['id' => $g['uid'], 'monto' => (float)$g['monto'], 'metodo' => $g['metodo'], 'f' => $g['en'] * 1000];
   }
-  foreach ($pac as &$p) { $p['boca'] = (object)$p['boca']; $p['precios'] = (object)$p['precios']; } unset($p);
+  foreach ($pac as &$p) { $p['boca'] = (object)$p['boca']; $p['precios'] = (object)$p['precios']; $p['plan'] = (object)$p['plan']; } unset($p);
   $citas = []; $k = uno('SELECT nombre,revision,turno,precios FROM clinicas WHERE id=?', [$c]);
   if ($ver('agenda.ver')) foreach (todos('SELECT c.id,c.uid,c.paciente_id,c.inicio,c.dur,c.que,c.confirmada,c.llamada,p.nombre FROM citas c JOIN pacientes p ON p.id=c.paciente_id AND p.clinica_id=c.clinica_id WHERE c.clinica_id=? AND c.baja IS NULL AND c.inicio BETWEEN ? AND ? ORDER BY c.inicio', [$c, $hoy - 14 * DIA, $hoy + 400 * DIA]) as $x) {
     $n = explode(' ', $x['nombre']);
@@ -48,13 +48,15 @@ function guardar(array $u, array $in): array {
     };
     $campo = function (int $id, string $k, mixed $v) use ($c, &$pacs): void { q("UPDATE pacientes SET $k=? WHERE clinica_id=? AND id=?", [$v, $c, $id]); $pacs[$id][$k] = $v; };
     $precioFijo = function (int $id, string $k, string $con) use (&$pacs, $campo, $cat): void { $m = json_decode($pacs[$id]['precios'], true) ?: []; if (!isset($m[$k])) { $m[$k] = $cat[$con]; $campo($id, 'precios', js($m)); } };
+    $llave = function (string $ll, int $n): string { [$t, $v] = explode('.', "$ll.1"); return $t . $n . ($v > 1 ? ".$v" : ''); }; // caries.2 en la 36 → caries36.2
+    $sinPlan = function (int $id, string $k) use (&$pacs, $campo): void { $m = json_decode($pacs[$id]['plan'] ?? '{}', true) ?: []; if (isset($m[$k])) { unset($m[$k]); $campo($id, 'plan', js((object)$m)); } };
     foreach ($ops as $o) {
       if (!is_array($o)) falla('Dato no válido.');
       switch ($o['t'] ?? '') {
-        case 'pieza': exige($u, 'clinico.editar'); $p = $pac($o['pac'] ?? null); $n = $o['pieza'] ?? 0; if (!is_int($n) || !preg_match('/^[1-4][1-8]$/', (string)$n) || !is_array($o['h'] ?? null) || count($o['h']) > 7) falla('Esa pieza no es válida.');
-          $nuevo = []; foreach ($o['h'] as $h) { if (!in_array($h['tipo'] ?? '', HALLAZGOS, true) || !is_array($h['caras'] ?? null) || array_diff($h['caras'], CARAS)) falla('Ese hallazgo no es válido.'); $nuevo[$h['tipo']] = implode(',', array_unique($h['caras'])); }
-          $antes = []; foreach (todos('SELECT id,tipo,caras FROM hallazgos WHERE clinica_id=? AND paciente_id=? AND pieza=? AND baja IS NULL', [$c, $p['id'], $n]) as $h) { $antes[$h['tipo']] = $h['caras']; if (($nuevo[$h['tipo']] ?? null) !== $h['caras']) q('UPDATE hallazgos SET baja=?,baja_por=? WHERE id=? AND clinica_id=?', [$ya, $yo, $h['id'], $c]); }
-          foreach ($nuevo as $t => $ca) { if (($antes[$t] ?? null) !== $ca) q('INSERT INTO hallazgos(clinica_id,paciente_id,pieza,tipo,caras,por,en) VALUES(?,?,?,?,?,?,?)', [$c, $p['id'], $n, $t, $ca, $yo, $ya]); if (in_array($t, TRATAMIENTOS, true)) $precioFijo($p['id'], $t . $n, $t); }
+        case 'pieza': exige($u, 'clinico.editar'); $p = $pac($o['pac'] ?? null); $n = $o['pieza'] ?? 0; if (!is_int($n) || !preg_match('/^' . PIEZA . '$/', (string)$n) || !is_array($o['h'] ?? null) || count($o['h']) > 20) falla('Esa pieza no es válida.');
+          $nuevo = []; foreach ($o['h'] as $h) { if (!in_array($h['tipo'] ?? '', HALLAZGOS, true) || !is_array($h['caras'] ?? null) || array_diff($h['caras'], CARAS)) falla('Ese hallazgo no es válido.'); $vz = entero($h['vez'] ?? 1, 1, 9, 'el hallazgo'); if ($vz > 1 && !in_array($h['tipo'], TRATAMIENTOS, true)) falla('Ese hallazgo no es válido.'); $nuevo[$h['tipo'] . ($vz > 1 ? ".$vz" : '')] = implode(',', array_unique($h['caras'])); }
+          $antes = []; foreach (todos('SELECT id,tipo,caras,vez FROM hallazgos WHERE clinica_id=? AND paciente_id=? AND pieza=? AND baja IS NULL', [$c, $p['id'], $n]) as $h) { $ll = $h['tipo'] . ($h['vez'] > 1 ? ".{$h['vez']}" : ''); $antes[$ll] = $h['caras']; if (!isset($nuevo[$ll])) $sinPlan($p['id'], $llave($ll, $n)); if (($nuevo[$ll] ?? null) !== $h['caras']) q('UPDATE hallazgos SET baja=?,baja_por=? WHERE id=? AND clinica_id=?', [$ya, $yo, $h['id'], $c]); }
+          foreach ($nuevo as $ll => $ca) { [$t, $vz] = explode('.', "$ll.1"); if (($antes[$ll] ?? null) !== $ca) q('INSERT INTO hallazgos(clinica_id,paciente_id,pieza,tipo,caras,vez,por,en) VALUES(?,?,?,?,?,?,?,?)', [$c, $p['id'], $n, $t, $ca, (int)$vz, $yo, $ya]); if (in_array($t, TRATAMIENTOS, true)) $precioFijo($p['id'], $llave($ll, $n), $t); }
           auditar($u, 'odontograma', $p['id'], ['pieza' => $n, 'h' => (object)$antes], ['pieza' => $n, 'h' => (object)$nuevo]); break;
         case 'nota+': exige($u, 'clinico.editar'); $p = $pac($o['pac'] ?? null); $id = uid($o['id'] ?? ''); $t = texto($o['texto'] ?? '', 4000, 'la nota');
           if ($x = uno('SELECT id,paciente_id,baja FROM notas WHERE clinica_id=? AND uid=?', [$c, $id])) { if ($x['paciente_id'] !== $p['id']) falla('Dato no válido.'); if ($x['baja']) { q('UPDATE notas SET baja=NULL,baja_por=NULL WHERE id=?', [$x['id']]); auditar($u, 'nota restaurada', $p['id'], null, ['texto' => $t]); } break; }
@@ -66,9 +68,14 @@ function guardar(array $u, array $in): array {
           q('INSERT INTO pagos(clinica_id,paciente_id,uid,monto,metodo,por,en) VALUES(?,?,?,?,?,?,?)', [$c, $p['id'], $id, $m, $o['metodo'], $yo, $ya]); auditar($u, 'pago', $p['id'], null, ['monto' => $m, 'metodo' => $o['metodo']]); break;
         case 'pago-': exige($u, 'pagos.anular'); $p = $pac($o['pac'] ?? null); $x = uno('SELECT id,monto,metodo FROM pagos WHERE clinica_id=? AND paciente_id=? AND uid=? AND baja IS NULL', [$c, $p['id'], uid($o['id'] ?? '')]); if (!$x) break;
           q('UPDATE pagos SET baja=?,baja_por=? WHERE id=?', [$ya, $yo, $x['id']]); auditar($u, 'pago anulado', $p['id'], ['monto' => (float)$x['monto'], 'metodo' => $x['metodo']]); break;
-        case 'extras': exige($u, 'presupuesto.editar'); $p = $pac($o['pac'] ?? null); $v = $o['v'] ?? null; if (!is_array($v) || array_diff($v, EXTRAS)) falla('Ese concepto no es válido.'); $v = array_values(array_unique($v)); auditar($u, 'presupuesto', $p['id'], ['extras' => json_decode($p['extras'])], ['extras' => $v]); $campo($p['id'], 'extras', js($v)); foreach ($v as $e) $precioFijo($p['id'], $e, $e); break;
-        case 'precio': exige($u, 'presupuesto.editar'); $p = $pac($o['pac'] ?? null); $k = $o['k'] ?? ''; if (!is_string($k) || !preg_match('/^(limpieza|blanqueamiento|guarda|(caries|endodoncia|corona|implante|extraccion)[1-4][1-8])$/', $k)) falla('Ese concepto no es válido.');
-          $m = json_decode($p['precios'], true) ?: []; $a = $m[$k] ?? null; $m[$k] = $o['monto'] === null ? $cat[rtrim($k, '0123456789')] : dinero($o['monto'], 'el precio'); auditar($u, 'precio', $p['id'], [$k => $a], [$k => $m[$k]]); $campo($p['id'], 'precios', js($m)); break;
+        case 'extras': exige($u, 'presupuesto.editar'); $p = $pac($o['pac'] ?? null); $v = $o['v'] ?? null; if (!is_array($v) || count($v) > 27) falla('Ese concepto no es válido.'); foreach ($v as $e) if (!is_string($e) || !preg_match('/^(' . implode('|', EXTRAS) . ')(\.[2-9])?$/D', $e)) falla('Ese concepto no es válido.'); $v = array_values(array_unique($v)); foreach (array_diff(json_decode($p['extras'], true), $v) as $e) $sinPlan($p['id'], $e); auditar($u, 'presupuesto', $p['id'], ['extras' => json_decode($p['extras'])], ['extras' => $v]); $campo($p['id'], 'extras', js($v)); foreach ($v as $e) $precioFijo($p['id'], $e, explode('.', $e)[0]); break;
+        case 'plan': exige($u, 'clinico.editar'); $p = $pac($o['pac'] ?? null); $k = $o['k'] ?? ''; $v = $o['v'] ?? null; if (!is_string($k) || !preg_match('/^([a-z]+)(\d\d)?(?:\.([2-9]))?$/D', $k, $mk)) falla('Ese tratamiento no es válido.');
+          if ($v === null) { $sinPlan($p['id'], $k); break; } if (!is_array($v) || !in_array($v['s'] ?? null, ['', 'proceso', 'hecho'], true)) falla('Ese avance no es válido.'); $et = entero($v['e'] ?? null, 0, 5, 'la etapa');
+          $hay = ($mk[2] ?? '') !== '' ? in_array($mk[1], TRATAMIENTOS, true) && uno('SELECT id FROM hallazgos WHERE clinica_id=? AND paciente_id=? AND pieza=? AND tipo=? AND vez=? AND baja IS NULL', [$c, $p['id'], (int)$mk[2], $mk[1], (int)($mk[3] ?? 1)]) : in_array($k, json_decode($pacs[$p['id']]['extras'], true), true); if (!$hay) falla('Ese tratamiento ya no está. Revisa el plan.', 409, 'conflicto');
+          $m = json_decode($pacs[$p['id']]['plan'] ?? '{}', true) ?: []; $a = $m[$k] ?? null; if ($et === 0 && $v['s'] === '') unset($m[$k]); else $m[$k] = ['e' => $et, 's' => $v['s'], 'f' => $v['s'] === '' ? null : (($a['s'] ?? '') === $v['s'] ? $a['f'] : $ya * 1000)];
+          $campo($p['id'], 'plan', js((object)$m)); auditar($u, 'tratamiento', $p['id'], ['k' => $k, 'e' => $a['e'] ?? 0, 's' => $a['s'] ?? ''], ['k' => $k, 'e' => $et, 's' => $v['s']]); break;
+        case 'precio': exige($u, 'presupuesto.editar'); $p = $pac($o['pac'] ?? null); $k = $o['k'] ?? ''; if (!is_string($k) || !preg_match('/^((' . implode('|', EXTRAS) . ')|(' . implode('|', TRATAMIENTOS) . ')' . PIEZA . ')(\.[2-9])?$/D', $k)) falla('Ese concepto no es válido.');
+          $m = json_decode($p['precios'], true) ?: []; $a = $m[$k] ?? null; $m[$k] = $o['monto'] === null ? $cat[rtrim($k, '0123456789.')] : dinero($o['monto'], 'el precio'); auditar($u, 'precio', $p['id'], [$k => $a], [$k => $m[$k]]); $campo($p['id'], 'precios', js($m)); break;
         case 'desc': exige($u, 'presupuesto.editar'); $p = $pac($o['pac'] ?? null); $a = dinero($o['pct'] ?? 0, 'el descuento'); $b = dinero($o['monto'] ?? 0, 'el descuento'); if ($a > 100) falla('El descuento no puede pasar de 100%.'); auditar($u, 'descuento', $p['id'], ['pct' => (float)$p['desc_pct'], 'monto' => (float)$p['desc_monto']], ['pct' => $a, 'monto' => $b]); $campo($p['id'], 'desc_pct', $a); $campo($p['id'], 'desc_monto', $b); break;
         case 'enviado': exige($u, 'presupuesto.ver'); $p = $pac($o['pac'] ?? null); $v = !empty($o['v']); auditar($u, $v ? 'presupuesto preparado para enviar' : 'presupuesto sin enviar', $p['id']); $campo($p['id'], 'enviado', $v ? $ya : null); break;
         case 'aceptado': exige($u, 'presupuesto.ver'); $p = $pac($o['pac'] ?? null); $v = $o['monto'] ?? null; $v = $v === null ? null : dinero($v, 'el monto'); auditar($u, $v === null ? 'aceptación retirada' : 'presupuesto aceptado', $p['id'], null, ['monto' => $v]); $campo($p['id'], 'aceptado', $v === null ? null : $ya); $campo($p['id'], 'aceptado_monto', $v); break;
@@ -97,6 +104,13 @@ function datosPaciente(array $in): array {
 }
 /* Corre un archivo de la base. Si se cortó a la mitad se puede repetir. */
 function aplica(string $f): void { foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . "/$f"))))) as $t) try { db()->exec($t); } catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; } }
+/* Copia completa de la base, fuera de la carpeta pública, antes de cambiar su estructura */
+function respalda(): string {
+  $n = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.sql.gz'; $f = carpeta(0) . "/$n"; $z = gzopen($f, 'wb6'); if (!$z) falla('No se pudo respaldar la base. No se cambió nada.', 500, 'servidor'); $ok = gzwrite($z, "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n") > 0;
+  foreach (db()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) { $ok = gzwrite($z, db()->query("SHOW CREATE TABLE `$t`")->fetch(PDO::FETCH_NUM)[1] . ";\n") > 0 && $ok; if (in_array($t, ['sesiones', 'invitaciones', 'intentos'], true)) continue;
+    foreach (db()->query("SELECT * FROM `$t`") as $r) $ok = gzwrite($z, "INSERT INTO `$t`(`" . implode('`,`', array_keys($r)) . '`) VALUES(' . implode(',', array_map(fn($v) => $v === null ? 'NULL' : (is_int($v) || is_float($v) ? (string)$v : db()->quote($v)), $r)) . ");\n") > 0 && $ok; }
+  $ok = gzwrite($z, "SET FOREIGN_KEY_CHECKS=1;\n") > 0 && $ok; if (!gzclose($z) || !$ok) falla('No se pudo respaldar la base. No se cambió nada.', 500, 'servidor'); chmod($f, 0600); return $n;
+}
 $ACCIONES = [
   /* ---- Entrar ---- */
   'entrar' => function (array $in) {
@@ -118,8 +132,8 @@ $ACCIONES = [
     $l = config()['instalacion'] ?? ''; $bien = strlen($l) >= 24 && is_string($in['llave'] ?? null) && hash_equals($l, $in['llave']); $lista = (bool)todos("SHOW TABLES LIKE 'version_esquema'");
     if ($lista) { frena('x:' . ip(), 10); if (!$bien) anota('x:' . ip()); } if (!$bien) falla('No disponible.', 404);
     if (!$lista) { if (todos('SHOW TABLES')) falla('La base no está vacía.', 409); aplica('esquema.sql'); }
-    if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < 2) aplica('esquema-2.sql');
-    if (!empty($in['solo_tablas'])) { $f = carpeta(0) . '/prueba'; $bien = @file_put_contents($f, 'x') === 1; @unlink($f); return ['ok' => true, 'archivos' => $bien, 'fuera' => !str_starts_with(realpath(carpeta(0)) . '/', realpath($_SERVER['DOCUMENT_ROOT']) . '/'), 'imagenes' => class_exists('finfo'), 'limite' => ini_get('post_max_size'), 'version' => uno('SELECT MAX(version) v FROM version_esquema')['v']]; }
+    $copia = null; foreach ([2, 3] as $v) if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < $v) { if ($lista) $copia ??= respalda(); aplica("esquema-$v.sql"); }
+    if (!empty($in['solo_tablas'])) { $f = carpeta(0) . '/prueba'; $bien = @file_put_contents($f, 'x') === 1; @unlink($f); return ['ok' => true, 'respaldo' => $copia, 'archivos' => $bien, 'fuera' => !str_starts_with(realpath(carpeta(0)) . '/', realpath($_SERVER['DOCUMENT_ROOT']) . '/'), 'imagenes' => class_exists('finfo'), 'limite' => ini_get('post_max_size'), 'version' => uno('SELECT MAX(version) v FROM version_esquema')['v']]; }
     if (uno("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1")) falla('Ya está instalada.', 409);
     q("INSERT INTO usuarios(clinica_id,rol,nombre,correo,creado) VALUES(NULL,'admin',?,?,?)", [texto($in['nombre'] ?? '', 120, 'el nombre'), correo($in['correo'] ?? ''), time()]); return ['token' => invita((int)db()->lastInsertId())];
   },

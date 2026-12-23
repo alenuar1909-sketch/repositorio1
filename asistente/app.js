@@ -9,17 +9,25 @@ const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']
 const cero=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},suma=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d.getTime()};
 const enDia=(t,min)=>{const d=new Date(t);d.setHours(0,min,0,0);return d.getTime()},minDe=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
 const largo=t=>{const d=new Date(t);return `${DIA[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`};
-const CON={caries:['Resina por caries',1200],endodoncia:['Endodoncia',4500],corona:['Corona de porcelana',8500],implante:['Implante',18000],extraccion:['Extracción',1500],limpieza:['Limpieza',900],blanqueamiento:['Blanqueamiento',3800],guarda:['Guarda oclusal',2500]};
-const HALL={caries:'Caries',endodoncia:'Endodoncia por hacer',corona:'Corona por hacer',implante:'Implante por hacer',extraccion:'Extracción por hacer',ausente:'Ausente',resina:'Resina existente'};
+const CON={caries:['Resina por caries',1200],endodoncia:['Endodoncia',4500],corona:['Corona de porcelana',8500],implante:['Implante',18000],extraccion:['Extracción',1500],sellador:['Sellador',450],carilla:['Carilla',6000],limpieza:['Limpieza',900],blanqueamiento:['Blanqueamiento',3800],guarda:['Guarda oclusal',2500]};
+const HALL={caries:'Caries',endodoncia:'Endodoncia por hacer',corona:'Corona por hacer',implante:'Implante por hacer',extraccion:'Extracción por hacer',ausente:'Ausente',resina:'Resina existente',sellador:'Sellador por hacer',carilla:'Carilla por hacer',fractura:'Fractura'};
+const HECHO={caries:'Resina hecha',endodoncia:'Endodoncia hecha',corona:'Corona colocada',implante:'Implante colocado',extraccion:'Extraída',sellador:'Sellador colocado',carilla:'Carilla colocada'},AVANCE={'':'Por hacer',proceso:'En proceso',hecho:'Hecho'};
+/* Cada tratamiento tiene una clave: caries36, o caries36.2 si ya se resolvió una antes en esa pieza */
+const clave=(h,n)=>h.tipo+n+(h.vez>1?'.'+h.vez:''),plan=(p,k)=>p.plan&&p.plan[k]||{e:0,s:''};
+const rotulo=(p,n,h)=>{const s=CON[h.tipo]?plan(p,clave(h,n)).s:'';return s==='hecho'?HECHO[h.tipo]:HALL[h.tipo]+(s==='proceso'?', en proceso':'')};
+/* Cómo se dibuja: lo hecho cambia de color; una extracción hecha es una pieza ausente */
+const dib=(p,n)=>(p.boca[n]||[]).map(h=>!CON[h.tipo]||plan(p,clave(h,n)).s!=='hecho'?h:h.tipo==='caries'?{...h,tipo:'resina'}:h.tipo==='extraccion'?{...h,tipo:'ausente'}:{...h,hecho:1});
+const ponPlan=(p,k,x)=>{const v={...plan(p,k),...x};p.plan=p.plan||{};if(!v.e&&!v.s)delete p.plan[k];else p.plan[k]={e:v.e,s:v.s,f:v.s?Date.now():null}};
+const quitaPlan=(p,k)=>{if(p.plan)delete p.plan[k]};
 const DUR=30,uid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
 if(D)for(const k in D.precios)CON[k][1]=D.precios[k];
-const NADIE={id:0,nombre:'Sin paciente abierto',edad:null,alergia:'',motivo:'',boca:{},notas:[],extras:[],precios:{},desc:{pct:0,monto:0},pagos:[]};
+const NADIE={id:0,nombre:'Sin paciente abierto',edad:null,alergia:'',motivo:'',boca:{},notas:[],extras:[],plan:{},precios:{},desc:{pct:0,monto:0},pagos:[]};
 const anios=p=>p.edad===null?'':p.edad+(p.edad===1?' año':' años');
 
 /* ---------- Datos inventados ---------- */
 function inicial(){
   if(D)return D.estado;
-  const p=(id,nombre,edad,alergia,motivo,codigo,previas)=>({id,nombre,edad,alergia,motivo,codigo,boca:{},notas:previas,extras:[],precios:{},desc:{pct:0,monto:0},pagos:[],enviado:false});
+  const p=(id,nombre,edad,alergia,motivo,codigo,previas)=>({id,nombre,edad,alergia,motivo,codigo,boca:{},notas:previas,extras:[],plan:{},precios:{},desc:{pct:0,monto:0},pagos:[],enviado:false});
   return{act:0,pac:[
     p(1,'Ana Torres',41,'Penicilina','Dolor al masticar','A-12',[{f:suma(cero(Date.now()),-182),t:'Limpieza y revisión general. Sin molestias.'}]),
     p(2,'Diego Luna',28,'','Revisión semestral','A-13',[]),
@@ -54,9 +62,9 @@ function regresa(de,a,verbo){if(!de.length)return di(verbo==='Deshice'?'No hay n
 const manda=a=>{if(!D)return;try{D.guardar(a,E)}catch(e){E=a;throw e}};
 const cambia=f=>{guarda();f();try{manda(hist[hist.length-1])}catch(e){hist.pop();throw e}};
 function partidas(p){
-  const r=[];for(const n of Object.keys(p.boca).map(Number))for(const h of p.boca[n])if(CON[h.tipo])r.push({k:h.tipo+n,con:h.tipo,pieza:n,nombre:CON[h.tipo][0],base:CON[h.tipo][1]});
-  for(const c of p.extras)r.push({k:c,con:c,pieza:null,nombre:CON[c][0],base:CON[c][1]});
-  return r.map(x=>({...x,precio:p.precios[x.k]??x.base}));
+  const r=[];for(const n of Object.keys(p.boca).map(Number))for(const h of p.boca[n])if(CON[h.tipo])r.push({k:clave(h,n),con:h.tipo,pieza:n,nombre:CON[h.tipo][0],base:CON[h.tipo][1]});
+  for(const k of p.extras){const c=k.split('.')[0];r.push({k,con:c,pieza:null,nombre:CON[c][0],base:CON[c][1]})}
+  return r.map(x=>({...x,...plan(p,x.k),precio:p.precios[x.k]??x.base}));
 }
 function cuentas(p){const l=partidas(p),sub=l.reduce((a,x)=>a+x.precio,0),desc=Math.min(sub,Math.round(sub*p.desc.pct/100+p.desc.monto)),total=sub-desc,pag=p.pagos.reduce((a,x)=>a+x.monto,0);return{l,sub,desc,total,pag,saldo:total-pag}}
 const abre=t=>{const d=new Date(t).getDay();return d===0?null:d===6?[540,840]:[540,1140]};
@@ -69,12 +77,20 @@ function huecos(desde,min,n,saltar){const r=[];for(let i=0;i<30&&r.length<n;i++)
 const miCita=()=>yo().id&&E.citas.filter(c=>c.pac===yo().id&&c.t>Date.now()).sort((a,b)=>a.t-b.t)[0]||undefined;
 
 /* ---------- Vistas ---------- */
+/* Pantallas que viven dentro de otra pestaña */
+const raiz=v=>({plan:'presupuesto',encias:'odontograma',boca:'odontograma'})[v]||v;
+const sub=(l)=>`<div class="pest" role="group" aria-label="Vistas">${l.filter(Boolean).map(([v,t,x])=>`<button type="button" class="b chico" data-ver="${v}"${x===undefined?'':` data-leche="${x}"`} aria-pressed="${v===vista&&(x===undefined||x===deLeche())}">${t}</button>`).join('')}</div>`;
+let leche=null;const deLeche=()=>leche===null?yo().edad!==null&&yo().edad<6:leche;
+const cuantas=l=>{const n=Object.keys(yo().boca).filter(n=>(n>50)===l).length;return n?` <small>${n}</small>`:''};
+const subBoca=()=>sub([['odontograma','Permanentes'+cuantas(false),false],['odontograma','De leche'+cuantas(true),true],D&&['encias','Encías'],D&&['boca','Historial']]),subPres=()=>sub([['presupuesto','Presupuesto'],['plan','Plan por etapas']]);
+const arcos=(p,bor,l)=>`<div class="boca${l?' leche':''}">${(l?Dientes.leche:Dientes.arcos).map((a,i)=>`<div class="arco ${i?'inf':'sup'}">${a.map(n=>muela(p,n,bor[n]||[])).join('')}</div>`).join('')}</div>`;
 const deja=v=>!D||D.deja(v),CASA=D?'pacientes':'inicio';
 const VISTAS=[['hoy','Hoy'],D?['pacientes','Pacientes']:['inicio','Paciente'],['agenda','Agenda'],['sala','Sala de espera'],...(D?[['clinica','Clínica']]:[])].filter(x=>deja(x[0])),DELPAC=[['ficha','Ficha'],...(D?[['expediente','Expediente']]:[]),['radiografia','Radiografía'],['odontograma','Odontograma'],['presupuesto','Presupuesto'],['cuenta','Pagos']].filter(x=>deja(x[0]));
 const IDEAS={inicio:['¿Cuánto dinero hay en riesgo?','Muestra la radiografía','Abre el odontograma','Arma el presupuesto','Muestra la agenda','Siguiente paciente','Muestra la sala de espera'],
  ficha:['Anota que refiere sensibilidad al frío','Muestra la radiografía','Siguiente paciente'],
  radiografia:D?['Acerca más','Invierte la imagen','Aleja la imagen']:['Agranda la pieza 25','Acerca más','Numera las piezas','Invierte la imagen','Radiografía completa'],
  odontograma:['Caries en la 36 oclusal','Corona en la 11','Implante en la 46','Borra la 11','Arma el presupuesto'],
+ plan:['Pon la corona en la etapa 2','La limpieza ya quedó'],
  presupuesto:['Agrega una limpieza','Pon la limpieza en 800','Descuento del 10%','Mándalo por WhatsApp'],
  agenda:['Agéndalo mañana a las 4 y cuarto','Agéndale una cita','Agenda de la próxima semana','Cancela la cita'],
  cuenta:['Registra un pago de 1000 en efectivo','Arma el presupuesto'],sala:['Llama al siguiente'],whatsapp:['Arma el presupuesto','Agéndale una cita'],ayuda:['Muestra la radiografía','Muestra la agenda']};
@@ -91,12 +107,14 @@ hoy(){const h=E.hoy;return `<header class="cab"><h1>Hoy en la clínica</h1><p>So
   <div class="listas">${LISTAS.filter(x=>!D||x[0]!=='sol').map(([k,t,b,di1,b2,di2])=>`<section><h2>${t} <b>${h[k].length}</b></h2>${h[k].map(i=>`<div class="pte"><div><strong>${esc(i.n)}</strong><small>${esc(i.que)}${i.dias!==undefined?(i.dias?`, hace ${i.dias} días`:', hoy'):''}${i.txt?`: “${esc(i.txt)}”`:''}</small>${i.listo?'<small class="listo">Mensaje preparado</small>':''}</div>${i.monto?`<span>${dinero(i.monto)}</span>`:''}<button type="button" class="b chico" data-di="${esc(i.listo?corto(i.n)+' '+di2:di1+' '+corto(i.n))}">${i.listo?b2:b}<i class="oculto"> ${esc(i.n)}</i></button></div>`).join('')||'<p class="nada">Nada pendiente</p>'}</section>`).join('')}</div>`+ideas()},
 inicio(){const p=yo(),c=cuentas(p),m=miCita(),t=(v,a,b,s)=>!deja(v)?'':`<button type="button" class="tarjeta" data-ver="${v}"><span>${a}</span><strong>${b}</strong><small>${s}</small></button>`;
   return cab(`Atendiendo a ${esc(p.nombre)}`,esc(p.motivo))+`<div class="tarjetas">${D?t('ficha','Ficha',p.notas.length+(p.notas.length===1?' nota':' notas'),p.alergia?'Alergia: '+esc(p.alergia):'Sin alergias registradas'):t('radiografia','Radiografía','Panorámica','Pide una pieza y se acerca')}${t('odontograma','Odontograma',Object.values(p.boca).flat().length+' marcas','Díctalo pieza por pieza')}${t('presupuesto','Presupuesto',c.l.length?dinero(c.total):'Sin partidas',c.l.length?c.l.length+' por hacer':'Se arma del odontograma')}${t('agenda','Siguiente cita',m?hm(minDe(m.t)):'Sin agendar',m?largo(m.t):'Di el día y la hora')}</div>`+ideas()},
-ficha(){const p=yo();return cab(esc(p.nombre),[anios(p),esc(p.motivo),p.telefono].filter(Boolean).join(' · '))+(D?D.editar(p):'')+`<div class="dosc"><section><h2>Alergias</h2><p class="${p.alergia?'alerta':''}">${p.alergia?esc(p.alergia):'Ninguna registrada'}</p><h2>En la boca</h2><ul class="lista">${Object.keys(p.boca).sort().map(n=>`<li><b>${n}</b> ${p.boca[n].map(h=>HALL[h.tipo]+(h.caras.length?' ('+h.caras.join(', ')+')':'')).join(', ')}</li>`).join('')||'<li>Sin marcas</li>'}</ul></section><section><h2>Notas</h2><ul class="lista">${p.notas.slice().reverse().map(n=>`<li><small>${largo(n.f)}${n.por?', '+esc(n.por):''}</small>${esc(n.t)}</li>`).join('')||'<li>Todavía no hay notas. Di “anota que…”.</li>'}</ul></section></div>`+ideas()},
+ficha(){const p=yo();return cab(esc(p.nombre),[anios(p),esc(p.motivo),p.telefono].filter(Boolean).join(' · '))+(D?D.editar(p):'')+`<div class="dosc"><section><h2>Alergias</h2><p class="${p.alergia?'alerta':''}">${p.alergia?esc(p.alergia):'Ninguna registrada'}</p><h2>En la boca</h2><ul class="lista">${Object.keys(p.boca).sort().map(n=>`<li><b>${n}</b> ${p.boca[n].map(h=>rotulo(p,n,h)+(h.caras.length?' ('+h.caras.join(', ')+')':'')).join(', ')}</li>`).join('')||'<li>Sin marcas</li>'}</ul></section><section><h2>Notas</h2><ul class="lista">${p.notas.slice().reverse().map(n=>`<li><small>${largo(n.f)}${n.por?', '+esc(n.por):''}</small>${esc(n.t)}</li>`).join('')||'<li>Todavía no hay notas. Di “anota que…”.</li>'}</ul></section></div>`+ideas()},
 radiografia(){if(D)return D.placa(yo())+(D.hayPlaca(yo())?ideas():'');return `<div class="placa"><div class="mueve" id="mueve"><img id="rx" alt="Radiografía panorámica real"><div id="marcas"></div></div><p class="etq">Radiografía real de muestra. No es de este paciente.</p><p class="etq zoomx" id="zoomx"></p></div>`+ideas()},
 odontograma(){const p=yo(),bor=pend&&pend.boca||{},l=Object.keys(p.boca).map(Number).flatMap(n=>p.boca[n].filter(x=>x.tipo!=='ausente'||p.boca[n].length===1).map(x=>({n,x}))).concat(Object.keys(bor).map(Number).flatMap(n=>bor[n].map(x=>({n,x,b:1})))).reverse();
-  return `<div class="odo"><div class="desliza" id="desliza"><div class="boca">${Dientes.arcos.map((a,i)=>`<div class="arco ${i?'inf':'sup'}">${a.map(n=>muela(n,p.boca[n]||[],bor[n]||[])).join('')}</div>`).join('')}</div></div><aside class="hall">${cab('Odontograma',esc(p.nombre))}<ul>${l.map(({n,x,b})=>`<li class="${b?'bor':''}"><b>${n}</b><span>${HALL[x.tipo]}${x.caras.length?`<small>${x.caras.join(' y ')}</small>`:''}${b?'<small>Sin confirmar</small>':''}</span><i class="p-${x.tipo}"></i></li>`).join('')||'<li>Sin marcas</li>'}</ul></aside></div>`+ideas()},
+  return subBoca()+`<div class="odo"><div class="desliza" id="desliza">${arcos(p,bor,deLeche())}</div><aside class="hall">${cab('Odontograma',esc(p.nombre))}<ul>${l.map(({n,x,b})=>`<li class="${b?'bor':''}"><b>${n}</b><span>${b?HALL[x.tipo]:rotulo(p,n,x)}${x.caras.length?`<small>${x.caras.join(' y ')}</small>`:''}${b?'<small>Sin confirmar</small>':''}</span><i class="p-${x.tipo}${!b&&CON[x.tipo]&&plan(p,clave(x,n)).s==='hecho'?' hecho':''}"></i></li>`).join('')||'<li>Sin marcas</li>'}</ul>${deLeche()?'<p class="nota">Los dientes de leche se dibujan con una forma aproximada.</p>':''}</aside></div>`+ideas()},
 presupuesto(){const p=yo(),c=cuentas(p);if(!c.l.length)return cab('Presupuesto',esc(p.nombre))+`<p class="vacio">Todavía no hay tratamientos. Di “caries en la 36” o “agrega una limpieza”.</p>`+ideas();
-  return cab('Presupuesto',esc(p.nombre))+`<div class="tabla">${c.l.map(x=>`<div class="fila"><span>${x.nombre}${x.pieza?` <b>${x.pieza}</b>`:''}</span><span>${x.precio!==x.base?`<s>${dinero(x.base)}</s> `:''}${dinero(x.precio)}</span></div>`).join('')}${c.desc?`<div class="fila desc"><span>Descuento${p.desc.pct?` ${p.desc.pct}%`:''}</span><span>−${dinero(c.desc)}</span></div>`:''}<div class="fila total"><span>Total</span><span>${dinero(c.total)}</span></div></div>`+ideas()},
+  return cab('Presupuesto',esc(p.nombre))+subPres()+`<div class="tabla">${c.l.map(x=>`<div class="fila"><span>${x.nombre}${x.pieza?` <b>${x.pieza}</b>`:''}</span><span>${x.precio!==x.base?`<s>${dinero(x.base)}</s> `:''}${dinero(x.precio)}</span></div>`).join('')}${c.desc?`<div class="fila desc"><span>Descuento${p.desc.pct?` ${p.desc.pct}%`:''}</span><span>−${dinero(c.desc)}</span></div>`:''}<div class="fila total"><span>Total</span><span>${dinero(c.total)}</span></div></div>`+ideas()},
+plan(){const p=yo(),c=cuentas(p),ed=!D||D.puede('clinico.editar');if(!c.l.length)return V.presupuesto();const g=[1,2,3,4,5,0].map(e=>[e,c.l.filter(x=>x.e===e)]).filter(x=>x[1].length),op=(l,v)=>l.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('');
+  return cab('Plan por etapas',esc(p.nombre)+`. ${c.l.filter(x=>x.s==='hecho').length} de ${c.l.length} hechos`)+subPres()+`<div class="plan">${g.map(([e,l])=>`<section><h2>${e?'Etapa '+e:'Sin etapa'}<b>${dinero(l.reduce((a,x)=>a+x.precio,0))}</b></h2>${l.map(x=>`<div class="paso ${x.s}"><div><strong>${x.nombre}${x.pieza?' '+x.pieza:''}</strong><small>${dinero(x.precio)}</small></div><select data-etapa="${x.k}" aria-label="Etapa de ${x.nombre} ${x.pieza||''}"${ed?'':' disabled'}>${op([[0,'Sin etapa'],[1,'Etapa 1'],[2,'Etapa 2'],[3,'Etapa 3'],[4,'Etapa 4'],[5,'Etapa 5']],x.e)}</select><select data-avance="${x.k}" aria-label="Avance de ${x.nombre} ${x.pieza||''}"${ed?'':' disabled'}>${op(Object.entries(AVANCE),x.s)}</select></div>`).join('')}</section>`).join('')}</div>${c.desc?`<p class="nota">Las etapas se muestran sin el descuento de ${dinero(c.desc)}.</p>`:''}`+ideas()},
 agenda(){const hoy=cero(Date.now()),ds=[0,1,2,3,4,5].map(i=>suma(semana,i));
   return cab('Agenda',`Semana del ${largo(semana)}`)+`<div class="semana">${ds.map(f=>{const l=E.citas.filter(c=>cero(c.t)===f).sort((a,b)=>a.t-b.t);return `<section class="${f===hoy?'hoy':''}"><h2>${DIA[new Date(f).getDay()].slice(0,3)} <b>${new Date(f).getDate()}</b></h2>${l.map(c=>`<div class="cita${c.pac===yo().id?' mia':''}${c.t+c.dur*6e4<Date.now()?' pasada':''}${c.id===nueva?' nueva':''}"><b>${hm(minDe(c.t))}</b> ${esc(c.quien)}<small>${esc(c.que)}</small></div>`).join('')||'<p class="nada">Libre</p>'}</section>`}).join('')}</div>${opc&&opc.l?`<div class="opciones" role="group" aria-label="Horarios disponibles">${opc.l.map((t,i)=>`<button type="button" class="b" data-di="opción ${i+1}"><b>${i+1}</b> ${largo(t)}, ${hm(minDe(t))}</button>`).join('')}</div>`:''}`+ideas()},
 cuenta(){const p=yo(),c=cuentas(p);return cab('Pagos',esc(p.nombre))+`<div class="cifras"><div><span>Presupuesto</span><strong>${dinero(c.total)}</strong></div><div><span>Pagado</span><strong>${dinero(c.pag)}</strong></div><div><span>${c.saldo<0?'A favor':'Falta por pagar'}</span><strong>${dinero(Math.abs(c.saldo))}</strong></div></div><div class="tabla">${p.pagos.map(x=>`<div class="fila"><span>${x.metodo}, ${largo(x.f)}</span><span>${dinero(x.monto)}</span></div>`).join('')||'<p class="vacio">Sin pagos registrados.</p>'}</div>`+ideas()},
@@ -105,12 +123,12 @@ whatsapp(){const m=msj;return cab(m.pdf?'Presupuesto listo':'Mensaje listo','As�
 ayuda(){const g=[['Hoy','¿Cuánto dinero hay en riesgo?','Escríbele a Carlos'],['Radiografía','Agranda la pieza 25','Radiografía completa'],['Odontograma','Caries en la 36 oclusal y corona en la 11','Borra la 11'],['Presupuesto','La corona en vez de 8500 ponla en 7500','Descuento del 10%'],['Agenda','Agéndalo el jueves a las 4 y cuarto','Mueve la cita al viernes a las 11'],['Pagos','Registra un pago de 2000 con tarjeta','¿Cuánto debe?'],['Paciente','Anota que refiere sensibilidad al frío','Abre la ficha de Diego']];
   return cab('Qué puedes decirme')+`<div class="ayuda">${g.map(([t,...l])=>`<section><h2>${t}</h2>${l.map(x=>`<button type="button" class="b chico" data-di="${esc(x)}">${esc(x)}</button>`).join('')}</section>`).join('')}</div>`}
 };
-function muela(n,h,b){
-  const txt=[...h.map(x=>HALL[x.tipo]),...b.map(x=>HALL[x.tipo]+' sin confirmar')].join(', ');
-  return `<button type="button" class="muela${b.length?' bor':h.length?' con':''}" style="flex-grow:${Dientes.ancho(n)}" data-n="${n}" data-di="${D?'Pieza':'Agranda la pieza'} ${n}" aria-label="Pieza ${n}${txt?': '+txt:''}${D?'':'. Ver en la radiografía'}"><b>${n}</b>${Dientes.dibuja(n,h,b,D?'../asistente/':'')}</button>`;
+function muela(p,n,b){
+  const h=p.boca[n]||[],txt=[...h.map(x=>rotulo(p,n,x)),...b.map(x=>HALL[x.tipo]+' sin confirmar')].join(', ');
+  return `<button type="button" class="muela${b.length?' bor':h.length?' con':''}" style="flex-grow:${Dientes.ancho(n)}" data-n="${n}"${D?'':` data-di="Agranda la pieza ${n}"`} aria-label="Pieza ${n}${txt?': '+txt:''}${D?'':'. Ver en la radiografía'}"><b>${n}</b>${Dientes.dibuja(n,dib(p,n),b,D?'../asistente/':'')}</button>`;
 }
 const pacDe=m=>E.pac.find(p=>p.id===m.id),wa=p=>`https://wa.me/${p&&p.telefono?'52'+p.telefono:''}?text=`;
-function mensaje(p){const c=cuentas(p);return `Hola ${p.nombre.split(' ')[0]}, te comparto el presupuesto que vimos hoy:\n${c.l.map(x=>`• ${x.nombre}${x.pieza?' (pieza '+x.pieza+')':''}: ${dinero(x.precio)}`).join('\n')}${c.desc?`\nDescuento: −${dinero(c.desc)}`:''}\nTotal: ${dinero(c.total)}${D?'\n\n'+D.clinica:'\n\nMensaje de demostración con datos inventados.'}`}
+function mensaje(p){const c=cuentas(p);return `Hola ${p.nombre.split(' ')[0]}, te comparto el presupuesto que vimos hoy:\n${(c.l.some(x=>x.e)?[1,2,3,4,5,0]:[-1]).map(e=>{const l=e<0?c.l:c.l.filter(x=>x.e===e);return l.length?(e<0?'':e?`\nEtapa ${e}\n`:'\nSin etapa\n')+l.map(x=>`• ${x.nombre}${x.pieza?' (pieza '+x.pieza+')':''}: ${dinero(x.precio)}`).join('\n'):''}).filter(Boolean).join('\n')}${c.desc?`\nDescuento: −${dinero(c.desc)}`:''}\nTotal: ${dinero(c.total)}${D?'\n\n'+D.clinica:'\n\nMensaje de demostración con datos inventados.'}`}
 function papel(){const p=yo(),c=cuentas(p);$('papel').innerHTML=`<h1>Presupuesto</h1><p>${D?esc(D.clinica):'Consultorio de muestra'}, ${largo(Date.now())} de ${new Date().getFullYear()}</p><h2>${esc(p.nombre)}</h2><table>${c.l.map(x=>`<tr><td>${x.nombre}${x.pieza?', pieza '+x.pieza:''}</td><td>${dinero(x.precio)}</td></tr>`).join('')}${c.desc?`<tr><td>Descuento</td><td>−${dinero(c.desc)}</td></tr>`:''}<tr><th>Total</th><th>${dinero(c.total)}</th></tr></table>${D?'':'<p>Documento de demostración con datos inventados.</p>'}`}
 
 /* ---------- Radiografía ---------- */
@@ -139,10 +157,10 @@ function alDia(){
     h.seg.sort((a,b)=>b.dias-a.dias);E.hoy=h;return}
   E.hoy.seg=E.hoy.seg.filter(x=>{if(!x.pac)return true;const c=cuentas(E.pac.find(p=>p.id===x.pac));x.monto=c.saldo;x.que=c.l.length+(c.l.length>1?' tratamientos':' tratamiento');return c.saldo>0})}
 function pinta(){
-  if(!deja(vista))vista=D.deja('hoy')?'hoy':'agenda';if(D&&!yo().id&&(vista==='inicio'||DELPAC.some(x=>x[0]===vista)))vista='pacientes';alDia();
+  if(!deja(vista))vista=D.deja('hoy')?'hoy':'agenda';if(D&&!yo().id&&(vista==='inicio'||DELPAC.some(x=>x[0]===raiz(vista))))vista='pacientes';alDia();
   const p=yo(),e=$('escena');e.dataset.v=vista;e.innerHTML=V[vista]();if(vista==='radiografia'&&$('rx'))ponPlaca();if(vista==='odontograma')ponBoca();if(D)D.monta(vista,e);
   if(!quieto&&e.dataset.ant!==vista&&e.animate)e.animate([{opacity:.3},{opacity:1}],{duration:260});e.dataset.ant=vista;
-  $('nav').innerHTML=(()=>{const v=vista==='whatsapp'?(msj.pdf?'presupuesto':'hoy'):vista,sub=DELPAC.some(x=>x[0]===v),b=([k,t],on)=>`<button type="button" data-ver="${k}"${on?' aria-current="'+(on===2?'true':'page')+'"':''}>${t}</button>`;
+  $('nav').innerHTML=(()=>{const v=vista==='whatsapp'?(msj.pdf?'presupuesto':'hoy'):raiz(vista),sub=DELPAC.some(x=>x[0]===v),b=([k,t],on)=>`<button type="button" data-ver="${k}"${on?' aria-current="'+(on===2?'true':'page')+'"':''}>${t}</button>`;
     return VISTAS.map(x=>b(x,x[0]===v?1:x[0]===CASA&&(sub||v==='inicio')?2:0)+(x[0]===CASA&&(sub||v==='inicio')?`<span class="sub">${(D?[['inicio',esc(pila(yo().nombre))],...DELPAC]:DELPAC).map(y=>b(y,y[0]===v?1:0)).join('')}</span>`:'')).join('')})();
   const ac=$('nav').querySelector('[aria-current=page]');if(ac)$('nav').scrollLeft=ac.offsetLeft-$('nav').offsetLeft-($('nav').clientWidth-ac.offsetWidth)/2;
   const s=vista==='sala';$('app').classList.toggle('publica',s);
@@ -170,6 +188,13 @@ function agenda(t,mover){const vieja=miCita();semana=lunesDe(t);opc=null;
   pide(`${vieja?'Cambio la cita de '+yo().nombre+' al':'Agendo a '+yo().nombre+' el'} ${largo(t)} a las ${hm(minDe(t))}. ¿Confirmas?`,()=>{const p=yo(),id=uid();E.citas=E.citas.filter(c=>c!==vieja&&!(vieja&&c.id===vieja.id));E.citas.push({id,pac:p.id,quien:p.nombre.split(' ')[0]+(p.nombre.split(' ')[1]?' '+p.nombre.split(' ')[1][0]+'.':''),t,dur:DUR,que:'Seguimiento'});nueva=id;return `Listo. ${p.nombre.split(' ')[0]} tiene cita el ${largo(t)} a las ${hm(minDe(t))}.`})}
 /* Con datos reales, solo se mueve la imagen si el paciente tiene una */
 function sinPlaca(){if(!D||(deja('radiografia')&&yo().id&&D.hayPlaca(yo())))return false;H.ver({vista:'radiografia'});return true}
+/* Marca hallazgos. Si ese tratamiento ya se hizo antes en la pieza, abre uno nuevo en vez de borrar el anterior. */
+function marca(p,l){for(const h of l){const a=p.boca[h.pieza]||[],i=a.filter(x=>x.tipo===h.tipo),v=i.find(x=>!CON[x.tipo]||plan(p,clave(x,h.pieza)).s!=='hecho'),vez=v?v.vez||1:Math.max(0,...i.map(x=>x.vez||1))+1;
+  p.boca[h.pieza]=[...a.filter(x=>x!==v),{tipo:h.tipo,caras:h.caras,...(vez>1?{vez}:{})}]}}
+/* Clave para agregar otra limpieza cuando la anterior ya se hizo; null si hay una pendiente */
+function otra(p,c){const l=p.extras.filter(k=>k.split('.')[0]===c);if(l.some(k=>plan(p,k).s!=='hecho'))return null;const n=Math.max(0,...l.map(k=>+k.split('.')[1]||1))+1;return n>9?null:n>1?c+'.'+n:c}
+function avanza(o,sirve,f,ya){vista='plan';const l=partidas(yo()).filter(x=>(!o.concepto||x.con===o.concepto)&&(!o.pieza||x.pieza===o.pieza));if(!l.length)return di('Ese tratamiento no está en el plan. Primero márcalo en el odontograma.');const q=l.filter(sirve);if(!q.length)return di(ya);
+  if(q.length>1&&!o.pieza)return di(`¿De qué pieza? Hay en la ${q.map(x=>x.pieza).join(', ')}.`);const r=f(q.map(x=>x.nombre.toLowerCase()+(x.pieza?' de la '+x.pieza:'')).join(' y '));pide(r.texto,()=>{q.forEach(x=>ponPlan(yo(),x.k,r.pon));return r.fin})}
 const H={
   nada(){di('No te escuché. Inténtalo otra vez.')},nose(){di('No entendí esa orden. Di “ayuda” para ver ejemplos.')},
   si(){const f=pend;pend=null;let r;if(f.directo)r=f.hacer();else cambia(()=>{r=f.hacer()});di(r||'Guardado.')},
@@ -179,10 +204,11 @@ const H={
   deshacer(){regresa(hist,futuro,'Deshice')},rehacer(){regresa(futuro,hist,'Rehíce')},
   sinSoporte(o){di(`Todavía no sé registrar ${o.que}. No guardé nada.`)},
   pdf(){vista='presupuesto';if(!partidas(yo()).length)return di('Primero arma el presupuesto.');papel();di('Aquí está el presupuesto. Elige guardar como PDF.');setTimeout(()=>print(),400)},
-  ver(o){if(!deja(o.vista))return di('Tu cuenta no tiene permiso para ver eso.');if(D&&!yo().id&&(o.vista==='inicio'||DELPAC.some(x=>x[0]===o.vista))){vista='pacientes';return di('Primero abre un paciente.')}
-    vista=o.vista;opc=null;if(D){D.nuevo=!!o.nuevo;if(o.pes)D.pes(o.pes)}if(vista==='agenda')semana=lunesDe(o.fecha||suma(Date.now(),(o.semana?7:0)+(new Date().getDay()===0?1:0)));
-    const c=cuentas(yo());di({hoy:`Hay ${dinero(riesgo())} en riesgo. Van ${dinero(rec())} ${D?'aceptados este mes':'recuperados'}.`,inicio:'¿Qué sigue?',ficha:'Ficha de '+yo().nombre+(yo().alergia?'. Alergia a '+yo().alergia.toLowerCase():'')+'.',expediente:'Expediente de '+yo().nombre+'.',radiografia:!D?'Aquí está la panorámica.':D.hayPlaca(yo())?'Aquí están sus imágenes.':'Este paciente todavía no tiene radiografías.',odontograma:'Odontograma listo. Dime la pieza y lo que ves.',presupuesto:c.l.length?`El total es de ${dinero(c.total)}.`:'Todavía no hay tratamientos para presupuestar.',agenda:o.fecha?`Agenda del ${largo(o.fecha)}.`:'Esta es la agenda.',cuenta:c.saldo<0?`Tiene ${dinero(-c.saldo)} a favor.`:`Falta por pagar ${dinero(c.saldo)}.`,sala:'Sala de espera en pantalla.',pacientes:o.nuevo?'Escribe los datos del paciente nuevo.':'Di el nombre del paciente o búscalo.',clinica:'Aquí administras tu clínica.',ayuda:'Puedes decirme cualquiera de estas frases.'}[vista])},
-  zoom(o){if(D&&!o.pieza&&sinPlaca())return;if(D&&o.pieza){if(vista==='radiografia')return di('En las radiografías de tus pacientes todavía no ubico cada pieza. Di “acerca más” o muévela con el dedo.');if(!deja('odontograma')||!yo().id)return H.ver({vista:'odontograma'});vista='odontograma';const h=yo().boca[o.pieza]||[];return di(`Pieza ${o.pieza}: ${h.length?h.map(x=>HALL[x.tipo].toLowerCase()).join(', '):'sin marcas'}.`)}
+  ver(o){if(!deja(o.vista))return di('Tu cuenta no tiene permiso para ver eso.');if(D&&!yo().id&&(o.vista==='inicio'||DELPAC.some(x=>x[0]===raiz(o.vista)))){vista='pacientes';return di('Primero abre un paciente.')}
+    vista=o.vista;opc=null;if(D){D.nuevo=!!o.nuevo;if(o.pes)D.pes(o.pes)}if(o.leche!==undefined)leche=o.leche;if(vista==='agenda')semana=lunesDe(o.fecha||suma(Date.now(),(o.semana?7:0)+(new Date().getDay()===0?1:0)));
+    const c=cuentas(yo());di({hoy:`Hay ${dinero(riesgo())} en riesgo. Van ${dinero(rec())} ${D?'aceptados este mes':'recuperados'}.`,inicio:'¿Qué sigue?',ficha:'Ficha de '+yo().nombre+(yo().alergia?'. Alergia a '+yo().alergia.toLowerCase():'')+'.',plan:c.l.length?'Este es el plan por etapas.':'Todavía no hay tratamientos.',encias:'Revisión de encías. Di, por ejemplo, “36 vestibular 3 2 4”.',boca:'Así ha cambiado su boca.',expediente:'Expediente de '+yo().nombre+'.',radiografia:!D?'Aquí está la panorámica.':D.hayPlaca(yo())?'Aquí están sus imágenes.':'Este paciente todavía no tiene radiografías.',odontograma:'Odontograma listo. Dime la pieza y lo que ves.',presupuesto:c.l.length?`El total es de ${dinero(c.total)}.`:'Todavía no hay tratamientos para presupuestar.',agenda:o.fecha?`Agenda del ${largo(o.fecha)}.`:'Esta es la agenda.',cuenta:c.saldo<0?`Tiene ${dinero(-c.saldo)} a favor.`:`Falta por pagar ${dinero(c.saldo)}.`,sala:'Sala de espera en pantalla.',pacientes:o.nuevo?'Escribe los datos del paciente nuevo.':'Di el nombre del paciente o búscalo.',clinica:'Aquí administras tu clínica.',ayuda:'Puedes decirme cualquiera de estas frases.'}[vista])},
+  zoom(o){if(D&&!o.pieza&&sinPlaca())return;if(D&&o.pieza){if(vista==='radiografia')return di('En las radiografías de tus pacientes todavía no ubico cada pieza. Di “acerca más” o muévela con el dedo.');if(!deja('odontograma')||!yo().id)return H.ver({vista:'odontograma'});vista='odontograma';leche=o.pieza>50;const h=yo().boca[o.pieza]||[];return di(`Pieza ${o.pieza}: ${h.length?h.map(x=>rotulo(yo(),o.pieza,x).toLowerCase()).join(', '):'sin marcas'}.`)}
+    if(o.pieza&&!Radiografia.P[o.pieza]){vista='odontograma';leche=o.pieza>50;return di(`La pieza ${o.pieza} no sale en esta radiografía.`)}
     const ya=vista==='radiografia';vista='radiografia';if(o.modo==='todo'){lamina={...lamina,z:1,x:.5,y:.5,pieza:null};return di('Radiografía completa.')}
     if(o.pieza){const q=Radiografia.P[o.pieza];Object.assign(lamina,{z:2.6,x:q.x/Radiografia.W,y:(q.y+(q.sup?-125:125))/Radiografia.H,pieza:o.pieza});return di(`Pieza ${o.pieza}.`)}
     if(!ya)lamina.z=1;lamina.z=Math.min(5,lamina.z*1.5);di('Más cerca.')},
@@ -190,18 +216,21 @@ const H={
   numeros(){if(D)return di('En las radiografías de tus pacientes todavía no numero las piezas.');vista='radiografia';lamina.num=!lamina.num;di(lamina.num?'Piezas numeradas.':'Quité los números.')},
   invertir(){if(sinPlaca())return;vista='radiografia';lamina.inv=!lamina.inv;di('Imagen invertida.')},
   hallazgos(o){vista='odontograma';const l=[...(pend&&pend.lista||[])];for(const h of o.lista){const i=l.findIndex(x=>x.pieza===h.pieza&&x.tipo===h.tipo);if(i>=0)l[i]=h;else l.push(h)}
-    const boca={};for(const h of l)(boca[h.pieza]=boca[h.pieza]||[]).push(h);
-    pide(`Marqué ${nombres(l)}. ¿Confirmas?`,()=>{const p=yo();for(const h of l){const a=(p.boca[h.pieza]||[]).filter(x=>x.tipo!==h.tipo);p.boca[h.pieza]=[...a,{tipo:h.tipo,caras:h.caras}]}return 'Guardado en el odontograma y agregado al presupuesto.'},{lista:l,boca})},
+    leche=l[l.length-1].pieza>50;const boca={};for(const h of l)(boca[h.pieza]=boca[h.pieza]||[]).push(h);
+    pide(`Marqué ${nombres(l)}. ¿Confirmas?`,()=>{marca(yo(),l);return l.some(h=>CON[h.tipo])?'Guardado en el odontograma y agregado al presupuesto.':'Guardado en el odontograma.'},{lista:l,boca})},
   negado(){di('Entendí que no lo tiene, así que no marqué nada.')},
   faltaPieza(o){di(`¿En qué pieza? Di, por ejemplo, “${o.concepto==='caries'?'caries':o.concepto} en la 36”.`)},faltaDescuento(){di('¿De cuánto? Di, por ejemplo, “descuento del 10%”.')},
-  borrarPieza(o){vista='odontograma';const l=o.piezas.filter(n=>yo().boca[n]);if(!l.length)return di('Esa pieza no tiene marcas.');pide(`¿Borro las marcas de la ${l.join(' y la ')}?`,()=>{l.forEach(n=>delete yo().boca[n]);return 'Marcas borradas.'})},
-  agregar(o){vista='presupuesto';if(yo().extras.includes(o.concepto))return di('Ya está en el presupuesto.');cambia(()=>yo().extras.push(o.concepto));di(`Agregué ${CON[o.concepto][0].toLowerCase()}. Total ${dinero(cuentas(yo()).total)}.`)},
-  quitar(o){vista='presupuesto';const p=yo();if(p.extras.includes(o.concepto)){cambia(()=>{yo().extras=yo().extras.filter(x=>x!==o.concepto)});return di(`Lo quité. Total ${dinero(cuentas(yo()).total)}.`)}
-    const l=partidas(p).filter(x=>x.con===o.concepto&&(!o.pieza||x.pieza===o.pieza));if(!l.length)return di('Eso no está en el presupuesto.');
-    pide(`¿Quito ${CON[o.concepto][0].toLowerCase()} de la ${l.map(x=>x.pieza).join(' y la ')}? También se borra del odontograma.`,()=>{const q=yo();for(const x of l){q.boca[x.pieza]=q.boca[x.pieza].filter(h=>h.tipo!==x.con);if(!q.boca[x.pieza].length)delete q.boca[x.pieza]}return 'Quitado.'})},
-  precio(o){vista='presupuesto';const l=partidas(yo()).filter(x=>x.con===o.concepto&&(!o.pieza||x.pieza===o.pieza));
-    if(!l.length){if(['limpieza','blanqueamiento','guarda'].includes(o.concepto)){cambia(()=>{yo().extras.push(o.concepto);yo().precios[o.concepto]=o.monto});return di(`Agregué ${CON[o.concepto][0].toLowerCase()} en ${dinero(o.monto)}.`)}return di('Eso no está en el presupuesto. Primero márcalo en el odontograma.')}
+  borrarPieza(o){vista='odontograma';leche=o.piezas[0]>50;const l=o.piezas.filter(n=>yo().boca[n]);if(!l.length)return di('Esa pieza no tiene marcas.');pide(`¿Borro las marcas de la ${l.join(' y la ')}?${l.some(n=>yo().boca[n].some(h=>plan(yo(),clave(h,n)).s))?' Incluye tratamientos empezados o hechos.':''}`,()=>{l.forEach(n=>{yo().boca[n].forEach(h=>quitaPlan(yo(),clave(h,n)));delete yo().boca[n]});return 'Marcas borradas.'})},
+  agregar(o){vista='presupuesto';const k=otra(yo(),o.concepto);if(!k)return di('Ya está en el presupuesto.');cambia(()=>yo().extras.push(k));di(`Agregué ${CON[o.concepto][0].toLowerCase()}. Total ${dinero(cuentas(yo()).total)}.`)},
+  quitar(o){vista='presupuesto';const p=yo();const ex=p.extras.filter(k=>k.split('.')[0]===o.concepto),q1=ex.find(k=>plan(p,k).s!=='hecho');if(ex.length&&!q1)return di('Ese tratamiento ya está hecho, así que no lo quité.');if(q1){cambia(()=>{yo().extras=yo().extras.filter(x=>x!==q1);quitaPlan(yo(),q1)});return di(`Lo quité. Total ${dinero(cuentas(yo()).total)}.`)}
+    const l=partidas(p).filter(x=>x.con===o.concepto&&x.s!=='hecho'&&(!o.pieza||x.pieza===o.pieza));if(!l.length)return di('Eso no está pendiente en el presupuesto.');
+    pide(`¿Quito ${CON[o.concepto][0].toLowerCase()} de la ${l.map(x=>x.pieza).join(' y la ')}? También se borra del odontograma.`,()=>{const q=yo();for(const x of l){q.boca[x.pieza]=q.boca[x.pieza].filter(h=>clave(h,x.pieza)!==x.k);quitaPlan(q,x.k);if(!q.boca[x.pieza].length)delete q.boca[x.pieza]}return 'Quitado.'})},
+  precio(o){vista='presupuesto';let l=partidas(yo()).filter(x=>x.con===o.concepto&&(!o.pieza||x.pieza===o.pieza));if(l.some(x=>x.s!=='hecho'))l=l.filter(x=>x.s!=='hecho');
+    if(!l.length){if(['limpieza','blanqueamiento','guarda'].includes(o.concepto)){const k=otra(yo(),o.concepto)||o.concepto;cambia(()=>{yo().extras.push(k);yo().precios[k]=o.monto});return di(`Agregué ${CON[o.concepto][0].toLowerCase()} en ${dinero(o.monto)}.`)}return di('Eso no está en el presupuesto. Primero márcalo en el odontograma.')}
     cambia(()=>l.forEach(x=>{yo().precios[x.k]=o.monto}));di(`${CON[o.concepto][0]}${l.length>1?', '+l.length+' piezas,':''} en ${dinero(o.monto)}. Total ${dinero(cuentas(yo()).total)}.`)},
+  etapa(o){avanza(o,x=>x.e!==o.etapa,x=>({texto:`¿Pongo ${x} en la etapa ${o.etapa}?`,pon:{e:o.etapa},fin:`Listo. Quedó en la etapa ${o.etapa}.`}),'Ya está en esa etapa.')},
+  avance(o){avanza(o,x=>x.s!==o.estado&&(o.estado==='hecho'||x.s!=='hecho'),x=>({texto:o.estado==='hecho'?`¿Marco como hecho: ${x}?`:`¿Marco en proceso: ${x}?`,pon:{s:o.estado},fin:o.estado==='hecho'?'Marcado como hecho.':'Marcado en proceso.'}),o.estado==='hecho'?'Ya está marcado como hecho.':'Ya está en proceso o hecho.')},
+  encia(o){vista='encias';D.encia(o)},faltaEncia(){di('Di la pieza, el lado y tres medidas. Por ejemplo, “36 vestibular 3 2 4”.')},guardarEncias(){vista='encias';D.guardaEncias()},
   descuento(o){vista='presupuesto';if(!partidas(yo()).length)return di('Todavía no hay nada que descontar.');cambia(()=>{yo().desc={pct:o.pct||0,monto:o.monto||0}});di(`${o.pct||o.monto?'Descuento aplicado':'Quité el descuento'}. Total ${dinero(cuentas(yo()).total)}.`)},
   whatsapp(){if(!partidas(yo()).length){vista='presupuesto';return di('Primero arma el presupuesto.')}vista='presupuesto';pide(`¿Preparo el presupuesto de ${yo().nombre} por ${dinero(cuentas(yo()).total)} para WhatsApp?`,()=>{const p=yo(),c=cuentas(p);if(D)p.enviado=Date.now();msj={id:p.id,n:p.nombre,texto:mensaje(p),pdf:true};enlace=wa(pacDe(msj))+encodeURIComponent(msj.texto);papel();vista='whatsapp';
       if(D)return 'Está listo. Ábrelo en WhatsApp para enviarlo. Queda en seguimiento.';E.hoy.seg=E.hoy.seg.filter(x=>x.n!==p.nombre);if(c.saldo>0)E.hoy.seg.unshift({pac:p.id,n:p.nombre,que:c.l.length+(c.l.length>1?' tratamientos':' tratamiento'),monto:c.saldo,dias:0});
@@ -233,15 +262,15 @@ const H={
   llamar(){vista='sala';if(D){const c=fila()[0];if(!c)return di('Ya no hay más turnos en espera.');cambia(()=>{E.citas.find(x=>x.id===c.id).llamada=true;E.turno=c.id});return di(`Turno ${D.codigo(c).replace('-',' ')}, pasa al consultorio.`)}
     if(turno>=E.pac.length-1)return di('Ya no hay más turnos en espera.');turno++;di(`Turno ${E.pac[turno].codigo.replace('-',' ')}, pasa al consultorio 1.`)}
 };
-function abrePac(i){E.act=i;if(!D)turno=Math.max(turno,i);vista=deja('ficha')?'ficha':'inicio';opc=null;lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false};enlace='';di(`Paciente: ${yo().nombre}.${yo().alergia?' Atención, alergia a '+yo().alergia.toLowerCase()+'.':''}`)}
+function abrePac(i){E.act=i;leche=null;if(D)D.cierra();if(!D)turno=Math.max(turno,i);vista=deja('ficha')?'ficha':'inicio';opc=null;lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false};enlace='';di(`Paciente: ${yo().nombre}.${yo().alergia?' Atención, alergia a '+yo().alergia.toLowerCase()+'.':''}`)}
 /* Qué permiso pide cada orden y cuáles necesitan un paciente abierto */
-const DEL_PAC={hallazgos:'clinico.editar',borrarPieza:'clinico.editar',nota:'clinico.editar',agregar:'presupuesto.editar',quitar:'presupuesto.editar',precio:'presupuesto.editar',descuento:'presupuesto.editar',whatsapp:'presupuesto.ver',pdf:'presupuesto.ver',pago:'pagos.registrar',agendar:'agenda.editar',cancelarCita:'agenda.editar'};
+const DEL_PAC={hallazgos:'clinico.editar',borrarPieza:'clinico.editar',nota:'clinico.editar',etapa:'clinico.editar',avance:'clinico.editar',encia:'clinico.editar',guardarEncias:'clinico.editar',agregar:'presupuesto.editar',quitar:'presupuesto.editar',precio:'presupuesto.editar',descuento:'presupuesto.editar',whatsapp:'presupuesto.ver',pdf:'presupuesto.ver',pago:'pagos.registrar',agendar:'agenda.editar',cancelarCita:'agenda.editar'};
 /* Con algo por confirmar solo se puede consultar, sumar hallazgos o responder */
 const LIBRES=['si','no','ver','zoom','mover','numeros','invertir','hallazgos','negado','nada','nose','faltaPieza','faltaDescuento'];
 const cola=[];
 function orden(t){
   if(D&&D.guardando){cola.push(t);return}
-  oido=t;const o=entender(t,{vista,real:!!D,pendiente:!!pend,opciones:!!opc,pacientes:E.pac.map(p=>p.nombre),hoy:Object.fromEntries(['sol','seg','conf','sal'].map(k=>[k,E.hoy[k].map(x=>x.n)]))});
+  oido=t;const o=entender(t,{vista,real:!!D,pieza:D&&vista==='encias'?D.piezaEncia():null,pendiente:!!pend,opciones:!!opc,pacientes:E.pac.map(p=>p.nombre),hoy:Object.fromEntries(['sol','seg','conf','sal'].map(k=>[k,E.hoy[k].map(x=>x.n)]))});
   if(pend&&(!LIBRES.includes(o.tipo)||(o.tipo==='hallazgos'&&!pend.lista)))di('Primero confirma o cancela: '+pend.texto);
   else{if(!['opcion','nada','nose','si','no'].includes(o.tipo))opc=null;
     const per=DEL_PAC[o.tipo],otros=per&&o.tipo!=='nota'?menciona(t,E.pac.map(p=>p.nombre)):[];
@@ -265,11 +294,14 @@ async function une(){
 function empieza(){$('entrada')?.remove();$('app').inert=false;di('¿Qué necesitas?');pinta()}
 
 /* ---------- Eventos ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-di],[data-ver],#imprime');if(!b)return;if(b.id==='imprime'){print();return}const v=b.dataset.ver;if(v){oido='';opc=null;H.ver({vista:v,fecha:null});pinta()}else orden(b.dataset.di)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-di],[data-ver],#imprime');if(!b)return;if(b.id==='imprime'){print();return}const v=b.dataset.ver;if(v){oido='';opc=null;H.ver({vista:v,fecha:null,...(b.dataset.leche?{leche:b.dataset.leche==='true'}:{})});pinta()}else orden(b.dataset.di)});
 voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:orden,alTerminar(){document.body.classList.remove('oye');mic.setAttribute('aria-pressed','false')},alEstado:e=>{const t={permiso:'Abriendo el micrófono…',escuchando:'Te escucho…',procesando:'Un momento…'}[e];mic.dataset.estado=e;if(t&&(e!=='procesando'||!$('oido').textContent.trim()||/…$/.test($('oido').textContent)))$('oido').textContent=t},alError:t=>{if(t){$('oido').textContent='';resp=t;$('respuesta').textContent=t}}});
 function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.add('oye');mic.setAttribute('aria-pressed','true');voz.iniciar()}
 mic.onclick=habla;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!$('entrada')&&!e.target.closest('input,button,a')){e.preventDefault();habla()}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-etapa],[data-avance]');if(!s)return;if(pend){di('Primero confirma o cancela: '+pend.texto);return pinta()}const k=s.dataset.etapa||s.dataset.avance;directo(()=>ponPlan(yo(),k,s.dataset.etapa?{e:+s.value}:{s:s.value}),s.dataset.etapa?(+s.value?`Quedó en la etapa ${s.value}.`:'Quedó sin etapa.'):`Quedó como “${AVANCE[s.value].toLowerCase()}”.`)});
+/* Cambios hechos con el dedo: ya son explícitos, así que no piden confirmar; se pueden deshacer */
+function directo(f,t){if(D&&D.guardando){cola.push(()=>directo(f,t));return}try{cambia(f);di(t)}catch(e){if(!e.aviso)throw e;di(e.aviso)}pinta()}
 $('barra').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();$('texto').value='';if(t)orden(t)};
 $('sonido').onclick=()=>{hablar=!hablar;$('sonido').setAttribute('aria-pressed',hablar);$('sonido').textContent=hablar?'Voz activada':'Voz apagada';if(!hablar&&'speechSynthesis' in window)speechSynthesis.cancel()};
 if(!D)$('empezar').onclick=empieza;
@@ -277,8 +309,11 @@ addEventListener('resize',encuadra);
 const tic=()=>{const d=new Date();$('hora').textContent=hm(d.getHours()*60+d.getMinutes());$('dia').textContent=largo(d)};tic();setInterval(tic,5000);
 if(D)window.Nuvia={
   recarga(n){const id=yo().id;E=n;E.act=E.pac.findIndex(p=>p.id===id);hist=[];futuro=[];if(opc&&opc.p)opc=null;for(const k in D.precios)CON[k][1]=D.precios[k];pinta()},
-  listo(error){const e=espera;espera=null;if(error){pend=null;di(error)}else if(e)di(...e);pinta();const t=cola.shift();if(t!==undefined)orden(t)},
-  ocupado:()=>!!pend,pinta,centra(){lamina={...lamina,z:1,x:.5,y:.5,pieza:null}},abre(id){const i=E.pac.findIndex(p=>p.id===id);if(i>=0){oido='';abrePac(i);pinta()}},ver(v,o){H.ver({vista:v,fecha:null,...o});pinta()},di,estado:()=>E,opciones:()=>opc&&opc.p||null,
+  listo(error){const e=espera;espera=null;if(error){pend=null;di(error)}else if(e)di(...e);pinta();const t=cola.shift();if(typeof t==='function')t();else if(t!==undefined)orden(t)},
+  ocupado:()=>!!pend,pinta,pide(t,f){pide(t,f,{directo:true})},HALL,HECHO,CON,AVANCE,clave,plan,rotulo,arcos,dib,subBoca,cab,
+  marca:(n,tipo,caras)=>pend?di('Primero confirma o cancela: '+pend.texto):directo(()=>marca(yo(),[{pieza:n,tipo,caras}]),`Pieza ${n}: ${HALL[tipo].toLowerCase()}. Guardado.`),
+  borra:(n,k)=>directo(()=>{const p=yo();p.boca[n]=p.boca[n].filter(h=>clave(h,n)!==k);if(!p.boca[n].length)delete p.boca[n];quitaPlan(p,k)},'Marca borrada.'),avance:(k,s)=>directo(()=>ponPlan(yo(),k,{s}),`Quedó como “${AVANCE[s].toLowerCase()}”.`),
+  centra(){lamina={...lamina,z:1,x:.5,y:.5,pieza:null}},abre(id){const i=E.pac.findIndex(p=>p.id===id);if(i>=0){oido='';abrePac(i);pinta()}},ver(v,o){H.ver({vista:v,fecha:null,...o});pinta()},di,estado:()=>E,opciones:()=>opc&&opc.p||null,
   une(){if(!sala)une()},suelta(){const s=sala;sala=null;remoto=false;if(s)api('',{a:'cerrar',sala:s}).catch(()=>{}).then(une)}
 };
 if(D){$('app').inert=false;di('¿Qué necesitas?')}

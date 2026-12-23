@@ -63,3 +63,8 @@ body::before,body::after{content:"";position:fixed;inset:0;z-index:8;pointer-eve
 @media print{body{background:#fff;color:#000;height:auto}.app,.entrada{display:none!important}.papel{display:block;font-size:14pt}.papel table{width:100%;border-collapse:collapse;margin:1em 0}.papel td,.papel th{padding:.5em 0;border-bottom:1px solid #999;text-align:left}.papel :is(td,th):last-child{text-align:right}.papel h2{color:#000;font-size:1.2em}}
 
 .conpend .ideas{display:none}.escribe input:focus-visible{outline:2px solid #fff;outline-offset:0}
+.pest{display:flex;flex-wrap:wrap;gap:.4em}.pest [aria-pressed=true]{background:#fff;color:#000}.pest .b small{margin-left:.4em;opacity:.7}
+.boca.leche .arco{padding-inline:17%}.hall .hecho{background:#0A84FF!important}
+.plan{display:grid;gap:1.6em}.plan h2{display:flex;justify-content:space-between;font-size:1.05em;font-weight:600;color:var(--hueso)}.plan h2 b{font-weight:600;font-variant-numeric:tabular-nums}
+.paso{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .7em;padding:.7em 0;border-bottom:1px solid var(--linea)}.paso>div{flex:1;min-width:min(12em,100%)}.paso strong{display:block;font-weight:500}.paso small{color:var(--suave)}.paso select{min-height:2.75em;padding:.3em .8em;border:1px solid rgba(255,255,255,.34);border-radius:14px;background:#1C1C1E;color:var(--hueso);font:inherit;font-size:max(16px,.85em);color-scheme:dark}.paso select:disabled{opacity:.6}.paso.hecho strong{color:#3DDC97}
+@media(max-width:820px){.boca.leche{width:135%}.boca.leche .arco{padding-inline:4%}.paso select{flex:1}}

@@ -2,11 +2,12 @@
 declare(strict_types=1);
 const DIA = 86400;
 const SESION = 12 * 3600;          // una jornada; después hay que volver a entrar
-const TRATAMIENTOS = ['caries', 'endodoncia', 'corona', 'implante', 'extraccion'];
-const HALLAZGOS = [...TRATAMIENTOS, 'ausente', 'resina'];
+const TRATAMIENTOS = ['caries', 'endodoncia', 'corona', 'implante', 'extraccion', 'sellador', 'carilla'];
+const HALLAZGOS = [...TRATAMIENTOS, 'ausente', 'resina', 'fractura'];
+const PIEZA = '([1-4][1-8]|[5-8][1-5])'; // permanentes y de leche
 const EXTRAS = ['limpieza', 'blanqueamiento', 'guarda'];
 const CARAS = ['oclusal', 'mesial', 'distal', 'vestibular', 'lingual'];
-const PRECIOS = ['caries' => 1200, 'endodoncia' => 4500, 'corona' => 8500, 'implante' => 18000, 'extraccion' => 1500, 'limpieza' => 900, 'blanqueamiento' => 3800, 'guarda' => 2500];
+const PRECIOS = ['caries' => 1200, 'endodoncia' => 4500, 'corona' => 8500, 'implante' => 18000, 'extraccion' => 1500, 'sellador' => 450, 'carilla' => 6000, 'limpieza' => 900, 'blanqueamiento' => 3800, 'guarda' => 2500];
 const PERMISOS = ['pacientes.ver', 'pacientes.editar', 'clinico.ver', 'clinico.editar', 'presupuesto.ver', 'presupuesto.editar', 'pagos.ver', 'pagos.registrar', 'pagos.anular', 'agenda.ver', 'agenda.editar'];
 const SOLO_GERENTE = ['equipo.administrar', 'actividad.ver', 'clinica.editar'];
 const ROLES = [

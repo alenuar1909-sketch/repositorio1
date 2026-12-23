@@ -6,7 +6,7 @@ const azar=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(
 const limpio=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const PUESTOS={gerente:'Gerente',odontologo:'Odontólogo',asistente:'Asistente dental',recepcion:'Recepción',finanzas:'Finanzas'};
 const MODULOS={pacientes:'Pacientes',clinico:'Expediente y odontograma',presupuesto:'Presupuestos',pagos:'Pagos',agenda:'Agenda'},HACER={ver:'ver',editar:'editar',registrar:'registrar',anular:'anular'};
-const CONCEPTOS={caries:'Resina por caries',endodoncia:'Endodoncia',corona:'Corona de porcelana',implante:'Implante',extraccion:'Extracción',limpieza:'Limpieza',blanqueamiento:'Blanqueamiento',guarda:'Guarda oclusal'};
+const CONCEPTOS={caries:'Resina por caries',endodoncia:'Endodoncia',corona:'Corona de porcelana',implante:'Implante',extraccion:'Extracción',sellador:'Sellador',carilla:'Carilla',limpieza:'Limpieza',blanqueamiento:'Blanqueamiento',guarda:'Guarda oclusal'};
 
 async function api(a,datos){
   let r,j;try{r=await fetch('api.php',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Nuvia':'1'},body:JSON.stringify({a,...datos}),signal:AbortSignal.timeout(20000)});j=await r.json()}
@@ -42,8 +42,8 @@ async function abre(){
   $('cuenta').onclick=()=>$('dCuenta').showModal();$('salir').onclick=async()=>{try{await api('salir')}finally{location.reload()}};
   forma($('fClave'),async d=>{await api('cambiar_clave',d);$('fClave').reset();$('fClave').querySelector('.mal').textContent='';$('dCuenta').close();Nuvia.di('Contraseña cambiada. Se cerraron tus otras sesiones.')});
   $('conecta').onclick=()=>{$('dCel').showModal();Nuvia.une()};$('suelta').onclick=()=>Nuvia.suelta();
-  D.persona=s.yo.nombre;D.util={api,forma,esc,azar,refresca,entrada};await guion('expediente.js?v=1');
-  for(const f of['assets/qrcode.js','cerebro.js?v=6','dientes.js?v=5','voz.js?v=5','app.js?v=7'])await guion('../asistente/'+f);
+  D.persona=s.yo.nombre;D.util={api,forma,esc,azar,refresca,entrada};await guion('expediente.js?v=2');await guion('clinico.js?v=1');
+  for(const f of['assets/qrcode.js','cerebro.js?v=7','dientes.js?v=6','voz.js?v=5','app.js?v=8'])await guion('../asistente/'+f);
   setTimeout(vigila,4000);
 }
 
@@ -61,6 +61,7 @@ function cambios(a,b){
     for(const n of new Set([...Object.keys(p.boca),...Object.keys(q.boca)]))if(j(p.boca[n]||[])!==j(q.boca[n]||[]))o.push({t:'pieza',pac,pieza:+n,h:p.boca[n]||[]});
     for(const n of faltan(q.notas,p.notas))o.push({t:'nota-',pac,id:n.id});for(const n of faltan(p.notas,q.notas))o.push({t:'nota+',pac,id:n.id,texto:n.t});
     if(j(p.extras)!==j(q.extras))o.push({t:'extras',pac,v:p.extras});
+    for(const k of new Set([...Object.keys(p.plan),...Object.keys(q.plan)])){const x=p.plan[k],y=q.plan[k];if((x?.e||0)!==(y?.e||0)||(x?.s||'')!==(y?.s||''))o.push({t:'plan',pac,k,v:x?{e:x.e,s:x.s}:null})}
     for(const k of new Set([...Object.keys(p.precios),...Object.keys(q.precios)]))if(p.precios[k]!==q.precios[k])o.push({t:'precio',pac,k,monto:p.precios[k]??null});
     if(j(p.desc)!==j(q.desc))o.push({t:'desc',pac,pct:p.desc.pct,monto:p.desc.monto});
     if(p.enviado!==q.enviado)o.push({t:'enviado',pac,v:!!p.enviado});if(j(p.aceptado)!==j(q.aceptado))o.push({t:'aceptado',pac,monto:p.aceptado?p.aceptado.monto:null});
@@ -70,8 +71,8 @@ function cambios(a,b){
   for(const c of faltan(b.citas,a.citas))o.push({t:'cita+',id:c.id,pac:c.pac,inicio:c.t,dur:c.dur,que:c.que});
   if(a.turno!==b.turno)o.push({t:'turno',v:b.turno});return o;
 }
-const PIDE={pieza:'clinico.editar','nota+':'clinico.editar','nota-':'clinico.editar',extras:'presupuesto.editar',precio:'presupuesto.editar',desc:'presupuesto.editar',enviado:'presupuesto.ver',aceptado:'presupuesto.ver','pago+':'pagos.registrar','pago-':'pagos.anular','cita+':'agenda.editar','cita-':'agenda.editar','cita=':'agenda.editar',turno:'agenda.editar'};
-const VE={hoy:'presupuesto.ver',pacientes:'pacientes.ver',inicio:'pacientes.ver',ficha:'clinico.ver',expediente:'clinico.ver',radiografia:'clinico.ver',odontograma:'clinico.ver',presupuesto:'presupuesto.ver',whatsapp:'presupuesto.ver',cuenta:'pagos.ver',agenda:'agenda.ver',sala:'agenda.ver',clinica:'equipo.administrar',ayuda:'pacientes.ver'};
+const PIDE={pieza:'clinico.editar','nota+':'clinico.editar','nota-':'clinico.editar',extras:'presupuesto.editar',plan:'clinico.editar',precio:'presupuesto.editar',desc:'presupuesto.editar',enviado:'presupuesto.ver',aceptado:'presupuesto.ver','pago+':'pagos.registrar','pago-':'pagos.anular','cita+':'agenda.editar','cita-':'agenda.editar','cita=':'agenda.editar',turno:'agenda.editar'};
+const VE={hoy:'presupuesto.ver',pacientes:'pacientes.ver',inicio:'pacientes.ver',ficha:'clinico.ver',expediente:'clinico.ver',radiografia:'clinico.ver',odontograma:'clinico.ver',encias:'clinico.ver',boca:'clinico.ver',plan:'presupuesto.ver',presupuesto:'presupuesto.ver',whatsapp:'presupuesto.ver',cuenta:'pagos.ver',agenda:'agenda.ver',sala:'agenda.ver',clinica:'equipo.administrar',ayuda:'pacientes.ver'};
 const D={
   estado:null,clinica:'',precios:{},guardando:false,nuevo:false,
   puede:p=>permisos.has(p),deja:v=>!!VE[v]&&permisos.has(VE[v]),
@@ -134,7 +135,7 @@ async function clinica(z){
   z.innerHTML=`<form class="forma" id="fPre"><label>Nombre de la clínica<input name="nombre" maxlength="120" required value="${esc(c.nombre)}"></label><p class="suave">Estos precios se usan en los tratamientos nuevos. Los presupuestos que ya existen no cambian.</p><div class="par">${Object.entries(CONCEPTOS).map(([k,t])=>`<label>${t}<input type="number" name="p_${k}" min="0" max="9999999" step="1" required value="${c.precios[k]}"></label>`).join('')}</div><p class="mal" role="alert"></p><div><button class="b menta">Guardar</button></div></form>`;
   forma($('fPre'),async d=>{const precios={};for(const k in CONCEPTOS)precios[k]=+d['p_'+k];serie++;await api('clinica',{nombre:d.nombre,precios});document.activeElement.blur();serie++;await refresca();Nuvia.di('Guardado.')});
 }
-function detalle(x){const d=x.despues||x.antes;if(!d)return'';if(d.monto)return '$'+Number(d.monto).toLocaleString('es-MX')+(d.metodo?', '+d.metodo.toLowerCase():'');if(d.texto)return d.texto.slice(0,140);if(d.pieza){const t=h=>Object.keys(h||{}).join(', ')||'sin marcas';return `Pieza ${d.pieza}: ${t(x.antes?.h)} → ${t(x.despues?.h)}`}if(d.inicio)return new Date(d.inicio*1000).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});return d.nombre?d.nombre+(PUESTOS[d.rol]?', '+PUESTOS[d.rol].toLowerCase():''):''}
+function detalle(x){const d=x.despues||x.antes;if(!d)return'';if(d.monto)return '$'+Number(d.monto).toLocaleString('es-MX')+(d.metodo?', '+d.metodo.toLowerCase():'');if(d.texto)return d.texto.slice(0,140);if(d.k!==undefined&&d.s!==undefined){const m=d.k.match(/^([a-z]+)(\d\d)?/);return `${CONCEPTOS[m[1]]}${m[2]?' '+m[2]:''}: ${{'':'por hacer',proceso:'en proceso',hecho:'hecho'}[d.s]}${d.e?', etapa '+d.e:''}`}if(d.pieza){const t=h=>Object.keys(h||{}).join(', ')||'sin marcas';return `Pieza ${d.pieza}: ${t(x.antes?.h)} → ${t(x.despues?.h)}`}if(d.inicio)return new Date(d.inicio*1000).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});return d.nombre?d.nombre+(PUESTOS[d.rol]?', '+PUESTOS[d.rol].toLowerCase():''):''}
 
 /* ---------- Administración de NUVIA ---------- */
 async function administra(s){

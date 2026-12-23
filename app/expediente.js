@@ -1,7 +1,7 @@
 /* Expediente del paciente: historia clínica, notas, documentos, consentimientos y visor de sus radiografías. */
 (function(){
 'use strict';
-const D=window.NuviaDatos,{api,forma,esc,azar,refresca,entrada}=D.util,$=i=>document.getElementById(i);
+const D=window.NuviaDatos;const{api,forma,esc,azar,refresca,entrada}=D.util,$=i=>document.getElementById(i);
 const fecha=t=>new Date(t).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}),dia=s=>s?new Date(s+'T12:00').toLocaleDateString('es-MX',{dateStyle:'medium'}):'';
 const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const SINO={si:'Sí',no:'No',nose:'No sabe'},MAX=15*1048576;
@@ -98,7 +98,7 @@ D.formatos=async z=>{const{l}=await api('formatos');if(!z.isConnected)return;
   z.querySelectorAll('form').forEach(f=>{f.texto.oninput=()=>{f.revisado.checked=false};forma(f,async d=>{const raro=(d.texto.match(/\{[a-z]+\}/g)||[]).find(k=>!['{clinica}','{fecha}','{paciente}','{odontologo}','{tratamiento}'].includes(k));if(raro)throw new Error(`No conozco ${raro}. Quítalo o corrígelo.`);await api('formato',{...(+f.dataset.id?{id:+f.dataset.id}:{}),titulo:d.titulo,texto:d.texto,revisado:!!d.revisado});await D.formatos(z);Nuvia.di('Formato guardado.')})})};
 
 let ultimo='';
-D.montaExp=(v,e)=>{const llave=v+(pac()?.id||'')+pes;if(ultimo&&ultimo!==llave&&subiendo){subiendo=false;ultimo=llave;return Nuvia.pinta()}ultimo=llave;
+D.montaExp=(v,e)=>{D.montaClin(v,e);const llave=v+(pac()?.id||'')+pes;if(ultimo&&ultimo!==llave&&subiendo){subiendo=false;ultimo=llave;return Nuvia.pinta()}ultimo=llave;
   if(v==='radiografia')montaPlaca(e);
   if(v==='expediente'){e.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{pes=b.dataset.exp;Nuvia.pinta()});const z=$('exp');monta(z).catch(x=>falla(z,x))}};
 /* Mientras se llena o se firma algo, la pantalla no se actualiza sola */

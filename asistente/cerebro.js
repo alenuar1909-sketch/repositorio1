@@ -39,14 +39,14 @@ function numeros(t){
 const TIPOS=[
   ['caries',/^(caries|picad[ao]s?|cariad[ao]s?)$/],['endodoncia',/^(endodoncias?|conductos?)$/],['corona',/^(coronas?)$/],
   ['implante',/^(implantes?)$/],['extraccion',/^(extraccion(es)?|extraer(la|lo)?|sacar(la|lo)?)$/],
-  ['ausente',/^(falta|faltan|ausentes?|faltante|perdid[ao])$/],['resina',/^(resinas?|obturacion(es)?|empastes?|amalgamas?)$/]];
+  ['ausente',/^(falta|faltan|ausentes?|faltante|perdid[ao])$/],['resina',/^(resinas?|obturacion(es)?|empastes?|amalgamas?)$/],['sellador',/^selladore?s?$/],['carilla',/^carillas?$/],['fractura',/^(fracturas?|fracturad[ao]s?)$/]];
 const EXTRA=[['limpieza',/\blimpiezas?\b/],['blanqueamiento',/\bblanqueamientos?\b/],['guarda',/\bguardas?\b(?! (el|la|los|eso|todo|cambios))/]];
 const CARAS={oclusal:'oclusal',incisal:'oclusal',mesial:'mesial',distal:'distal',vestibular:'vestibular',lingual:'lingual',palatina:'lingual',palatino:'lingual',palatal:'lingual'};
 const tipoDe=w=>{for(const [n,r] of TIPOS)if(r.test(w))return n;return null};
-const pieza=w=>/^[1-4][1-8]$/.test(w)?+w:null;
+const pieza=w=>/^([1-4][1-8]|[5-8][1-5])$/.test(w)?+w:null;
 const piezas=t=>[...new Set(t.split(' ').map(pieza).filter(Boolean))];
 const montos=t=>(t.match(/\b\d{3,6}\b(?!%)/g)||[]).map(Number);
-function concepto(t){for(const w of t.split(' ')){const k=tipoDe(w);if(k&&k!=='ausente')return k}for(const [n,r] of EXTRA)if(r.test(t))return n;return null}
+function concepto(t){for(const w of t.split(' ')){const k=tipoDe(w);if(k&&k!=='ausente'&&k!=='fractura')return k}for(const [n,r] of EXTRA)if(r.test(t))return n;return null}
 
 /* A quién nombra la frase. Devuelve todos los que empatan, para preguntar en vez de adivinar.
    "Corona" o "Enero" no cuentan como apellido: son palabras de las órdenes. */
@@ -63,6 +63,16 @@ function hallazgos(t){
     else if(CARAS[w])g.c.push(CARAS[w]);
   }
   cierra();return res;
+}
+/* "36 vestibular 3 2 4": tres medidas de un lado. Aquí los dígitos sueltos no se juntan en un número. */
+function encia(texto,t,ctx){
+  const l=limpiar(texto);let m;const p=x=>piezas(numeros(x.trim()));
+  if(m=l.match(/\bmovilidad (?:de |grado |de grado )?(cero|uno|una|dos|tres|[0-3])\b/)){const n=m[1] in U?U[m[1]]:m[1]==='una'?1:+m[1],q=p(l.replace(m[0],' '))[0]||ctx.pieza;return q&&q<50?{tipo:'encia',pieza:q,campo:'m',valores:[n]}:null}
+  if(!(ctx.vista==='encias'||/\b(sondaje|recesion|sangr\w*|encias?)\b/.test(l))||!(m=l.match(/^(.*)\b(vestibular|lingual|palatin[oa]|palatal)\b(.*)$/)))return null;
+  const q=p(m[1]).pop()||p(m[3])[0]*(/\bsangr/.test(l)?1:0)||ctx.pieza;if(!q||q>50)return null;const lado=m[2]==='vestibular'?'v':'l';
+  if(/\bsangr/.test(l))return{tipo:'encia',pieza:q,lado,campo:'b',valores:/\bno sangr/.test(l)?[0,0,0]:[1,1,1]};
+  const d=m[3].replace(/,/g,' ').split(/\s+/).filter(Boolean).map(w=>w in U&&U[w]<10?String(U[w]):w).filter(w=>/^\d+$/.test(w)).join('');
+  const campo=/\brecesion\b/.test(l)?'r':'s';return d.length===3?{tipo:'encia',pieza:q,lado,campo,valores:[...d].map(Number)}:d.length||campo==='r'||/\bsondaje\b/.test(l)?{tipo:'faltaEncia'}:null;
 }
 function fecha(t,ahora){
   const h=new Date(ahora);h.setHours(0,0,0,0);const mas=n=>{const d=new Date(h);d.setDate(d.getDate()+n);return d.getTime()};
@@ -108,9 +118,23 @@ function entender(texto,ctx){
   if(/^(inicio|ve al inicio|pantalla principal|menu)$/.test(t))return{tipo:'ver',vista:'inicio'};
   if(/^(anota|apunta|nota|escribe)\b/.test(t)&&!hs.length&&(hr===null||/^\w+ que\b/.test(t))){
     const q=String(texto).trim().replace(/^\S+\s*(que\s+)?[:,]?\s*/i,'');return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
+  if(ctx.real){
+    if(/^guarda\w* (las? |el |la revision de (las )?)?(encias?|periodontograma)\b/.test(t))return{tipo:'guardarEncias'};
+    const e=encia(texto,t,ctx);if(e)return e;
+    if(/\bhistorial\b/.test(t)&&/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'boca'};
+    if(/\b(encias?|periodontograma|periodontal|sondaje)\b/.test(t))return{tipo:'ver',vista:'encias'};
+  }
+  /* Etapas y avance del tratamiento */
+  const cual=con==='resina'?'caries':con;
+  if(!cita&&(m=t.match(/\b(?:etapa|fase) (\d)\b/))&&(cual||ps.length))return +m[1]>=1&&+m[1]<=5?{tipo:'etapa',etapa:+m[1],concepto:cual,pieza:ps[0]||null}:{tipo:'nose'};
+  if(!cita&&/\bplan\b|\betapas?\b/.test(t)&&!hs.length)return{tipo:'ver',vista:'plan'};
+  if(!cita&&cual&&!ms.length){
+    if(/\b(empece|empezamos|inicie|iniciamos|comence|en proceso)\b/.test(t))return{tipo:'avance',estado:'proceso',concepto:cual,pieza:ps[0]||null};
+    if(/\b(ya (quedo|esta|se hizo|la hice|lo hice|termin\w*)|termine|terminamos|terminad[oa]|hech[oa]|coloque|colocad[oa])\b/.test(t)&&!/\bno\b/.test(t))return{tipo:'avance',estado:'hecho',concepto:cual,pieza:ps[0]||null}}
+  if(!hs.length&&/\bdientes? (de leche|temporales?)\b/.test(t))return{tipo:'ver',vista:'odontograma',leche:true};
+  if(!hs.length&&/\bdientes? permanentes?\b/.test(t))return{tipo:'ver',vista:'odontograma',leche:false};
   /* Lo que aún no se puede registrar se dice, en vez de guardar solo una parte o entender otra cosa */
-  if(!cita&&(m=t.match(/\b(puentes?|fracturas?|fracturad[ao]s?|selladores|sellador|protesis|carillas?|movilidad|sondaje|sangrado)\b/)))return{tipo:'sinSoporte',que:{pu:'puentes',fr:'fracturas',se:'selladores',pr:'prótesis',ca:'carillas',mo:'datos de encías',so:'datos de encías',sa:'datos de encías'}[m[1].slice(0,2)]};
-  if(!cita&&hr===null&&!ms.length&&t.split(' ').some(tipoDe)&&/\b(las?|el|los|pieza|y) [5-8][1-5]\b(?!%)/.test(t))return{tipo:'sinSoporte',que:'dientes de leche'};
+  if(!cita&&(m=t.match(/\b(puentes?|protesis|movilidad|sondaje|sangrado)\b/)))return{tipo:'sinSoporte',que:{pu:'puentes',pr:'prótesis',mo:'datos de encías',so:'datos de encías',sa:'datos de encías'}[m[1].slice(0,2)]};
   if(/\bpdf\b|\bimprim\w*/.test(t))return{tipo:'pdf'};
   let duda=null;const quien=k=>{const l=menciona(t,(ctx.hoy||{})[k]);if(l.length>1)duda=l;return l.length===1?l[0]:null};
   if(ctx.hoy){let q;
@@ -125,7 +149,7 @@ function entender(texto,ctx){
   if(ctx.real){
     if(/\b(paciente nuevo|nuevo paciente|registra(r)? (a )?un paciente|alta de paciente)\b/.test(t))return{tipo:'ver',vista:'pacientes',nuevo:true};
     if(/^((muestra(me)?|abre|ve a|ver) )?(la )?(lista de |los |mis )?pacientes$/.test(t))return{tipo:'ver',vista:'pacientes'};
-    if(m=t.match(/^(?:la |el )?(?:pieza |diente )?([1-4][1-8])$/))return{tipo:'zoom',pieza:+m[1]};
+    if(m=t.match(/^(?:la |el )?(?:pieza |diente )?([1-4][1-8]|[5-8][1-5])$/))return{tipo:'zoom',pieza:+m[1]};
     if(/\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica'};
   }
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};

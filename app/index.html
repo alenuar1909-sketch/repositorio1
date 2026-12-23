@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000">
 <title>NUVIA</title>
 <link rel="icon" href="../asistente/assets/favicon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="../asistente/styles.css?v=5"><link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="../asistente/styles.css?v=6"><link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <section class="entrada" id="acceso"><div class="caja" id="caja"><p class="marca">nuvia<i></i></p><p role="status">Abriendo…</p></div></section>
@@ -34,10 +34,11 @@
   <form id="fClave" class="forma"><input type="text" name="correo" autocomplete="username" hidden><label>Contraseña actual<input type="password" name="actual" autocomplete="current-password" required></label><label>Contraseña nueva<input type="password" name="nueva" autocomplete="new-password" minlength="10" required><small>Al menos 10 caracteres.</small></label><p class="mal" role="alert"></p><button class="b menta">Cambiar contraseña</button></form>
   <div class="filas"><button type="button" class="b" id="salir">Cerrar sesión</button><button type="button" class="b" data-cierra>Volver</button></div></dialog>
 <dialog id="dMotivo" class="hoja" aria-labelledby="tMotivo"><h2 id="tMotivo">Anular</h2><p class="suave">No se borra: queda en el registro con tu nombre.</p><form id="fMotivo" class="forma"><label>Motivo<input name="motivo" maxlength="300" required></label><p class="mal" role="alert"></p><div class="filas" style="margin:0"><button class="b menta">Confirmar</button><button type="button" class="b" data-cierra>Cancelar</button></div></form></dialog>
+<dialog id="dPieza" class="hoja amplia" aria-labelledby="tPieza"><h2 id="tPieza">Pieza</h2><div id="pieza"></div><div class="filas"><button type="button" class="b" data-cierra>Cerrar</button></div></dialog>
 <dialog id="dVer" class="hoja amplia" aria-labelledby="tVer"><h2 id="tVer">Ver</h2><div id="verTexto"></div><div class="filas"><button type="button" class="b" data-cierra>Cerrar</button></div></dialog>
 <dialog id="dFirma" class="hoja amplia" aria-labelledby="tFirma"><h2 id="tFirma">Consentimiento</h2><p id="sinFormato" class="suave" hidden>Todavía no hay formatos revisados. El gerente los revisa en Clínica, Formatos.</p><form id="fFirma" class="forma"><div id="conFormato" class="forma" style="margin:0"><label>Formato<select name="formato"></select></label><label id="pideTrat">Tratamiento y pieza<input name="tratamiento" maxlength="300" placeholder="Por ejemplo, extracción de la pieza 36"></label><p class="legal" id="textoCon"></p><div class="par"><label>Nombre de quien firma<input name="firmante" maxlength="120" required></label><label>Firma como<select name="relacion"><option>Paciente</option><option>Madre o padre</option><option>Tutor o representante</option></select></label></div><div><p class="suave">Firma aquí con el dedo</p><canvas id="trazo" class="trazo" width="900" height="300" aria-label="Espacio para firmar"></canvas></div><p class="mal" role="alert"></p><div class="filas" style="margin:0"><button class="b menta">Guardar consentimiento</button><button type="button" class="b" id="otraFirma">Firmar de nuevo</button></div></div><div><button type="button" class="b" data-cierra>Cancelar</button></div></form></dialog>
 <div id="papel" class="papel" aria-hidden="true"></div>
 <noscript><p style="position:fixed;inset:auto 0 0;background:#fff;color:#000;padding:1rem;z-index:99">NUVIA necesita JavaScript.</p></noscript>
-<script src="datos.js?v=3"></script>
+<script src="datos.js?v=4"></script>
 </body>
 </html>
