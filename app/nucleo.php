@@ -65,11 +65,14 @@ function galleta(string $v, int $vence): void { setcookie('nuvia', $v, ['expires
 function abreSesion(int $u): void { $t = bin2hex(random_bytes(32)); q('DELETE FROM sesiones WHERE creada<?', [time() - SESION]); q('INSERT INTO sesiones VALUES(?,?,?)', [hash('sha256', $t), $u, time()]); galleta($t, time() + SESION); }
 function yo(): array {
   $t = $_COOKIE['nuvia'] ?? ''; if (!is_string($t) || !preg_match('/^[a-f0-9]{64}$/', $t)) falla('Entra con tu cuenta.', 401, 'sesion');
-  $u = uno('SELECT u.id,u.clinica_id,u.rol,u.nombre,u.correo,c.nombre clinica,c.activa,c.permisos,c.precios,c.revision FROM sesiones s JOIN usuarios u ON u.id=s.usuario_id LEFT JOIN clinicas c ON c.id=u.clinica_id WHERE s.id=? AND s.creada>? AND u.activo=1', [hash('sha256', $t), time() - SESION]);
+  $u = usuario('u.id=(SELECT usuario_id FROM sesiones WHERE id=? AND creada>?)', [hash('sha256', $t), time() - SESION]);
   if (!$u) falla('Tu sesión terminó. Entra otra vez.', 401, 'sesion');
   if ($u['rol'] !== 'admin' && !$u['activa']) falla('Esta clínica está pausada. Comunícate con NUVIA.', 403, 'pausada');
-  $u['permisos'] = permisos($u['rol'], json_decode($u['permisos'] ?? '{}', true) ?: []);
   return $u;
+}
+function usuario(string $donde, array $a): ?array {
+  $u = uno("SELECT u.id,u.clinica_id,u.rol,u.nombre,COALESCE(m.correo,u.correo) correo,COALESCE(u.cuenta_id,u.id) cuenta,c.nombre clinica,c.activa,c.permisos,c.precios,c.revision,c.org_id,o.vence,o.cancelada FROM usuarios u LEFT JOIN usuarios m ON m.id=u.cuenta_id LEFT JOIN clinicas c ON c.id=u.clinica_id LEFT JOIN organizaciones o ON o.id=c.org_id WHERE $donde AND u.activo=1", $a);
+  if ($u) $u['permisos'] = permisos($u['rol'], json_decode($u['permisos'] ?? '{}', true) ?: []); return $u;
 }
 function permisos(string $rol, array $cambios): array { if ($rol === 'admin') return []; if ($rol === 'gerente') return [...PERMISOS, ...SOLO_GERENTE]; return array_values($cambios[$rol] ?? ROLES[$rol] ?? []); }
 function puede(array $u, string $p): bool { return in_array($p, $u['permisos'], true); }
