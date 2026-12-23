@@ -50,7 +50,7 @@ function lunesDe(t){const d=new Date(cero(t));return suma(d.getTime(),-((d.getDa
 
 /* ---------- Estado ---------- */
 const mic=$("mic");
-let E=inicial(),vista=D?'hoy':'inicio',pend=null,opc=null,hist=[],semana=lunesDe(Date.now()),nueva=null,lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false},turno=0,resp='',oido='',enlace='',msj=null,hablar=true,sala=null,remoto=false;
+let E=inicial(),vista=D?'hoy':'inicio',pend=null,opc=null,hist=[],semana=lunesDe(Date.now()),nueva=null,lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false},turno=0,resp='',oido='',enlace='',msj=null,sala=null,remoto=false;
 const yo=()=>E.pac[E.act]||NADIE;
 let futuro=[];const listos=new Set();
 const guarda=()=>{hist.push(structuredClone(E));if(hist.length>50)hist.shift();futuro=[]};
@@ -195,8 +195,7 @@ function avisa(){
 }
 let espera=null;
 function di(t,ver){if(D&&D.guardando){espera=[t,ver];resp='Guardando…';$('respuesta').textContent=resp;return}
-  resp=ver||t;$('respuesta').textContent=resp;
-  if(hablar&&!voz?.activo&&'speechSynthesis' in window&&!$('entrada')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}
+  resp=ver||t;$('respuesta').textContent=resp;}
 
 /* ---------- Acciones ---------- */
 const pide=(texto,hacer,x)=>{pend={texto,hacer,...x};di(texto)};
@@ -319,22 +318,20 @@ function empieza(){$('entrada')?.remove();$('app').inert=false;di('¿Qué necesi
 document.addEventListener('click',e=>{const b=e.target.closest('[data-di],[data-ver],#imprime');if(!b)return;if(b.id==='imprime'){if(D)D.emitir();else print();return}const v=b.dataset.ver;if(v){oido='';opc=null;H.ver({vista:v,fecha:null,...(b.dataset.pes?{pes:b.dataset.pes}:{}),...(b.dataset.leche?{leche:b.dataset.leche==='true'}:{})});pinta()}else orden(b.dataset.di)});
 voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:orden,alTerminar(){document.body.classList.remove('oye');mic.setAttribute('aria-pressed','false')},alEstado:e=>{const t={permiso:'Abriendo el micrófono…',escuchando:'Te escucho…',procesando:'Un momento…'}[e];mic.dataset.estado=e;if(t&&(e!=='procesando'||!$('oido').textContent.trim()||/…$/.test($('oido').textContent)))$('oido').textContent=t},alError:t=>{if(t){$('oido').textContent='';resp=t;$('respuesta').textContent=t}},
   alLlamar:t=>{if(document.querySelector('dialog[open]')||$('entrada'))return;if(t)orden(t);else habla()},alVigilar:(si,m)=>{document.body.classList.toggle('vigila',si);const b=$('llama');if(b)b.checked=si;$('ajusta').dataset.on=si?1:'';if(m){resp=m;$('respuesta').textContent=m}}});
-function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.add('oye');mic.setAttribute('aria-pressed','true');voz.iniciar()}
+function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();document.body.classList.add('oye');mic.setAttribute('aria-pressed','true');voz.iniciar()}
 mic.onclick=habla;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!$('entrada')&&!e.target.closest('input,button,a')){e.preventDefault();habla()}});
 document.addEventListener('change',e=>{const s=e.target.closest('[data-etapa],[data-avance]');if(!s)return;if(pend){di('Primero confirma o cancela: '+pend.texto);return pinta()}const k=s.dataset.etapa||s.dataset.avance;directo(()=>ponPlan(yo(),k,s.dataset.etapa?{e:+s.value}:{s:s.value}),s.dataset.etapa?(+s.value?`Quedó en la etapa ${s.value}.`:'Quedó sin etapa.'):`Quedó como “${AVANCE[s.value].toLowerCase()}”.`)});
 /* Cambios hechos con el dedo: ya son explícitos, así que no piden confirmar; se pueden deshacer */
 function directo(f,t){if(D&&D.guardando){cola.push(()=>directo(f,t));return}try{cambia(f);di(t);apunta('',t)}catch(e){if(!e.aviso)throw e;di(e.aviso)}pinta()}
 $('barra').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();$('texto').value='';if(t)orden(t)};
-/* Opciones: respuesta en voz alta, palabra “NUVIA”, control con la mano e historial */
+/* Opciones: palabra “NUVIA”, control con la mano e historial */
 document.body.insertAdjacentHTML('beforeend',`<dialog id="dOpc" class="hoja" aria-labelledby="tOpc"><h2 id="tOpc">Opciones</h2>
-  <label class="opc"><input type="checkbox" id="sonido" checked><span><strong>Responder en voz alta</strong></span></label>
   <label class="opc"><input type="checkbox" id="llama"${voz?'':' disabled'}><span><strong>Llamarla diciendo “NUVIA”</strong><small>${voz?'Mientras esté encendida, el navegador manda lo que oye en el consultorio a su servicio de dictado: Google en Chrome, Apple en Safari. Avísale al paciente. Se detiene si cambias de pestaña y se apaga tras 15 minutos sin usarse. Puede fallar: el micrófono siempre queda a la mano.':'Este navegador no tiene dictado.'}</small></span></label>
   <label class="opc"><input type="checkbox" id="mano"><span><strong>Control con la mano</strong><small>Usa la cámara para mover y acercar radiografías sin tocar la pantalla. La imagen no se graba ni sale de este equipo. No puede guardar ni cambiar nada. La primera vez descarga unos 22 MB.</small></span></label>
   <div class="filas"><button type="button" class="b" id="verOrdenes">Historial de órdenes</button><button type="button" class="b menta" id="cierraOpc">Listo</button></div></dialog>
   <aside id="manos" class="manos" hidden aria-label="Control con la mano"><video id="camara" muted playsinline></video><p id="manoTexto" role="status"></p><label>Sensibilidad<input type="range" id="manoSens" min=".5" max="2" step=".1" value="1"></label><div><button type="button" class="b chico" id="manoCal">Calibrar</button><button type="button" class="b chico menta" id="manoNo">Apagar cámara</button></div></aside>`);
 $('ajusta').onclick=()=>$('dOpc').showModal();$('cierraOpc').onclick=()=>$('dOpc').close();$('verOrdenes').onclick=()=>{$('dOpc').close();H.ordenes({});pinta()};
-$('sonido').onchange=e=>{hablar=e.target.checked;if(!hablar&&'speechSynthesis' in window)speechSynthesis.cancel()};
 $('llama').onchange=e=>voz.vigila(e.target.checked);$('mano').onchange=e=>{manos(e.target.checked);if(e.target.checked)$('dOpc').close()};
 const GUIA={'':'Pon la mano frente a la cámara.',abierta:'Mano abierta: sostenla para pausar.',pellizco:'Pellizco: sube para acercar, baja para alejar.',indice:'Índice: mueve la imagen o desliza de lado.',puno:'Puño: sostenlo para regresar.',otra:'Te veo la mano.'};let avisoMano=0;
 function dice(t,ms){$('manoTexto').textContent=t;avisoMano=Date.now()+(ms||0)}

@@ -1,0 +1,6 @@
+// NUVIA contesta por escrito: nunca reproduce voz ni audio. Uso: node silencio.js http://localhost:8130/
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();let f=0;const ok=(t,v)=>{if(!v)f++;console.log(v?'ok   ':'FALLA',t)};
+await p.addInitScript(()=>{window.__s=0;speechSynthesis.speak=()=>{__s++};HTMLMediaElement.prototype.play=function(){__s++;return Promise.resolve()}});p.on('pageerror',e=>ok('error '+e.message,false));
+await p.goto(process.argv[2]||'http://localhost:8130/');await p.click('#empezar');await p.waitForSelector('nav [data-ver]');const v=await p.$$eval('nav [data-ver]',l=>l.map(x=>x.dataset.ver));for(const x of v){const y=p.locator(`nav [data-ver="${x}"]`).first();if(await y.isVisible())await y.click()}
+for(const t of['muestra la agenda','abre a Ana','caries en la 36','sí']){await p.fill('#texto',t);await p.press('#texto','Enter');await p.waitForTimeout(120);ok('contesta por escrito: '+t,(await p.textContent('#respuesta')).trim())}
+await p.click('#ajusta');ok('sin opción de voz',await p.locator('#sonido').count()===0&&await p.locator('#cierraOpc').isVisible());ok(`callada en ${v.length} pantallas`,v.length>2&&await p.evaluate(()=>__s)===0);console.log(f?f+' fallas':'todo bien');await b.close();process.exit(f?1:0)})();
