@@ -1,6 +1,6 @@
 # Etapa 1. Simplificar
 
-Estado: hecho y probado en copia local. **No publicado.** Falta que la persona responsable lo vea y lo apruebe.
+Estado: aprobado y **publicado** el 23 de diciembre de 2026. Base en versión 7, con respaldo previo `20261223-063103-eacaa2bb.sql.gz`. Archivos en línea comparados con los del repositorio: idénticos.
 
 Motivo: con tantas pantallas, una clínica puede sentir que pagó por algo que no usa. No se quitó ninguna función; se ordenó lo que se ve.
 
@@ -34,12 +34,13 @@ Servidor: 45 comprobaciones nuevas más las 558 anteriores. Navegador: las siete
 Errores encontrados y corregidos: los botones del menú medían menos de 44 px en celular; recepción no tenía el botón para editar los datos del paciente; en una clínica nueva sin citas se escondían los presupuestos pendientes; una prueba de reportes fallaba si se corría poco después de medianoche.
 
 ## Límites
+- En el sitio en línea no se ha probado con una cuenta abierta; eso solo se hizo en la copia local.
 - No se ha probado en un iPhone o iPad real, ni con gente de una clínica.
 - El resumen depende de que el equipo marque las citas como atendidas o “no vino”.
 - El aviso de uso se ve al abrir el panel de NUVIA; no manda correo ni WhatsApp.
 - La demostración pública conserva su menú anterior.
 
-## Para publicar, cuando se apruebe
+## Cómo se publicó
 1. Subir `app/*.php` y `app/esquema-7.sql`, y correr la actualización de tablas.
 2. Subir los `.js` y `.css`; al final `app/index.html` y `asistente/index.html`.
 3. Limpiar la caché y comparar los archivos.
