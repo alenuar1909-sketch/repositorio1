@@ -118,12 +118,14 @@
   if (calc) {
     const n = id => Math.min(+$(id).max, Math.max(0, parseFloat($(id).value) || 0));
     const pesos = v => '$' + Math.round(v).toLocaleString('es-MX'), enviar = $('#c-enviar'), base = enviar.href;
-    let toco = false;
+    let toco = false, visto = !animar || !('IntersectionObserver' in window), va = { n: 0 };
+    // El total corre hasta la cifra nueva; con menos movimiento cambia de golpe
+    const sube = (e, v) => { if (!animar) { e.textContent = pesos(v); return; } if (!visto) { e.textContent = pesos(v); return; } gsap.to(va, { n: v, duration: .9, ease: 'power3.out', overwrite: true, onUpdate: () => { e.textContent = pesos(va.n); } }); };
     const cuenta = () => {
       const cita = n('#c-cita'), sem = 52 / 12;
       const f = [n('#c-faltas') * sem * cita, n('#c-mensajes') * sem * .3 * cita, n('#c-planes') * .2 * n('#c-plan')], t = f[0] + f[1] + f[2];
       f.forEach((v, i) => { $(`#c-r${i + 1}`).textContent = pesos(v); });
-      $('#c-total').textContent = pesos(t);
+      sube($('#c-total'), t);
       const meses = Math.floor(n('#c-plan') / 990);
       $('#c-paga').textContent = meses > 1 ? `Un solo presupuesto de ${pesos(n('#c-plan'))} equivale a ${meses} mensualidades del software.` : '';
       enviar.href = toco ? base + encodeURIComponent(`. La calculadora me dio ${pesos(t)} al mes.`) : base;
@@ -132,6 +134,7 @@
     calc.addEventListener('submit', e => e.preventDefault());
     calc.hidden = $('#saldo').hidden = false;
     cuenta();
+    if (!visto) { const o = new IntersectionObserver(v => { if (v[0].isIntersecting) { o.disconnect(); visto = true; cuenta(); } }, { threshold: .35 }); o.observe($('#saldo')); }
   }
 
   /* Recorrido: en pantallas anchas avanza solo y se puede pausar o elegir un paso */
@@ -218,18 +221,54 @@
     marcar();
   }
 
+  /* ---------- Efectos ligados al scroll. Solo mueven lo que está a la vista ---------- */
+  const viva = document.documentElement.classList.contains('viva') && 'IntersectionObserver' in window;
+  const sujeta = x => Math.min(1, Math.max(0, x)), avance = $('.avance');
+  if (viva) {
+    const vitrina = $('.vitrina'), vuela = $('.vuela'), caja = $('.placa'), fugas = $$('.fugas li'), rueda = $('.rueda');
+    let pedido = false, nivel = -1;
+    const mueve = () => {
+      pedido = false;
+      const H = innerHeight, r = [vuela, vitrina, caja, fugas[0].parentElement].map(e => e.getBoundingClientRect()), ve = b => b.bottom > -80 && b.top < H + 80;
+      const largo = document.documentElement.scrollHeight - H, mitades = ve(r[3]) ? fugas.map(e => { const b = e.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - H * .48); }) : null;
+      avance.style.transform = `scaleX(${sujeta(scrollY / largo)})`;
+      if (ve(r[0])) { vuela.style.setProperty('--v', sujeta((H * .55 - r[0].top) / (r[0].height * .9)).toFixed(3)); vuela.style.setProperty('--s', (1 - (1 - sujeta((H * 1.02 - r[1].top) / (H * .72))) ** 2).toFixed(3)); }
+      if (ve(r[2])) { const s = sujeta((H - r[2].top) / Math.min(H * .7, r[2].height + 60)); caja.style.setProperty('--s', s.toFixed(3)); if (s > .82) caja.classList.add('barre'); }
+      if (mitades) { const n = mitades.indexOf(Math.min(...mitades)); if (n !== nivel) { nivel = n; rueda.style.setProperty('--n', n); fugas.forEach((e, i) => e.classList.toggle('lejos', i !== n)); } }
+    };
+    const pide = () => { if (!pedido) { pedido = true; requestAnimationFrame(mueve); } };
+    addEventListener('scroll', pide, { passive: true }); addEventListener('resize', pide); mueve();
+
+    /* Títulos por palabra */
+    const parte = h => { let i = 0; const pasa = n => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.data.split(/(\s+)/).forEach(t => { if (!t.trim()) return f.append(t); const s = document.createElement('span'); s.className = 'pal' + (n.classList.contains('brillo') ? ' brillo' : ''); s.style.setProperty('--i', i++); s.textContent = t; f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) pasa(c); } }; pasa(h); };
+    const arma = new IntersectionObserver(v => v.forEach(x => { if (x.isIntersecting) { arma.unobserve(x.target); x.target.classList.remove('sinver'); } }), { rootMargin: '99999px 0px -12% 0px' });
+    $$('.seccion h2').filter(h => h.getBoundingClientRect().top > innerHeight).forEach(h => { parte(h); h.classList.add('sinver'); arma.observe(h); });
+
+    /* Luz e inclinación que siguen al cursor */
+    if (matchMedia('(hover:hover)').matches) {
+      $$('.prod, .pza').forEach(e => {
+        e.addEventListener('pointermove', v => { const b = e.getBoundingClientRect(), x = (v.clientX - b.left) / b.width, y = (v.clientY - b.top) / b.height; e.style.setProperty('--mx', x * 100 + '%'); e.style.setProperty('--my', y * 100 + '%'); if (!e.matches('.entera')) gsap.to(e, { rotateY: (x - .5) * 9, rotateX: (.5 - y) * 7, duration: .5, ease: 'power2.out', overwrite: 'auto', opacity: 1, y: 0 }); });
+        e.addEventListener('pointerleave', () => { e.style.removeProperty('--mx'); e.style.removeProperty('--my'); gsap.to(e, { rotateY: 0, rotateX: 0, duration: .8, ease: 'power3.out', overwrite: 'auto', opacity: 1, y: 0 }); });
+      });
+      const tel = $('.tramos'); if (tel) $('.recorrido').addEventListener('pointermove', v => { tel.style.setProperty('--ry', (v.clientX / innerWidth - .5) * 16 + 'deg'); tel.style.setProperty('--rx', (.5 - v.clientY / innerHeight) * 10 + 'deg'); });
+    }
+    const ofrece = $('.ofrece'), tono = { azul: ['58 140 255', '18%'], menta: ['28 214 150', '50%'], violeta: ['124 92 255', '82%'] };
+    $$('.prod').forEach(e => { const k = Object.keys(tono).find(c => e.classList.contains(c)), pon = () => { ofrece.style.setProperty('--c', tono[k][0]); ofrece.style.setProperty('--x', tono[k][1]); }; e.addEventListener('pointerenter', pon); e.addEventListener('focusin', pon); });
+  }
+
   if (!animar || !('IntersectionObserver' in window)) return;
 
   /* Avisa una sola vez cuando el elemento entra en pantalla */
   const alVer = (elementos, hacer, umbral) => {
     const ojo = new IntersectionObserver(vistos => vistos.forEach(v => {
       if (v.isIntersecting) { ojo.unobserve(v.target); hacer(v.target); }
-    }), { threshold: umbral });
+    }), { threshold: umbral, rootMargin: umbral ? '0px' : '99999px 0px 0px 0px' });
     elementos.forEach(e => ojo.observe(e));
   };
 
   /* Entradas suaves: solo lo que aún no está a la vista */
   const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight && !(e.matches('.plan') && innerWidth < 760));
-  gsap.set(porEntrar, { opacity: 0, y: 24 });
-  alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, duration: .5, ease: 'power2.out', clearProps: 'opacity,transform' }), 0);
+  const gira = e => e.matches('.prod, .pza');
+  porEntrar.forEach(e => gsap.set(e, gira(e) ? { opacity: 0, y: 70, rotateX: -24, transformOrigin: '50% 100%' } : { opacity: 0, y: 32 }));
+  alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, rotateX: 0, duration: gira(e) ? 1 : .7, delay: gira(e) ? [...e.parentElement.children].indexOf(e) % 3 * .1 : 0, ease: 'power3.out', clearProps: 'opacity,transform' }), 0);
 })();

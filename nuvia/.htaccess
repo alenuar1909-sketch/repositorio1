@@ -1,0 +1,6 @@
+# Preguntar siempre si hay una versión nueva de la página; css y js cambian de número
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
