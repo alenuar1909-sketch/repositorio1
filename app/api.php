@@ -111,7 +111,10 @@ $ACCIONES = [
     abreSesion($u['usuario_id']); auditar(['id' => $u['usuario_id'], 'clinica_id' => $u['clinica_id']], 'contraseña creada'); return ['ok' => true];
   },
   'instalar' => function (array $in) {
-    frena('x:' . ip(), 10); $l = config()['instalacion'] ?? ''; if (strlen($l) < 24 || !is_string($in['llave'] ?? null) || !hash_equals($l, $in['llave'])) { anota('x:' . ip()); falla('No disponible.', 404); }
+    $l = config()['instalacion'] ?? ''; $bien = strlen($l) >= 24 && is_string($in['llave'] ?? null) && hash_equals($l, $in['llave']); $lista = (bool)todos("SHOW TABLES LIKE 'version_esquema'");
+    if ($lista) { frena('x:' . ip(), 10); if (!$bien) anota('x:' . ip()); } if (!$bien) falla('No disponible.', 404);
+    if (!$lista) { if (todos('SHOW TABLES')) falla('La base no está vacía.', 409); foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/esquema.sql'))))) as $t) db()->exec($t); }
+    if (!empty($in['solo_tablas'])) return ['ok' => true];
     if (uno("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1")) falla('Ya está instalada.', 409);
     q("INSERT INTO usuarios(clinica_id,rol,nombre,correo,creado) VALUES(NULL,'admin',?,?,?)", [texto($in['nombre'] ?? '', 120, 'el nombre'), correo($in['correo'] ?? ''), time()]); return ['token' => invita((int)db()->lastInsertId())];
   },

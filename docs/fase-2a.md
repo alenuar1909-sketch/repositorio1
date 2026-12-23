@@ -42,7 +42,7 @@ Construida y probada en local. **Todavía no está publicada.** Vive en `app/`; 
 
 ## Desplegar
 
-1. Crear la base en el hosting e importar `esquema.sql`.
+1. Crear una base vacía en el hosting.
 2. Crear `config.php` a partir de `config.ejemplo.php`. No se guarda en el repositorio.
-3. Subir `app/` y `asistente/`, y comprobar que `config.php`, `nucleo.php` y `esquema.sql` respondan 403.
+3. Subir `app/` y `asistente/`, y comprobar que `config.php`, `nucleo.php` y `esquema.sql` respondan 403. La acción `instalar` arma las tablas si la base está vacía.
 4. Crear al administrador con la acción `instalar` y quitar esa llave de `config.php`.
