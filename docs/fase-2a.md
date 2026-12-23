@@ -45,4 +45,4 @@ Publicada en `/app/` y probada en local. En línea falta probarla con una cuenta
 1. Crear una base vacía en el hosting.
 2. Crear `config.php` a partir de `config.ejemplo.php`. No se guarda en el repositorio.
 3. Subir `app/` y `asistente/`, y comprobar que `config.php`, `nucleo.php` y `esquema.sql` respondan 403. La acción `instalar` arma las tablas si la base está vacía.
-4. Crear al administrador con la acción `instalar` y quitar esa llave de `config.php`.
+4. Abrir `/app/#instalar=LLAVE` y escribir nombre y correo del administrador. Solo funciona una vez. La llave se queda en `config.php` para actualizar la base en fases siguientes.

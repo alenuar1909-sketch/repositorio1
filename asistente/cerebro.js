@@ -125,6 +125,7 @@ function entender(texto,ctx){
   if(ctx.real){
     if(/\b(paciente nuevo|nuevo paciente|registra(r)? (a )?un paciente|alta de paciente)\b/.test(t))return{tipo:'ver',vista:'pacientes',nuevo:true};
     if(/^((muestra(me)?|abre|ve a|ver) )?(la )?(lista de |los |mis )?pacientes$/.test(t))return{tipo:'ver',vista:'pacientes'};
+    if(m=t.match(/^(?:la |el )?(?:pieza |diente )?([1-4][1-8])$/))return{tipo:'zoom',pieza:+m[1]};
     if(/\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica'};
   }
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
@@ -164,6 +165,7 @@ function entender(texto,ctx){
     return{tipo:'hallazgos',lista:hs}}
   if(/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'odontograma'};
   if(noche.length)return noche.length>1?{tipo:'cual',nombres:noche}:{tipo:'paciente',nombre:noche[0]};
+  if(ctx.real&&(m=t.match(/\b(consentimientos?|documentos?|estudios|expediente|historia|historial|antecedentes|notas)\b/)))return{tipo:'ver',vista:'expediente',pes:{c:'consentimientos',d:'documentos',e:/^est/.test(m[1])?'documentos':'historia',h:'historia',a:'historia',n:'notas'}[m[1][0]]};
   if(/\b(ficha|expediente|historial|historia|antecedentes|paciente|notas)\b/.test(t))return{tipo:'ver',vista:'ficha'};
   if(con)return{tipo:'faltaPieza',concepto:con};
   return{tipo:'nose'};

@@ -1,0 +1,322 @@
+{
+ "nota": "Borrador. Lo debe revisar un odontólogo antes de usarlo con pacientes reales.",
+ "version": 1,
+ "historia": [
+  {
+   "t": "Identificación",
+   "c": [
+    {
+     "k": "sexo",
+     "t": "Sexo",
+     "tipo": "opcion",
+     "l": [
+      "Mujer",
+      "Hombre",
+      "Otro"
+     ]
+    },
+    {
+     "k": "ocupacion",
+     "t": "Ocupación",
+     "tipo": "texto"
+    },
+    {
+     "k": "domicilio",
+     "t": "Domicilio",
+     "tipo": "texto"
+    },
+    {
+     "k": "emergencia",
+     "t": "Contacto de emergencia",
+     "tipo": "texto"
+    },
+    {
+     "k": "emergencia_tel",
+     "t": "Teléfono de emergencia",
+     "tipo": "texto"
+    },
+    {
+     "k": "medico",
+     "t": "Médico que lo atiende",
+     "tipo": "texto"
+    },
+    {
+     "k": "tutor",
+     "t": "Tutor, si es menor de edad",
+     "tipo": "texto"
+    }
+   ]
+  },
+  {
+   "t": "Antecedentes familiares",
+   "c": [
+    {
+     "k": "f_diabetes",
+     "t": "Diabetes",
+     "tipo": "sino"
+    },
+    {
+     "k": "f_hipertension",
+     "t": "Presión alta",
+     "tipo": "sino"
+    },
+    {
+     "k": "f_corazon",
+     "t": "Enfermedades del corazón",
+     "tipo": "sino"
+    },
+    {
+     "k": "f_cancer",
+     "t": "Cáncer",
+     "tipo": "sino"
+    },
+    {
+     "k": "f_otros",
+     "t": "Otros antecedentes familiares",
+     "tipo": "area"
+    }
+   ]
+  },
+  {
+   "t": "Salud general",
+   "c": [
+    {
+     "k": "hipertension",
+     "t": "Presión alta",
+     "tipo": "sino",
+     "aviso": "Presión alta"
+    },
+    {
+     "k": "corazon",
+     "t": "Enfermedad del corazón",
+     "tipo": "sino",
+     "aviso": "Enfermedad del corazón"
+    },
+    {
+     "k": "diabetes",
+     "t": "Diabetes",
+     "tipo": "sino",
+     "aviso": "Diabetes"
+    },
+    {
+     "k": "coagulacion",
+     "t": "Problemas de sangrado o coagulación",
+     "tipo": "sino",
+     "aviso": "Problemas de sangrado o coagulación"
+    },
+    {
+     "k": "anticoagulante",
+     "t": "Toma anticoagulantes",
+     "tipo": "sino",
+     "aviso": "Toma anticoagulantes"
+    },
+    {
+     "k": "hueso",
+     "t": "Toma o tomó medicamento para los huesos (bisfosfonatos)",
+     "tipo": "sino",
+     "aviso": "Medicamento para los huesos"
+    },
+    {
+     "k": "anestesia",
+     "t": "Ha tenido reacción a la anestesia",
+     "tipo": "sino",
+     "aviso": "Reacción previa a la anestesia"
+    },
+    {
+     "k": "asma",
+     "t": "Asma",
+     "tipo": "sino",
+     "aviso": "Asma"
+    },
+    {
+     "k": "epilepsia",
+     "t": "Epilepsia o convulsiones",
+     "tipo": "sino",
+     "aviso": "Epilepsia o convulsiones"
+    },
+    {
+     "k": "hepatitis",
+     "t": "Hepatitis",
+     "tipo": "sino"
+    },
+    {
+     "k": "vih",
+     "t": "VIH",
+     "tipo": "sino"
+    },
+    {
+     "k": "rinon",
+     "t": "Enfermedad del riñón",
+     "tipo": "sino",
+     "aviso": "Enfermedad del riñón"
+    },
+    {
+     "k": "tiroides",
+     "t": "Enfermedad de la tiroides",
+     "tipo": "sino"
+    },
+    {
+     "k": "cancer",
+     "t": "Cáncer, ahora o antes",
+     "tipo": "sino"
+    },
+    {
+     "k": "embarazo",
+     "t": "Embarazo o lactancia",
+     "tipo": "opcion",
+     "l": [
+      "No aplica",
+      "No",
+      "Embarazo",
+      "Lactancia"
+     ]
+    },
+    {
+     "k": "medicamentos",
+     "t": "Medicamentos que toma y dosis",
+     "tipo": "area"
+    },
+    {
+     "k": "cirugias",
+     "t": "Cirugías y hospitalizaciones",
+     "tipo": "area"
+    },
+    {
+     "k": "salud_detalle",
+     "t": "Detalles de lo anterior",
+     "tipo": "area"
+    }
+   ]
+  },
+  {
+   "t": "Hábitos",
+   "c": [
+    {
+     "k": "tabaco",
+     "t": "Fuma",
+     "tipo": "sino"
+    },
+    {
+     "k": "alcohol",
+     "t": "Toma alcohol",
+     "tipo": "sino"
+    },
+    {
+     "k": "drogas",
+     "t": "Consume otras sustancias",
+     "tipo": "sino"
+    },
+    {
+     "k": "cepillado",
+     "t": "Veces que se cepilla al día",
+     "tipo": "texto"
+    },
+    {
+     "k": "hilo",
+     "t": "Usa hilo dental",
+     "tipo": "sino"
+    }
+   ]
+  },
+  {
+   "t": "Antecedentes dentales",
+   "c": [
+    {
+     "k": "ultima",
+     "t": "Última visita al dentista",
+     "tipo": "texto"
+    },
+    {
+     "k": "sangran",
+     "t": "Le sangran las encías",
+     "tipo": "sino"
+    },
+    {
+     "k": "sensibilidad",
+     "t": "Sensibilidad en los dientes",
+     "tipo": "sino"
+    },
+    {
+     "k": "aprieta",
+     "t": "Aprieta o rechina los dientes",
+     "tipo": "sino"
+    },
+    {
+     "k": "mandibula",
+     "t": "Dolor o ruido al abrir la boca",
+     "tipo": "sino"
+    },
+    {
+     "k": "dental_detalle",
+     "t": "Tratamientos previos y detalles",
+     "tipo": "area"
+    }
+   ]
+  },
+  {
+   "t": "Exploración",
+   "c": [
+    {
+     "k": "presion",
+     "t": "Presión arterial",
+     "tipo": "texto"
+    },
+    {
+     "k": "pulso",
+     "t": "Pulso",
+     "tipo": "texto"
+    },
+    {
+     "k": "blandos",
+     "t": "Labios, lengua, mejillas y paladar",
+     "tipo": "area"
+    },
+    {
+     "k": "encias",
+     "t": "Encías",
+     "tipo": "area"
+    },
+    {
+     "k": "oclusion",
+     "t": "Mordida y articulación",
+     "tipo": "area"
+    }
+   ]
+  },
+  {
+   "t": "Valoración del odontólogo",
+   "c": [
+    {
+     "k": "padecimiento",
+     "t": "Padecimiento actual",
+     "tipo": "area"
+    },
+    {
+     "k": "diagnostico",
+     "t": "Diagnóstico",
+     "tipo": "area"
+    },
+    {
+     "k": "pronostico",
+     "t": "Pronóstico",
+     "tipo": "area"
+    },
+    {
+     "k": "plan",
+     "t": "Plan de tratamiento",
+     "tipo": "area"
+    }
+   ]
+  }
+ ],
+ "consentimientos": [
+  {
+   "titulo": "Consentimiento para tratamiento dental",
+   "texto": "Clínica: {clinica}\nFecha: {fecha}\nPaciente: {paciente}\nOdontólogo responsable: {odontologo}\n\nTratamiento: {tratamiento}\n\nMe explicaron con palabras claras en qué consiste el tratamiento, los beneficios que se esperan, las alternativas que existen y qué puede pasar si no me lo hago.\n\nMe explicaron los riesgos y molestias más frecuentes, como dolor, inflamación, sangrado, infección o reacción a la anestesia, y los riesgos propios de este tratamiento.\n\nInformé sobre mis enfermedades, alergias y medicamentos. Sé que ocultarlos puede poner en riesgo mi salud.\n\nPude hacer preguntas y me las resolvieron. Sé que no se puede garantizar el resultado y que puedo retirar este consentimiento antes del tratamiento.\n\nAcepto de forma libre que se realice el tratamiento descrito y que se atienda cualquier urgencia que surja durante él."
+  },
+  {
+   "titulo": "Consentimiento para el uso de datos de salud",
+   "texto": "Clínica: {clinica}\nFecha: {fecha}\nPaciente: {paciente}\n\nRecibí el aviso de privacidad de la clínica y pude leerlo.\n\nAutorizo de forma expresa que la clínica use mis datos personales y mis datos de salud para darme atención dental, llevar mi expediente, agendar mis citas y administrar mis pagos.\n\nSé que mis datos de salud son sensibles y que puedo pedir verlos, corregirlos, cancelarlos u oponerme a su uso por los medios que indica el aviso de privacidad."
+  }
+ ]
+}

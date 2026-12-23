@@ -2,6 +2,7 @@
 declare(strict_types=1);
 // API de NUVIA. La clínica sale siempre de la sesión, nunca de lo que mande el navegador.
 require __DIR__ . '/nucleo.php';
+require __DIR__ . '/expediente.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 
 function estado(array $u): array {
@@ -9,7 +10,7 @@ function estado(array $u): array {
   if ($ver('pacientes.ver')) {
     foreach (todos('SELECT * FROM pacientes WHERE clinica_id=? AND archivado IS NULL ORDER BY nombre,id', [$c]) as $p) $pac[$p['id']] = [
       'id' => $p['id'], 'ver' => $p['version'], 'nombre' => $p['nombre'], 'nacimiento' => $p['nacimiento'], 'telefono' => $p['telefono'], 'motivo' => $p['motivo'], 'alergia' => $ver('clinico.ver') ? $p['alergia'] : '',
-      'boca' => [], 'notas' => [], 'pagos' => [], 'extras' => [], 'precios' => [], 'desc' => ['pct' => 0, 'monto' => 0], 'enviado' => null, 'aceptado' => null,
+      'boca' => [], 'avisos' => [], 'placas' => [], 'notas' => [], 'pagos' => [], 'extras' => [], 'precios' => [], 'desc' => ['pct' => 0, 'monto' => 0], 'enviado' => null, 'aceptado' => null,
     ];
     if ($ver('presupuesto.ver')) foreach (todos('SELECT id,extras,precios,desc_pct,desc_monto,enviado,aceptado,aceptado_monto FROM pacientes WHERE clinica_id=? AND archivado IS NULL', [$c]) as $p) {
       $x = &$pac[$p['id']]; $x['extras'] = json_decode($p['extras'], true); $x['precios'] = json_decode($p['precios'], true); $x['desc'] = ['pct' => (float)$p['desc_pct'], 'monto' => (float)$p['desc_monto']];
@@ -19,6 +20,7 @@ function estado(array $u): array {
     if ($ver('clinico.ver') || $ver('presupuesto.ver')) foreach (todos('SELECT paciente_id,pieza,tipo,caras FROM hallazgos WHERE clinica_id=? AND baja IS NULL ORDER BY id', [$c]) as $h)
       if (isset($pac[$h['paciente_id']]) && ($ver('clinico.ver') || in_array($h['tipo'], TRATAMIENTOS, true))) $pac[$h['paciente_id']]['boca'][$h['pieza']][] = ['tipo' => $h['tipo'], 'caras' => $ver('clinico.ver') && $h['caras'] !== '' ? explode(',', $h['caras']) : []];
     if ($ver('clinico.ver')) foreach (todos('SELECT n.paciente_id,n.uid,n.texto,n.en,u.nombre FROM notas n JOIN usuarios u ON u.id=n.por WHERE n.clinica_id=? AND n.baja IS NULL ORDER BY n.id', [$c]) as $n) if (isset($pac[$n['paciente_id']])) $pac[$n['paciente_id']]['notas'][] = ['id' => $n['uid'], 'f' => $n['en'] * 1000, 't' => $n['texto'], 'por' => $n['nombre']];
+    if ($ver('clinico.ver')) paraEstado($c, $pac);
     if ($ver('pagos.ver')) foreach (todos('SELECT paciente_id,uid,monto,metodo,en FROM pagos WHERE clinica_id=? AND baja IS NULL ORDER BY id', [$c]) as $g) if (isset($pac[$g['paciente_id']])) $pac[$g['paciente_id']]['pagos'][] = ['id' => $g['uid'], 'monto' => (float)$g['monto'], 'metodo' => $g['metodo'], 'f' => $g['en'] * 1000];
   }
   foreach ($pac as &$p) { $p['boca'] = (object)$p['boca']; $p['precios'] = (object)$p['precios']; } unset($p);
@@ -93,6 +95,8 @@ function datosPaciente(array $in): array {
   $t = preg_replace('/\D/', '', texto($in['telefono'] ?? '', 30, 'el teléfono', false)); if ($t !== '' && !preg_match('/^(52)?\d{10}$/', $t)) falla('El teléfono debe tener 10 dígitos.');
   return ['nombre' => preg_replace('/\s+/u', ' ', texto($in['nombre'] ?? '', 120, 'el nombre')), 'nacimiento' => $n, 'telefono' => substr($t, -10), 'motivo' => texto($in['motivo'] ?? '', 300, 'el motivo', false), 'alergia' => texto($in['alergia'] ?? '', 300, 'las alergias', false)];
 }
+/* Corre un archivo de la base. Si se cortó a la mitad se puede repetir. */
+function aplica(string $f): void { foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . "/$f"))))) as $t) try { db()->exec($t); } catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; } }
 $ACCIONES = [
   /* ---- Entrar ---- */
   'entrar' => function (array $in) {
@@ -113,8 +117,9 @@ $ACCIONES = [
   'instalar' => function (array $in) {
     $l = config()['instalacion'] ?? ''; $bien = strlen($l) >= 24 && is_string($in['llave'] ?? null) && hash_equals($l, $in['llave']); $lista = (bool)todos("SHOW TABLES LIKE 'version_esquema'");
     if ($lista) { frena('x:' . ip(), 10); if (!$bien) anota('x:' . ip()); } if (!$bien) falla('No disponible.', 404);
-    if (!$lista) { if (todos('SHOW TABLES')) falla('La base no está vacía.', 409); foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/esquema.sql'))))) as $t) db()->exec($t); }
-    if (!empty($in['solo_tablas'])) return ['ok' => true];
+    if (!$lista) { if (todos('SHOW TABLES')) falla('La base no está vacía.', 409); aplica('esquema.sql'); }
+    if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < 2) aplica('esquema-2.sql');
+    if (!empty($in['solo_tablas'])) { $f = carpeta(0) . '/prueba'; $bien = @file_put_contents($f, 'x') === 1; @unlink($f); return ['ok' => true, 'archivos' => $bien, 'fuera' => !str_starts_with(realpath(carpeta(0)) . '/', realpath($_SERVER['DOCUMENT_ROOT']) . '/'), 'imagenes' => class_exists('finfo'), 'limite' => ini_get('post_max_size'), 'version' => uno('SELECT MAX(version) v FROM version_esquema')['v']]; }
     if (uno("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1")) falla('Ya está instalada.', 409);
     q("INSERT INTO usuarios(clinica_id,rol,nombre,correo,creado) VALUES(NULL,'admin',?,?,?)", [texto($in['nombre'] ?? '', 120, 'el nombre'), correo($in['correo'] ?? ''), time()]); return ['token' => invita((int)db()->lastInsertId())];
   },
@@ -160,7 +165,7 @@ $PRIVADAS = [
   'clinica_admin' => function (array $u, array $in) { if ($u['rol'] !== 'admin') falla('No disponible.', 403, 'permiso'); $id = entero($in['id'] ?? null, 1, PHP_INT_MAX, 'la clínica'); if (!uno('SELECT id FROM clinicas WHERE id=?', [$id])) falla('No existe.', 404);
     if (isset($in['activa'])) { q('UPDATE clinicas SET activa=? WHERE id=?', [(int)(bool)$in['activa'], $id]); auditar($u, $in['activa'] ? 'clínica reactivada' : 'clínica pausada', null, null, null, $id); return ['ok' => true]; }
     $g = uno("SELECT id FROM usuarios WHERE clinica_id=? AND rol='gerente' AND activo=1 ORDER BY id LIMIT 1", [$id]); if (!$g) falla('No tiene gerente activo.', 404); auditar($u, 'enlace de acceso para gerente', null, null, null, $id); return ['token' => invita($g['id'])]; },
-];
+] + $EXPEDIENTE;
 try {
   if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_NUVIA'] ?? '') !== '1' || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) falla('No disponible.', 405);
   $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($o !== '' && parse_url($o, PHP_URL_HOST) . (parse_url($o, PHP_URL_PORT) ? ':' . parse_url($o, PHP_URL_PORT) : '') !== ($_SERVER['HTTP_HOST'] ?? '')) falla('No disponible.', 403);
