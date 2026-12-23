@@ -1,8 +1,8 @@
 (function(){
 'use strict';
-const $=i=>document.getElementById(i),sala=(location.hash.match(/sala=([a-f0-9]{32})/)||[])[1];let ver='',fallos=0,viva=true;
+const $=i=>document.getElementById(i),sala=(location.hash.match(/sala=([a-f0-9]{32})/)||[])[1];let ver='',fallos=0,viva=true,clave='';try{clave=sessionStorage.getItem('nuvia-'+sala)||''}catch(e){}
 const di=t=>{$('respuesta').textContent=t};
-const pide=async(q,cuerpo)=>{const r=await fetch('api.php'+(q||''),cuerpo?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}:{cache:'no-store'});if(!r.ok)throw Object.assign(new Error('red'),{c:r.status});return r.json()};
+const pide=async(q,cuerpo)=>{const r=await fetch('api.php'+(q||''),cuerpo?{method:'POST',headers:{'Content-Type':'application/json','X-Clave':clave},body:JSON.stringify(cuerpo)}:{cache:'no-store',headers:{'X-Clave':clave}});if(!r.ok)throw Object.assign(new Error('red'),{c:r.status});return r.json()};
 async function manda(t){t=t.trim();if(!t||!viva)return;$('oido').textContent='“'+t+'”';try{await pide('',{a:'orden',sala,texto:t})}catch(e){di('No se pudo enviar. Revisa tu internet e inténtalo otra vez.')}}
 function boton(txt,cls,f){const b=document.createElement('button');b.type='button';b.className='b '+cls;b.textContent=txt;b.onclick=f;return b}
 function pinta(e){
@@ -15,12 +15,15 @@ function pinta(e){
 async function ciclo(){
   if(!viva)return;
   if(!document.hidden)try{const r=await pide('?a=estado&sala='+sala);fallos=0;$('conexion').textContent='Conectado';pinta(r.e)}
-  catch(e){if(e.c===404||e.c===400){viva=false;$('conexion').textContent='Sin conexión';di('Este código ya venció. Escanea otra vez el de la pantalla.');$('acciones').replaceChildren();return}if(++fallos>2)$('conexion').textContent='Sin señal';}
+  catch(e){if(e.c===404||e.c===400||e.c===403){viva=false;$('conexion').textContent='Sin conexión';di('Este código ya venció. Escanea otra vez el de la pantalla.');$('acciones').replaceChildren();return}if(++fallos>2)$('conexion').textContent='Sin señal';}
   setTimeout(ciclo,800);
 }
 const voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:manda,alTerminar(){document.body.classList.remove('oye');$('mic').setAttribute('aria-pressed','false')},alEstado:e=>{const t={permiso:'Abriendo el micrófono…',escuchando:'Te escucho…'}[e];if(t)$('oido').textContent=t},alError:t=>{if(t){$('oido').textContent='';di(t)}}});
 $('mic').onclick=()=>{if(!voz){di('Este navegador no tiene dictado. Usa el micrófono de tu teclado en el campo de abajo.');$('texto').focus();return}
   if(voz.activo)voz.parar();else{document.body.classList.add('oye');$('mic').setAttribute('aria-pressed','true');voz.iniciar()}};
 $('barra').onsubmit=e=>{e.preventDefault();manda($('texto').value);$('texto').value=''};
-if(!sala){viva=false;$('conexion').textContent='Sin conexión';di('Abre la demostración en la pantalla grande y escanea su código.')}else{pide('',{a:'orden',sala,texto:'@hola'}).catch(()=>{});ciclo()}
+if(!sala){viva=false;$('conexion').textContent='Sin conexión';di('Abre la demostración en la pantalla grande y escanea su código.')}else (async()=>{
+  if(!clave)try{clave=(await pide('',{a:'unir',sala})).clave;try{sessionStorage.setItem('nuvia-'+sala,clave)}catch(e){}}
+    catch(e){viva=false;$('conexion').textContent='Sin conexión';di(e.c===409?'Ya hay otro celular conectado a esa pantalla. Desconéctalo o recarga la pantalla y escanea otra vez.':e.c?'Este código ya venció. Escanea otra vez el de la pantalla.':'No hay internet. Recarga esta página.');return}
+  ciclo()})()
 })();

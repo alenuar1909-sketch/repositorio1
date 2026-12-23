@@ -48,6 +48,11 @@ const piezas=t=>[...new Set(t.split(' ').map(pieza).filter(Boolean))];
 const montos=t=>(t.match(/\b\d{3,6}\b(?!%)/g)||[]).map(Number);
 function concepto(t){for(const w of t.split(' ')){const k=tipoDe(w);if(k&&k!=='ausente')return k}for(const [n,r] of EXTRA)if(r.test(t))return n;return null}
 
+/* A quién nombra la frase. Devuelve todos los que empatan, para preguntar en vez de adivinar.
+   "Corona" o "Enero" no cuentan como apellido: son palabras de las órdenes. */
+const comun=w=>w.length<3||tipoDe(w)||CARAS[w]||w in U||w in D||w in C||DIAS.includes(w)||MESES.includes(w)||/^(del|las|los|limpieza|guarda|blanqueamiento|efectivo|tarjeta)$/.test(w);
+function menciona(texto,nombres){const w=new Set(limpiar(texto).split(' '));let max=0,l=[];
+  for(const p of nombres||[]){const k=limpiar(p).split(' ').filter(x=>!comun(x)&&w.has(x)).length;if(!k||k<max)continue;if(k>max){max=k;l=[]}l.push(p)}return l}
 function hallazgos(t){
   const res=[];let g={t:[],p:[],c:[],pri:null},ult=[];
   const cierra=()=>{const ps=g.p.length?g.p:ult;for(const p of ps)for(const k of g.t)res.push({pieza:p,tipo:k,caras:k==='caries'||k==='resina'?[...g.c]:[]});if(g.p.length)ult=g.p;g={t:[],p:[],c:[],pri:null}};
@@ -107,22 +112,28 @@ function entender(texto,ctx){
   if(!cita&&(m=t.match(/\b(puentes?|fracturas?|fracturad[ao]s?|selladores|sellador|protesis|carillas?|movilidad|sondaje|sangrado)\b/)))return{tipo:'sinSoporte',que:{pu:'puentes',fr:'fracturas',se:'selladores',pr:'prótesis',ca:'carillas',mo:'datos de encías',so:'datos de encías',sa:'datos de encías'}[m[1].slice(0,2)]};
   if(!cita&&hr===null&&!ms.length&&t.split(' ').some(tipoDe)&&/\b(las?|el|los|pieza|y) [5-8][1-5]\b(?!%)/.test(t))return{tipo:'sinSoporte',que:'dientes de leche'};
   if(/\bpdf\b|\bimprim\w*/.test(t))return{tipo:'pdf'};
-  const quien=k=>((ctx.hoy||{})[k]||[]).find(p=>new RegExp('\\b'+limpiar(p).split(' ')[0]+'\\b').test(t));
+  let duda=null;const quien=k=>{const l=menciona(t,(ctx.hoy||{})[k]);if(l.length>1)duda=l;return l.length===1?l[0]:null};
   if(ctx.hoy){let q;
     if(/\b(acepto|aceptado|autorizo)\b/.test(t)&&(q=quien('seg')))return{tipo:'resuelto',lista:'seg',nombre:q};
     if(/\b(confirmo|si viene)\b/.test(t)&&(q=quien('conf')))return{tipo:'resuelto',lista:'conf',nombre:q};
     if(/\b(pago|liquido|abono)\b/.test(t)&&(q=quien('sal')))return{tipo:'resuelto',lista:'sal',nombre:q,monto:ms[0]||0};
     if(/\b(escribel\w*|escribir\w*|recuerdal\w*|seguimiento|retoma\w*|confirmacion)\b/.test(t))for(const k of['seg','conf','sal'])if(q=quien(k))return{tipo:'seguir',lista:k,nombre:q};
     if(/\b(agend\w*|cita|dale)\b/.test(t)&&(q=quien('sol')))return{tipo:'solicitud',nombre:q,fecha:fe,min:hr};
+    if(duda)return{tipo:'cualHoy',nombres:duda};
   }
   if(/^(hoy|mi dia)$|\b(fugas?|pendientes?|tablero|en riesgo|recuperad[oa]s?|hoy en la clinica|resumen del dia)\b/.test(t))return{tipo:'ver',vista:'hoy'};
+  if(ctx.real){
+    if(/\b(paciente nuevo|nuevo paciente|registra(r)? (a )?un paciente|alta de paciente)\b/.test(t))return{tipo:'ver',vista:'pacientes',nuevo:true};
+    if(/^((muestra(me)?|abre|ve a|ver) )?(la )?(lista de |los |mis )?pacientes$/.test(t))return{tipo:'ver',vista:'pacientes'};
+    if(/\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica'};
+  }
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
   if(/\bsala( de espera)?\b/.test(t))return{tipo:'ver',vista:'sala'};
   if(/\b(siguiente|proximo|cambia de) paciente\b/.test(t))return{tipo:'paciente',siguiente:true};
   if(/\b(pago|abono|abona|anticipo|pagos)\b/.test(t)){const x=montos(t)[0]||+(t.match(/\b\d{2}\b/)||[])[0];
     if(x)return{tipo:'pago',monto:x,metodo:/tarjeta/.test(t)?'Tarjeta':/transfer/.test(t)?'Transferencia':'Efectivo'};return{tipo:'ver',vista:'cuenta'}}
   if(/\b(cuanto debe|saldo|estado de cuenta|cuenta|cobros|caja)\b/.test(t))return{tipo:'ver',vista:'cuenta'};
-  const noche=(ctx.pacientes||[]).find(p=>limpiar(p).split(' ').some(w=>w.length>2&&new RegExp('\\b'+w+'\\b').test(t)));
+  const noche=menciona(t,ctx.pacientes);
   if(cita||hr!==null||/\bagenda\b/.test(t)){
     if(/\b(cancela\w*|quita\w*|borra\w*|elimina\w*)\b/.test(t))return{tipo:'cancelarCita'};
     const pide=/\b(agenda(lo|la|le|r|me)|agenda (un|una|su) (?!semana)|agendal\w+|anotal\w*|anotar|apartal\w*|programa\w*|dale cita|ponle|haz(le)?|nueva cita|mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)||/^(una )?cita (para|el|a)\b/.test(t);
@@ -152,11 +163,11 @@ function entender(texto,ctx){
     if(/\b(no (tiene|hay|veo|presenta|es)|sin|descartad[ao])\b/.test(t))return{tipo:'negado'};
     return{tipo:'hallazgos',lista:hs}}
   if(/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'odontograma'};
-  if(noche)return{tipo:'paciente',nombre:noche};
+  if(noche.length)return noche.length>1?{tipo:'cual',nombres:noche}:{tipo:'paciente',nombre:noche[0]};
   if(/\b(ficha|expediente|historial|historia|antecedentes|paciente|notas)\b/.test(t))return{tipo:'ver',vista:'ficha'};
   if(con)return{tipo:'faltaPieza',concepto:con};
   return{tipo:'nose'};
 }
-raiz.Cerebro={entender,limpiar,numeros,DIAS,MESES};
+raiz.Cerebro={entender,menciona,limpiar,numeros,DIAS,MESES};
 if(typeof module!=='undefined')module.exports=raiz.Cerebro;
 })(typeof window!=='undefined'?window:globalThis);
