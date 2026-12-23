@@ -3,6 +3,7 @@ declare(strict_types=1);
 // Tareas automáticas, mensajes de WhatsApp y tendencias. Aquí nada se envía solo: las reglas únicamente crean tareas para el equipo.
 /* Regla => [permiso que necesita quien la recibe, días por defecto, máximo de días] */
 const REGLAS = ['confirmar' => ['agenda.ver', 1, 7], 'falto' => ['agenda.ver', 7, 30], 'seguimiento' => ['presupuesto.ver', 3, 60], 'vigencia' => ['presupuesto.ver', 5, 30], 'minimo' => ['inventario.ver', 0, 0], 'caduca' => ['inventario.ver', 30, 180], 'laboratorio' => ['laboratorio.ver', 0, 30], 'revision' => ['agenda.ver', 180, 730]];
+const REGLA_MODULO = ['minimo' => 'inventario', 'caduca' => 'inventario', 'laboratorio' => 'laboratorio']; // con esa función apagada, la regla no corre
 const CADA = 900; const ABIERTAS = 30;
 const MENSAJES = ['presupuesto' => 'presupuesto.ver', 'saldo' => 'presupuesto.ver', 'seguimiento' => 'presupuesto.ver', 'cita' => 'agenda.ver', 'documento' => 'clinico.ver', 'indicaciones' => 'clinico.ver', 'otro' => 'pacientes.ver'];
 const PLANTILLAS = [['tipo' => 'cita', 'titulo' => 'Recordatorio de cita', 'texto' => "Hola {paciente}, te recordamos tu cita: {cita}.\n¿Nos confirmas que vienes?\n\n{clinica}"], ['tipo' => 'saldo', 'titulo' => 'Saldo pendiente', 'texto' => "Hola {paciente}, te recordamos que queda un saldo de {saldo}. ¿Cómo prefieres cubrirlo?\n\n{clinica}"]];
@@ -28,7 +29,8 @@ function hallados(int $c, string $k, int $dias): array {
 /* Crea lo que falta y cierra lo que ya se resolvió. Quien ya no tiene acceso o permiso deja su lugar a un gerente. */
 function automatiza(int $c): int {
   $nuevas = 0; $jefe = uno("SELECT id FROM usuarios WHERE clinica_id=? AND rol='gerente' AND activo=1 ORDER BY id LIMIT 1", [$c])['id'] ?? null; if (!$jefe) return 0;
-  foreach (reglas($c) as $k => $r) { if (!$r['on']) continue; $h = hallados($c, $k, $r['dias']); $v = $r['para'] ? usuario('u.id=? AND u.activo=1', [$r['para']]) : null; $para = $v && $v['clinica_id'] === $c && puede($v, REGLAS[$k][0]) ? $v['id'] : $jefe;
+  $on = modulos($c); if (!in_array('automatico', $on, true)) return 0;
+  foreach (reglas($c) as $k => $r) { if (!$r['on'] || (isset(REGLA_MODULO[$k]) && !in_array(REGLA_MODULO[$k], $on, true))) continue; $h = hallados($c, $k, $r['dias']); $v = $r['para'] ? usuario('u.id=? AND u.activo=1', [$r['para']]) : null; $para = $v && $v['clinica_id'] === $c && puede($v, REGLAS[$k][0]) ? $v['id'] : $jefe;
     $hay = array_column(todos('SELECT id,auto,hecha,baja FROM tareas WHERE clinica_id=? AND auto LIKE ?', [$c, "$k:%"]), null, 'auto'); $abiertas = 0;
     foreach ($hay as $l => $t) if (!$t['hecha'] && !$t['baja']) { if (isset($h[$l])) $abiertas++; else q('UPDATE tareas SET hecha=?,hecha_por=NULL WHERE id=?', [time(), $t['id']]); }
     foreach ($h as $l => [$t, $p, $f]) if (!isset($hay[$l]) && $abiertas < ABIERTAS) { q('INSERT INTO tareas(clinica_id,uid,texto,para,vence,por,en,auto,paciente_id) VALUES(?,?,?,?,?,?,?,?,?)', [$c, bin2hex(random_bytes(8)), $t, $para, $f, $para, time(), $l, $p]); $abiertas++; $nuevas++; } }

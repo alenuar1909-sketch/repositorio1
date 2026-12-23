@@ -32,7 +32,7 @@ function estado(array $u): array {
     $n = explode(' ', $x['nombre']);
     $citas[] = ['id' => $x['uid'], 'num' => $x['id'], 'pac' => $x['paciente_id'], 'quien' => $n[0] . (isset($n[1]) ? ' ' . mb_substr($n[1], 0, 1) . '.' : ''), 't' => $x['inicio'] * 1000, 'dur' => $x['dur'], 'que' => $x['que'], 'confirmada' => (bool)$x['confirmada'], 'llamada' => (bool)$x['llamada'], 'doc' => $x['doctor_id'], 'con' => $x['consultorio'], 'estado' => $x['estado']];
   }
-  $aj = ajustes($c); $s = situacion($u['vence'], $u['cancelada'], true); $jefe = puede($u, 'equipo.administrar'); return ['sucursales' => array_map(fn($x) => ['id' => $x['id'], 'nombre' => $x['nombre'], 'aqui' => $x['id'] === $c], misSucursales($u)), 'plan' => $jefe || $s['lectura'] ? ['vence' => $jefe ? $u['vence'] : null, 'gracia' => GRACIA] + $s : null, 'clinica' => ['doctores' => doctores($c), 'consultorios' => $aj['consultorios'], 'horario' => $aj['horario'], 'metodos' => [...METODOS, ...$aj['metodos']], 'nombre' => $k['nombre'], 'precios' => (json_decode($k['precios'], true) ?: []) + PRECIOS], 'revision' => $k['revision'], 'yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'correo' => $u['correo'], 'rol' => $u['rol'], 'permisos' => $u['permisos']], 'pac' => array_values($pac), 'citas' => $citas, 'turno' => $k['turno']];
+  $aj = ajustes($c); $s = situacion($u['vence'], $u['cancelada'], true); $jefe = puede($u, 'equipo.administrar'); return ['sucursales' => array_map(fn($x) => ['id' => $x['id'], 'nombre' => $x['nombre'], 'aqui' => $x['id'] === $c], misSucursales($u)), 'plan' => $jefe || $s['lectura'] ? ['vence' => $jefe ? $u['vence'] : null, 'gracia' => GRACIA] + $s : null, 'guia' => guia($u), 'clinica' => ['modulos' => modulos($c), 'doctores' => doctores($c), 'consultorios' => $aj['consultorios'], 'horario' => $aj['horario'], 'metodos' => [...METODOS, ...$aj['metodos']], 'nombre' => $k['nombre'], 'precios' => (json_decode($k['precios'], true) ?: []) + PRECIOS], 'revision' => $k['revision'], 'yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'correo' => $u['correo'], 'rol' => $u['rol'], 'permisos' => $u['permisos']], 'pac' => array_values($pac), 'citas' => $citas, 'turno' => $k['turno']];
 }
 
 /* Guarda un grupo de cambios completo o ninguno. La fila de la clínica se bloquea: dos personas no pueden pisarse. */
@@ -140,7 +140,7 @@ $ACCIONES = [
     $l = config()['instalacion'] ?? ''; $bien = strlen($l) >= 24 && is_string($in['llave'] ?? null) && hash_equals($l, $in['llave']); $lista = (bool)todos("SHOW TABLES LIKE 'version_esquema'");
     if ($lista) { frena('x:' . ip(), 10); if (!$bien) anota('x:' . ip()); } if (!$bien) falla('No disponible.', 404);
     if (!$lista) { if (todos('SHOW TABLES')) falla('La base no está vacía.', 409); aplica('esquema.sql'); }
-    $copia = null; foreach ([2, 3, 4, 5, 6] as $v) if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < $v) { if ($lista) $copia ??= respalda(); aplica("esquema-$v.sql"); }
+    $copia = null; foreach ([2, 3, 4, 5, 6, 7] as $v) if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < $v) { if ($lista) $copia ??= respalda(); aplica("esquema-$v.sql"); }
     if (!empty($in['solo_tablas'])) { $f = carpeta(0) . '/prueba'; $bien = @file_put_contents($f, 'x') === 1; @unlink($f); return ['ok' => true, 'respaldo' => $copia, 'archivos' => $bien, 'fuera' => !str_starts_with(realpath(carpeta(0)) . '/', realpath($_SERVER['DOCUMENT_ROOT']) . '/'), 'imagenes' => class_exists('finfo'), 'limite' => ini_get('post_max_size'), 'version' => uno('SELECT MAX(version) v FROM version_esquema')['v']]; }
     if (uno("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1")) falla('Ya está instalada.', 409);
     q("INSERT INTO usuarios(clinica_id,rol,nombre,correo,creado) VALUES(NULL,'admin',?,?,?)", [texto($in['nombre'] ?? '', 120, 'el nombre'), correo($in['correo'] ?? ''), time()]); return ['token' => invita((int)db()->lastInsertId())];
@@ -186,7 +186,7 @@ try {
   $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($o !== '' && parse_url($o, PHP_URL_HOST) . (parse_url($o, PHP_URL_PORT) ? ':' . parse_url($o, PHP_URL_PORT) : '') !== ($_SERVER['HTTP_HOST'] ?? '')) falla('No disponible.', 403);
   $in = json_decode(file_get_contents('php://input', false, null, 0, 262144) ?: '', true); if (!is_array($in)) falla('Dato no válido.');
   $a = $in['a'] ?? ''; if (!is_string($a)) falla('Dato no válido.');
-  if (isset($ACCIONES[$a])) $r = $ACCIONES[$a]($in); elseif (isset($PRIVADAS[$a])) { $u = yo(); if ($a !== 'estado') mismaSucursal($u, $in); frenaVencida($u, $a, $in); $r = $PRIVADAS[$a]($u, $in); } else falla('No disponible.', 404);
+  if (isset($ACCIONES[$a])) $r = $ACCIONES[$a]($in); elseif (isset($PRIVADAS[$a])) { $u = yo(); if ($a !== 'estado') mismaSucursal($u, $in); frenaVencida($u, $a, $in); $r = $PRIVADAS[$a]($u, $in); if (!in_array($a, ['revision', 'salir'], true)) anotaUso($u); } else falla('No disponible.', 404);
   echo js($r);
 } catch (Aviso $e) { http_response_code($e->http); echo js(['error' => $e->getMessage(), 'tipo' => $e->tipo]); }
 catch (Throwable $e) { $n = bin2hex(random_bytes(4)); error_log("nuvia $n " . get_class($e) . ' ' . $e->getMessage() . ' ' . basename($e->getFile()) . ':' . $e->getLine()); http_response_code(500); echo js(['error' => "No se pudo guardar. Inténtalo otra vez (código $n).", 'tipo' => 'servidor']); }

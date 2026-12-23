@@ -164,7 +164,8 @@ function entender(texto,ctx){
     if(/\b(paciente nuevo|nuevo paciente|registra(r)? (a )?un paciente|alta de paciente)\b/.test(t))return{tipo:'ver',vista:'pacientes',nuevo:true};
     if(/^((muestra(me)?|abre|ve a|ver) )?(la )?(lista de |los |mis )?pacientes$/.test(t))return{tipo:'ver',vista:'pacientes'};
     if(m=t.match(/^(?:la |el )?(?:pieza |diente )?([1-4][1-8]|[5-8][1-5])$/))return{tipo:'zoom',pieza:+m[1]};
-    if(/\b(mi|la) clinica$|^clinica$|\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica'};
+    if(/^(ve a |abre |muestra(me)? )?(mas|el menu|mas opciones|funciones|las funciones)$/.test(t))return/funciones/.test(t)?{tipo:'ver',vista:'clinica',pes:'funciones'}:{tipo:'ver',vista:'mas'};
+    if(/\b(mi|la) clinica$|^clinica$|\b(equipo|empleados|personal|permisos|actividad|configuracion)\b/.test(t))return{tipo:'ver',vista:'clinica',...(/permisos/.test(t)?{pes:'permisos'}:/actividad/.test(t)?{pes:'actividad'}:/equipo|empleados|personal/.test(t)?{pes:'equipo'}:{})};
   }
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
   if(/\bsala( de espera)?\b/.test(t))return{tipo:'ver',vista:'sala'};
