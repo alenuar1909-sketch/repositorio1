@@ -152,10 +152,11 @@ function pinta(){
   $('oido').textContent=oido?'“'+oido+'”':'';$('respuesta').textContent=resp||'Toca el micrófono y dime qué necesitas.';
   avisa();
 }
-const mic=$('mic');let voz=null,ultimoEstado='';
+const mic=$('mic');let voz=null,ultimoEstado='',enviando=false;
 function avisa(){
   if(!sala)return;const e={paciente:vista==='sala'?'Sala de espera':['hoy','pacientes','clinica'].includes(vista)?'':yo().nombre,respuesta:resp||'Toca el micrófono y habla.',pendiente:!!pend,opciones:!opc?[]:opc.p?opc.p.map(D.etiqueta):opc.l.map(t=>largo(t)+', '+hm(minDe(t))),enlace:vista==='whatsapp'?enlace:'',ideas:sugiere().slice(0,5)},j=JSON.stringify(e);
-  if(j===ultimoEstado)return;ultimoEstado=j;api('',{a:'estado',sala,e}).catch(()=>{ultimoEstado=''});
+  if(j===ultimoEstado||enviando)return;ultimoEstado=j;enviando=true; // de uno en uno: si salen dos, el viejo puede llegar al final
+  api('',{a:'estado',sala,e}).then(()=>{enviando=false;avisa()},()=>{enviando=false;ultimoEstado=''});
 }
 let espera=null;
 function di(t,ver){if(D&&D.guardando){espera=[t,ver];resp='Guardando…';$('respuesta').textContent=resp;return}
@@ -258,7 +259,7 @@ async function une(){
   try{const r=await api('',{a:'crear'});if(!/^[a-f0-9]{32}$/.test(r.sala))return;dueno=r.dueno;sala=r.sala}catch(e){return}
   if(!$('qr'))return; // ya se tocó Empezar
   remoto=false;const esta=sala;$('uneTexto').textContent=$('uneTexto').dataset.t=$('uneTexto').dataset.t||$('uneTexto').textContent;if($('suelta'))$('suelta').hidden=true;
-  const u=new URL(D?'../asistente/control.html':'control.html',location.href);u.search='';u.hash='sala='+sala;const q=qrcode(0,'M');q.addData(u.href);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('qr').dataset.url=u.href;$('une').hidden=false;avisa();
+  const u=new URL(D?'../asistente/control.html':'control.html',location.href);u.search='';u.hash='sala='+sala;const q=qrcode(0,'M');q.addData(u.href);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('qr').dataset.url=u.href;$('une').hidden=false;ultimoEstado='';avisa();
   let de=0;(async function lee(){if(sala!==esta)return;try{const r=await api('?a=ordenes&sala='+sala+'&desde='+de);for(const x of r.o){de=x.i;if(x.t==='@hola'){remoto=true;if($('uneTexto'))$('uneTexto').textContent=D?'Celular conectado.':'Celular conectado. Toca Empezar en esta pantalla.';if($('suelta'))$('suelta').hidden=false}else{if($('entrada'))empieza();orden(x.t)}}avisa()}catch(e){if(e.c===404){sala=null;remoto=false;return}}setTimeout(lee,remoto?600:1800)})();
 }
 function empieza(){$('entrada')?.remove();$('app').inert=false;di('¿Qué necesitas?');pinta()}

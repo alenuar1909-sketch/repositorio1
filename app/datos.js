@@ -43,7 +43,7 @@ async function abre(){
   forma($('fClave'),async d=>{await api('cambiar_clave',d);$('fClave').reset();$('fClave').querySelector('.mal').textContent='';$('dCuenta').close();Nuvia.di('Contraseña cambiada. Se cerraron tus otras sesiones.')});
   $('conecta').onclick=()=>{$('dCel').showModal();Nuvia.une()};$('suelta').onclick=()=>Nuvia.suelta();
   D.persona=s.yo.nombre;D.util={api,forma,esc,azar,refresca,entrada};await guion('expediente.js?v=1');
-  for(const f of['assets/qrcode.js','cerebro.js?v=6','dientes.js?v=5','voz.js?v=5','app.js?v=6'])await guion('../asistente/'+f);
+  for(const f of['assets/qrcode.js','cerebro.js?v=6','dientes.js?v=5','voz.js?v=5','app.js?v=7'])await guion('../asistente/'+f);
   setTimeout(vigila,4000);
 }
 

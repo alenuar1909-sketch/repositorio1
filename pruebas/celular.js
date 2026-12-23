@@ -1,0 +1,6 @@
+// Red desordenada: el primer aviso tarda más que el segundo. El celular debe quedarse con lo último. Uso: node celular.js http://localhost:8130/
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch(),U=process.argv[2]||'http://localhost:8130/';let f=0;const ok=(n,v)=>{if(!v)f++;console.log(v?'ok   ':'FALLA',n)};
+const p=await b.newPage();await p.goto(U);await p.waitForSelector('#une:not([hidden])');const m=await(await b.newContext({...devices['iPhone 15'],defaultBrowserType:undefined})).newPage();await m.goto(await p.getAttribute('#qr','data-url'));await p.waitForFunction(()=>uneTexto.textContent.includes('conectado'));await p.click('#empezar');await p.waitForTimeout(700);
+let n=0;await p.route('**/api.php',async r=>{const d=r.request().postDataJSON();if(d?.a==='estado'&&n++===0)await new Promise(r=>setTimeout(r,1200));await r.continue()});
+for(const t of['muestra la agenda','abre el odontograma']){await p.fill('#texto',t);await p.press('#texto','Enter');await p.waitForTimeout(80)}
+await p.waitForTimeout(3500);const a=await p.textContent('#respuesta'),c=await m.textContent('#respuesta');ok('el celular muestra lo último: '+c,a===c);console.log(f?f+' fallas':'todo bien');await b.close()})().catch(e=>{console.log('ERR',e.message);process.exit(1)})
