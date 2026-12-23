@@ -1,6 +1,6 @@
 # Fase 3: herramientas odontológicas
 
-Borrador: ningún odontólogo la ha revisado. La pantalla lo dice en Encías y en el panel de cada pieza. Todavía no está publicada.
+Borrador: ningún odontólogo la ha revisado. La pantalla lo dice en Encías y en el panel de cada pieza. Publicada el 23 de diciembre de 2026.
 
 ## Estado por función
 
@@ -30,7 +30,7 @@ Solo agrega: `hallazgos.vez`, `pacientes.plan` y la tabla `encias`. Antes de act
 
 Ninguna nueva.
 
-## Pruebas (en el entorno de desarrollo)
+## Pruebas (en desarrollo; en vivo se repitieron las de la demo)
 
 - Voz: 120. Servidor: 80 + 81 + 59 (permisos, otra clínica, datos no válidos, conflictos).
 - Navegador: fase 3 en 320, 390, 820 y 1440 px, y las pantallas de las fases anteriores.
