@@ -343,7 +343,7 @@ let pidiendo=false;
 async function manos(si){
   if(!si){if(window.Gestos)Gestos.apaga();$('manos').hidden=true;$('mano').checked=false;return di('Control con la mano apagado.')}
   if(pidiendo||window.Gestos&&Gestos.prendido)return;pidiendo=true;const B=D?'../asistente/':'';$('manos').hidden=false;$('mano').checked=true;dice('Preparando la cámara…',9e9);di('Voy a encender la cámara.');
-  try{if(!window.Gestos)await new Promise((ok,mal)=>{const s=document.createElement('script');s.src=B+'gestos.js?v=1';s.onload=ok;s.onerror=()=>{s.remove();mal()};document.body.append(s)});
+  try{if(!window.Gestos)await new Promise((ok,mal)=>{const s=document.createElement('script');s.src=B+'gestos.js?v=2';s.onload=ok;s.onerror=()=>{s.remove();mal()};document.body.append(s)});
     await Gestos.enciende($('camara'),B,{accion:gesto,ve:g=>{if(Date.now()>avisoMano)dice(GUIA[g])},aviso:t=>{if(t){$('manos').hidden=true;$('mano').checked=false;di(t)}else{dice('Listo. Muestra tu mano.',1500);Gestos.m.sensible(+$('manoSens').value)}}})}
   catch(e){$('manos').hidden=true;$('mano').checked=false;di('No se pudo cargar el control con la mano. Revisa tu internet.')}pidiendo=false}
 $('manoNo').onclick=()=>manos(false);$('manoSens').oninput=e=>{if(window.Gestos&&Gestos.m)Gestos.m.sensible(+e.target.value)};

@@ -26,7 +26,7 @@ function maquina(accion){
 }
 let modelo=null,flujo=null,serie=0,ultima=null;
 async function carga(ruta){
-  const V=await import(new URL(ruta+'vision/vision_bundle.mjs',document.baseURI).href),u=new URL(ruta+'vision/',document.baseURI).href,f={wasmLoaderPath:u+'vision_wasm_internal.js',wasmBinaryPath:u+'vision_wasm_internal.wasm'};
+  const V=await import(new URL(ruta+'vision/vision_bundle.js',document.baseURI).href),u=new URL(ruta+'vision/',document.baseURI).href,f={wasmLoaderPath:u+'vision_wasm_internal.js',wasmBinaryPath:u+'vision_wasm_internal.wasm'};
   const o=d=>({baseOptions:{modelAssetPath:u+'mano.task',delegate:d},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.6,minTrackingConfidence:.6});
   try{return await V.HandLandmarker.createFromOptions(f,o('GPU'))}catch(e){return V.HandLandmarker.createFromOptions(f,o('CPU'))}
 }

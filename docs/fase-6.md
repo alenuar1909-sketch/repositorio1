@@ -35,6 +35,7 @@ Fecha: 23 de diciembre de 2026.
 ## Librerías, alojadas en el propio sitio
 
 - MediaPipe Tasks Vision 1.5.0 y modelo Hand Landmarker (Apache 2.0). Unos 22 MB, solo al encender la cámara.
+- El archivo de MediaPipe se llama `vision_bundle.js` porque el servidor entrega `.mjs` como texto y el navegador lo rechaza.
 - Tesseract.js 7.0.0 y datos de español (Apache 2.0 y MIT). Unos 6 MB, solo al leer un documento.
 
 ## Reglas
