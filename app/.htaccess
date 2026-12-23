@@ -1,5 +1,5 @@
 Options -Indexes
-<FilesMatch "^(config.*|nucleo|expediente|gestion|organizacion|automatico|interesados)\.php$|\.(sql|md)$">
+<FilesMatch "^(config.*|nucleo|expediente|gestion|organizacion|automatico|interesados|whatsapp)\.php$|\.(sql|md)$">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

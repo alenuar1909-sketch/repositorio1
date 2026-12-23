@@ -39,14 +39,14 @@ const guion=s=>new Promise((ok,mal)=>{const x=document.createElement('script');x
 async function abre(){
   let s;try{s=await api('estado')}catch(e){return entrada(e.tipo==='sesion'?'':e.message)}
   window.NuviaDatos=D;D.util={api,forma,esc,azar,refresca,entrada,cajaEnlace};
-  if(s.admin){await guion('organizacion.js?v=2');return D.administra()}
+  if(s.admin){await guion('organizacion.js?v=3');await guion('whatsapp.js?v=1');return D.administra()}
   recibe(s);$('acceso').remove();$('app').hidden=false;
   $('quien').textContent=`${s.yo.nombre}, ${PUESTOS[s.yo.rol].toLowerCase()}`;$('miCorreo').textContent=s.yo.correo;$('fClave').correo.value=s.yo.correo;
   $('cuenta').onclick=()=>{D.sucursales();$('dCuenta').showModal()};$('salir').onclick=async()=>{try{await api('salir')}finally{location.reload()}};
   forma($('fClave'),async d=>{await api('cambiar_clave',d);$('fClave').reset();$('fClave').querySelector('.mal').textContent='';$('dCuenta').close();Nuvia.di('Contraseña cambiada. Se cerraron tus otras sesiones.')});
   $('conecta').onclick=()=>{$('dCel').showModal();Nuvia.une()};$('suelta').onclick=()=>Nuvia.suelta();
-  D.persona=s.yo.nombre;await guion('organizacion.js?v=2');D.aviso(s);await guion('expediente.js?v=5');await guion('clinico.js?v=1');await guion('gestion.js?v=5');await guion('automatico.js?v=2');await guion('inicio.js?v=2');await guion('interesados.js?v=1');
-  for(const f of['assets/qrcode.js','cerebro.js?v=11','dientes.js?v=6','voz.js?v=6','app.js?v=13'])await guion('../asistente/'+f);
+  D.persona=s.yo.nombre;await guion('organizacion.js?v=3');D.aviso(s);await guion('expediente.js?v=5');await guion('clinico.js?v=1');await guion('gestion.js?v=6');await guion('automatico.js?v=2');await guion('inicio.js?v=3');await guion('interesados.js?v=2');await guion('whatsapp.js?v=1');
+  for(const f of['assets/qrcode.js','cerebro.js?v=12','dientes.js?v=6','voz.js?v=6','app.js?v=14'])await guion('../asistente/'+f);
   setTimeout(vigila,4000);
 }
 
