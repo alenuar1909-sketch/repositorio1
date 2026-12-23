@@ -64,7 +64,7 @@ function fecha(t,ahora){
   if(/\bpasado manana\b/.test(t))return mas(2);
   if(/\bhoy\b/.test(t))return mas(0);
   let m;
-  if(m=t.match(/\ben (\d+|una?) (dias?|semanas?|mes(?:es)?)\b/)){const n=+m[1]||1;if(m[2][0]==='d')return mas(n);if(m[2][0]==='s')return mas(7*n);
+  if(m=t.match(/\b(?:en|dentro de) (\d+|una?) (dias?|semanas?|mes(?:es)?)\b/)){const n=+m[1]||1;if(m[2][0]==='d')return mas(n);if(m[2][0]==='s')return mas(7*n);
     const d=new Date(h),dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(dia,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.getTime()}
   if(m=t.match(new RegExp('\\b(\\d{1,2}) de ('+MESES.join('|')+')\\b'))){const d=new Date(h.getFullYear(),MESES.indexOf(m[2]),+m[1]);if(d.getDate()!==+m[1])return null;if(d<h)d.setFullYear(d.getFullYear()+1);return d.getTime()}
   for(let i=0;i<7;i++)if(new RegExp('\\b'+DIAS[i]+'\\b').test(t))return mas(((i-h.getDay()+7)%7)||7);
@@ -98,10 +98,15 @@ function entender(texto,ctx){
     if(/^(no|cancel\w*|descart\w*|borralo|olvidalo)\b/.test(t)&&n<=4&&!cita)return{tipo:'no'};
   }
   if(/^(deshacer|deshaz\w*|regresa el cambio)/.test(t))return{tipo:'deshacer'};
+  if(/^(rehacer|rehaz\w*|vuelve a hacerlo)/.test(t))return{tipo:'rehacer'};
   if(/^(ayuda|que puedes hacer|que puedo decir)/.test(t))return{tipo:'ver',vista:'ayuda'};
   if(/^(inicio|ve al inicio|pantalla principal|menu)$/.test(t))return{tipo:'ver',vista:'inicio'};
   if(/^(anota|apunta|nota|escribe)\b/.test(t)&&!hs.length&&(hr===null||/^\w+ que\b/.test(t))){
     const q=String(texto).trim().replace(/^\S+\s*(que\s+)?[:,]?\s*/i,'');return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
+  /* Lo que aún no se puede registrar se dice, en vez de guardar solo una parte o entender otra cosa */
+  if(!cita&&(m=t.match(/\b(puentes?|fracturas?|fracturad[ao]s?|selladores|sellador|protesis|carillas?|movilidad|sondaje|sangrado)\b/)))return{tipo:'sinSoporte',que:{pu:'puentes',fr:'fracturas',se:'selladores',pr:'prótesis',ca:'carillas',mo:'datos de encías',so:'datos de encías',sa:'datos de encías'}[m[1].slice(0,2)]};
+  if(!cita&&hr===null&&!ms.length&&t.split(' ').some(tipoDe)&&/\b(las?|el|los|pieza|y) [5-8][1-5]\b(?!%)/.test(t))return{tipo:'sinSoporte',que:'dientes de leche'};
+  if(/\bpdf\b|\bimprim\w*/.test(t))return{tipo:'pdf'};
   const quien=k=>((ctx.hoy||{})[k]||[]).find(p=>new RegExp('\\b'+limpiar(p).split(' ')[0]+'\\b').test(t));
   if(ctx.hoy){let q;
     if(/\b(acepto|aceptado|autorizo)\b/.test(t)&&(q=quien('seg')))return{tipo:'resuelto',lista:'seg',nombre:q};
@@ -120,7 +125,7 @@ function entender(texto,ctx){
   const noche=(ctx.pacientes||[]).find(p=>limpiar(p).split(' ').some(w=>w.length>2&&new RegExp('\\b'+w+'\\b').test(t)));
   if(cita||hr!==null||/\bagenda\b/.test(t)){
     if(/\b(cancela\w*|quita\w*|borra\w*|elimina\w*)\b/.test(t))return{tipo:'cancelarCita'};
-    const pide=/\b(agenda(lo|la|le|r|me)|agendal\w+|anotal\w*|anotar|apartal\w*|programa\w*|dale cita|ponle|haz(le)?|nueva cita|mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)||/^(una )?cita (para|el|a)\b/.test(t);
+    const pide=/\b(agenda(lo|la|le|r|me)|agenda (un|una|su) (?!semana)|agendal\w+|anotal\w*|anotar|apartal\w*|programa\w*|dale cita|ponle|haz(le)?|nueva cita|mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)||/^(una )?cita (para|el|a)\b/.test(t);
     if(hr!==null||pide)return{tipo:'agendar',fecha:fe,min:hr,mover:/\b(mueve\w*|cambia\w*|pasa(la|lo)?|reagenda\w*)\b/.test(t)};
     return{tipo:'ver',vista:'agenda',fecha:fe,semana:/proxima semana|semana que (entra|viene)/.test(t)?1:0};
   }

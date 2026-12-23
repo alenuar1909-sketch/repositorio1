@@ -19,13 +19,13 @@ function inicial(){
     p(2,'Diego Luna',28,'','Revisión semestral','A-13',[]),
     p(3,'Mariana Solís',35,'Látex','Valoración de corona','A-14',[]),
     p(4,'Roberto Peña',56,'','Sensibilidad al frío','A-15',[])],
-    citas:citasBase(),hoy:{rec:0,
+    citas:citasBase(),hoy:{acep:0,cob:0,
       sol:[{n:'Lucía Ramos',que:'Limpieza',txt:'¿Tienen espacio esta semana?'},{n:'Tomás Rey',que:'Valoración',txt:'Me duele una muela, ¿me pueden ver?'}],
       seg:[{n:'Carlos Medina',que:'Corona, pieza 11',monto:8500,dias:14},{n:'Elena Vargas',que:'Implante, pieza 46',monto:18000,dias:9},{n:'Jorge Paz',que:'Endodoncia, pieza 24',monto:4500,dias:21}],
       conf:[{n:'Sofía Gil',que:'Resina, mañana 10:00',monto:1200},{n:'Raúl Cano',que:'Limpieza, mañana 12:00',monto:900}],
       sal:[{n:'Hugo Sáenz',que:'Falta de su corona',monto:2500},{n:'Irma Díaz',que:'Falta de su guarda',monto:1200}]}};
 }
-const pila=n=>n.split(' ')[0],riesgo=()=>['seg','conf','sal'].reduce((t,k)=>t+E.hoy[k].reduce((x,i)=>x+i.monto,0),0);
+const rec=()=>E.hoy.acep+E.hoy.cob,pila=n=>n.split(' ')[0],riesgo=()=>['seg','conf','sal'].reduce((t,k)=>t+E.hoy[k].reduce((x,i)=>x+i.monto,0),0);
 function citasBase(){
   const N=['Lucía R.','Carlos M.','Elena V.','Jorge P.','Sofía G.','Raúl C.','Paty N.','Hugo S.','Irma D.','Luis A.'],M=['Limpieza','Revisión','Ortodoncia','Resina','Valoración','Endodoncia'],r=[];let id=100;const lunes=lunesDe(Date.now());
   for(let i=0;i<21;i++){const f=suma(lunes,i),d=new Date(f).getDay();if(!d)continue;
@@ -37,7 +37,13 @@ function lunesDe(t){const d=new Date(cero(t));return suma(d.getTime(),-((d.getDa
 /* ---------- Estado ---------- */
 let E=inicial(),vista='inicio',pend=null,opc=null,hist=[],semana=lunesDe(Date.now()),nueva=null,lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false},turno=0,resp='',oido='',enlace='',msj=null,hablar=true,sala=null,remoto=false;
 const yo=()=>E.pac[E.act];
-const guarda=()=>{hist.push(structuredClone(E));if(hist.length>20)hist.shift()};
+let futuro=[];
+const guarda=()=>{hist.push(structuredClone(E));if(hist.length>50)hist.shift();futuro=[]};
+/* De quién es el cambio entre dos estados: para no deshacer algo de otro paciente sin avisar */
+const deQuien=(x,y)=>{const j=JSON.stringify,p=x.pac.find((p,i)=>j(p)!==j(y.pac[i]));if(p)return p;const dif=(m,n)=>m.citas.find(c=>c.pac&&!n.citas.some(d=>j(d)===j(c))),c=dif(x,y)||dif(y,x);return c?x.pac.find(p=>p.id===c.pac):null};
+function regresa(de,a,verbo){if(!de.length)return di(verbo==='Deshice'?'No hay nada que deshacer.':'No hay nada que rehacer.');
+  const p=deQuien(E,de[de.length-1]),otro=p&&p.id!==yo().id,hacer=()=>{const act=E.act;a.push(structuredClone(E));E=de.pop();E.act=act;nueva=null;return `${verbo} el último cambio${p?' de '+p.nombre:''}.`};
+  if(otro)pide(`El cambio es de ${p.nombre}, no de ${yo().nombre}. ¿Lo ${verbo==='Deshice'?'deshago':'rehago'}?`,hacer,{directo:true});else di(hacer())}
 const cambia=f=>{guarda();f()};
 function partidas(p){
   const r=[];for(const n of Object.keys(p.boca).map(Number))for(const h of p.boca[n])if(CON[h.tipo])r.push({k:h.tipo+n,con:h.tipo,pieza:n,nombre:CON[h.tipo][0],base:CON[h.tipo][1]});
@@ -69,7 +75,7 @@ const cab=(t,s)=>`<header class="cab"><h1>${t}</h1>${s?`<p>${s}</p>`:''}</header
 
 const LISTAS=[['sol','Llegaron por WhatsApp','Agendar','Agenda a'],['seg','Presupuestos sin respuesta','Escribirle','Escríbele a','Ya aceptó','aceptó'],['conf','Citas sin confirmar','Escribirle','Escríbele a','Ya confirmó','confirmó'],['sal','Saldos pendientes','Escribirle','Escríbele a','Ya pagó','pagó']];
 const V={
-hoy(){const h=E.hoy;return `<header class="cab"><h1>Hoy en la clínica</h1><p>Solo para tu equipo. No la muestres frente al paciente.</p></header><div class="marcador"><div><span>En riesgo</span><strong class="riesgo">${dinero(riesgo())}</strong><small>Presupuestos, citas y saldos sin resolver</small></div><div><span>Recuperado este mes</span><strong class="verde">${dinero(h.rec)}</strong><small>Presupuestos aceptados y saldos cobrados desde aquí</small></div></div>
+hoy(){const h=E.hoy;return `<header class="cab"><h1>Hoy en la clínica</h1><p>Solo para tu equipo. No la muestres frente al paciente.</p></header><div class="marcador"><div><span>En riesgo</span><strong class="riesgo">${dinero(riesgo())}</strong><small>Presupuestos, citas y saldos sin resolver</small></div><div><span>Recuperado este mes</span><strong class="verde">${dinero(rec())}</strong><small>Aceptado ${dinero(h.acep)}, por cobrar. Cobrado ${dinero(h.cob)}</small></div></div>
   <div class="listas">${LISTAS.map(([k,t,b,di1,b2,di2])=>`<section><h2>${t} <b>${h[k].length}</b></h2>${h[k].map(i=>`<div class="pte"><div><strong>${esc(i.n)}</strong><small>${esc(i.que)}${i.dias!==undefined?(i.dias?`, hace ${i.dias} días`:', hoy'):''}${i.txt?`: “${esc(i.txt)}”`:''}</small>${i.listo?'<small class="listo">Mensaje preparado</small>':''}</div>${i.monto?`<span>${dinero(i.monto)}</span>`:''}<button type="button" class="b chico" data-di="${esc(i.listo?pila(i.n)+' '+di2:di1+' '+pila(i.n))}">${i.listo?b2:b}<i class="oculto"> ${esc(i.n)}</i></button></div>`).join('')||'<p class="nada">Nada pendiente</p>'}</section>`).join('')}</div>`+ideas()},
 inicio(){const p=yo(),c=cuentas(p),m=miCita(),t=(v,a,b,s)=>`<button type="button" class="tarjeta" data-ver="${v}"><span>${a}</span><strong>${b}</strong><small>${s}</small></button>`;
   return cab(`Atendiendo a ${esc(p.nombre)}`,esc(p.motivo))+`<div class="tarjetas">${t('radiografia','Radiografía','Panorámica','Pide una pieza y se acerca')}${t('odontograma','Odontograma',Object.values(p.boca).flat().length+' marcas','Díctalo pieza por pieza')}${t('presupuesto','Presupuesto',c.l.length?dinero(c.total):'Sin partidas',c.l.length?c.l.length+' por hacer':'Se arma del odontograma')}${t('agenda','Siguiente cita',m?hm(minDe(m.t)):'Sin agendar',m?largo(m.t):'Di el día y la hora')}</div>`+ideas()},
@@ -109,8 +115,9 @@ let corrido=0;
 function ponBoca(){const d=$('desliza'),m=d.querySelector('.muela.bor:last-of-type')||d.querySelector('.muela.bor');d.scrollLeft=corrido;if(m){const t=m.offsetLeft-d.clientWidth/2+m.offsetWidth/2;d.scrollTo({left:t,behavior:'smooth'});corrido=t}d.onscroll=()=>{corrido=d.scrollLeft}}
 
 /* ---------- Pintar ---------- */
+function alDia(){E.hoy.seg=E.hoy.seg.filter(x=>{if(!x.pac)return true;const c=cuentas(E.pac.find(p=>p.id===x.pac));x.monto=c.saldo;x.que=c.l.length+(c.l.length>1?' tratamientos':' tratamiento');return c.saldo>0})}
 function pinta(){
-  const p=yo(),e=$('escena');e.dataset.v=vista;e.innerHTML=V[vista]();if(vista==='radiografia')ponPlaca();if(vista==='odontograma')ponBoca();
+  alDia();  const p=yo(),e=$('escena');e.dataset.v=vista;e.innerHTML=V[vista]();if(vista==='radiografia')ponPlaca();if(vista==='odontograma')ponBoca();
   if(!quieto&&e.dataset.ant!==vista&&e.animate)e.animate([{opacity:.3},{opacity:1}],{duration:260});e.dataset.ant=vista;
   $('nav').innerHTML=(()=>{const v=vista==='whatsapp'?(msj.pdf?'presupuesto':'hoy'):vista,sub=DELPAC.some(x=>x[0]===v),b=([k,t],on)=>`<button type="button" data-ver="${k}"${on?' aria-current="'+(on===2?'true':'page')+'"':''}>${t}</button>`;
     return VISTAS.map(x=>b(x,x[0]===v?1:x[0]==='inicio'&&sub?2:0)+(x[0]==='inicio'&&(sub||v==='inicio')?`<span class="sub">${DELPAC.map(y=>b(y,y[0]===v?1:0)).join('')}</span>`:'')).join('')})();
@@ -122,13 +129,13 @@ function pinta(){
   $('oido').textContent=oido?'“'+oido+'”':'';$('respuesta').textContent=resp||'Toca el micrófono y dime qué necesitas.';
   avisa();
 }
-let ultimoEstado='';
+const mic=$('mic');let voz=null,ultimoEstado='';
 function avisa(){
   if(!sala)return;const e={paciente:vista==='sala'?'Sala de espera':vista==='hoy'?'Hoy en la clínica':yo().nombre,respuesta:resp||'Toca el micrófono y habla.',pendiente:!!pend,opciones:opc?opc.l.map(t=>largo(t)+', '+hm(minDe(t))):[],enlace:vista==='whatsapp'?enlace:'',ideas:sugiere().slice(0,5)},j=JSON.stringify(e);
   if(j===ultimoEstado)return;ultimoEstado=j;api('',{a:'estado',sala,e}).catch(()=>{ultimoEstado=''});
 }
 function di(t,ver){resp=ver||t;$('respuesta').textContent=resp;
-  if(hablar&&'speechSynthesis' in window&&!$('entrada')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}
+  if(hablar&&!voz?.activo&&'speechSynthesis' in window&&!$('entrada')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';const v=speechSynthesis.getVoices().find(v=>/^es[-_](MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}
 
 /* ---------- Acciones ---------- */
 const pide=(texto,hacer,x)=>{pend={texto,hacer,...x};di(texto)};
@@ -137,11 +144,13 @@ function agenda(t,mover){const vieja=miCita();semana=lunesDe(t);opc=null;
   pide(`${vieja?'Cambio la cita de '+yo().nombre+' al':'Agendo a '+yo().nombre+' el'} ${largo(t)} a las ${hm(minDe(t))}. ¿Confirmas?`,()=>{const p=yo(),id=Date.now();E.citas=E.citas.filter(c=>c!==vieja&&!(vieja&&c.id===vieja.id));E.citas.push({id,pac:p.id,quien:p.nombre.split(' ')[0]+' '+p.nombre.split(' ')[1][0]+'.',t,dur:DUR,que:'Seguimiento'});nueva=id;return `Listo. ${p.nombre.split(' ')[0]} tiene cita el ${largo(t)} a las ${hm(minDe(t))}.`})}
 const H={
   nada(){di('No te escuché. Inténtalo otra vez.')},nose(){di('No entendí esa orden. Di “ayuda” para ver ejemplos.')},
-  si(){const f=pend;pend=null;let r;cambia(()=>{r=f.hacer()});di(r||'Guardado.')},
+  si(){const f=pend;pend=null;let r;if(f.directo)r=f.hacer();else cambia(()=>{r=f.hacer()});di(r||'Guardado.')},
   no(){pend=null;opc=null;di('Cancelado. No guardé nada.')},
-  deshacer(){if(!hist.length)return di('No hay nada que deshacer.');E=hist.pop();di('Regresé el último cambio.')},
+  deshacer(){regresa(hist,futuro,'Deshice')},rehacer(){regresa(futuro,hist,'Rehíce')},
+  sinSoporte(o){di(`Todavía no sé registrar ${o.que}. No guardé nada.`)},
+  pdf(){vista='presupuesto';if(!partidas(yo()).length)return di('Primero arma el presupuesto.');papel();di('Aquí está el presupuesto. Elige guardar como PDF.');setTimeout(()=>print(),400)},
   ver(o){vista=o.vista;opc=null;if(vista==='agenda')semana=lunesDe(o.fecha||suma(Date.now(),(o.semana?7:0)+(new Date().getDay()===0?1:0)));
-    const c=cuentas(yo());di({hoy:`Hay ${dinero(riesgo())} en riesgo. Van ${dinero(E.hoy.rec)} recuperados.`,inicio:'¿Qué sigue?',ficha:'Ficha de '+yo().nombre+(yo().alergia?'. Alergia a '+yo().alergia.toLowerCase():'')+'.',radiografia:'Aquí está la panorámica.',odontograma:'Odontograma listo. Dime la pieza y lo que ves.',presupuesto:c.l.length?`El total es de ${dinero(c.total)}.`:'Todavía no hay tratamientos para presupuestar.',agenda:o.fecha?`Agenda del ${largo(o.fecha)}.`:'Esta es la agenda.',cuenta:c.saldo<0?`Tiene ${dinero(-c.saldo)} a favor.`:`Falta por pagar ${dinero(c.saldo)}.`,sala:'Sala de espera en pantalla.',ayuda:'Puedes decirme cualquiera de estas frases.'}[vista])},
+    const c=cuentas(yo());di({hoy:`Hay ${dinero(riesgo())} en riesgo. Van ${dinero(rec())} recuperados.`,inicio:'¿Qué sigue?',ficha:'Ficha de '+yo().nombre+(yo().alergia?'. Alergia a '+yo().alergia.toLowerCase():'')+'.',radiografia:'Aquí está la panorámica.',odontograma:'Odontograma listo. Dime la pieza y lo que ves.',presupuesto:c.l.length?`El total es de ${dinero(c.total)}.`:'Todavía no hay tratamientos para presupuestar.',agenda:o.fecha?`Agenda del ${largo(o.fecha)}.`:'Esta es la agenda.',cuenta:c.saldo<0?`Tiene ${dinero(-c.saldo)} a favor.`:`Falta por pagar ${dinero(c.saldo)}.`,sala:'Sala de espera en pantalla.',ayuda:'Puedes decirme cualquiera de estas frases.'}[vista])},
   zoom(o){const ya=vista==='radiografia';vista='radiografia';if(o.modo==='todo'){lamina={...lamina,z:1,x:.5,y:.5,pieza:null};return di('Radiografía completa.')}
     if(o.pieza){const q=Radiografia.P[o.pieza];Object.assign(lamina,{z:2.6,x:q.x/Radiografia.W,y:(q.y+(q.sup?-125:125))/Radiografia.H,pieza:o.pieza});return di(`Pieza ${o.pieza}.`)}
     if(!ya)lamina.z=1;lamina.z=Math.min(5,lamina.z*1.5);di('Más cerca.')},
@@ -163,14 +172,14 @@ const H={
     cambia(()=>l.forEach(x=>{yo().precios[x.k]=o.monto}));di(`${CON[o.concepto][0]}${l.length>1?', '+l.length+' piezas,':''} en ${dinero(o.monto)}. Total ${dinero(cuentas(yo()).total)}.`)},
   descuento(o){vista='presupuesto';if(!partidas(yo()).length)return di('Todavía no hay nada que descontar.');cambia(()=>{yo().desc={pct:o.pct||0,monto:o.monto||0}});di(`${o.pct||o.monto?'Descuento aplicado':'Quité el descuento'}. Total ${dinero(cuentas(yo()).total)}.`)},
   whatsapp(){if(!partidas(yo()).length){vista='presupuesto';return di('Primero arma el presupuesto.')}vista='presupuesto';pide(`¿Preparo el presupuesto de ${yo().nombre} por ${dinero(cuentas(yo()).total)} para WhatsApp?`,()=>{const p=yo(),c=cuentas(p);msj={n:p.nombre,texto:mensaje(p),pdf:true};enlace='https://wa.me/?text='+encodeURIComponent(msj.texto);papel();vista='whatsapp';
-      E.hoy.seg=E.hoy.seg.filter(x=>x.n!==p.nombre);if(c.saldo>0)E.hoy.seg.unshift({n:p.nombre,que:c.l.length+(c.l.length>1?' tratamientos':' tratamiento'),monto:c.saldo,dias:0});
+      E.hoy.seg=E.hoy.seg.filter(x=>x.n!==p.nombre);if(c.saldo>0)E.hoy.seg.unshift({pac:p.id,n:p.nombre,que:c.l.length+(c.l.length>1?' tratamientos':' tratamiento'),monto:c.saldo,dias:0});
       return 'Está listo. Ábrelo en WhatsApp para enviarlo. Lo dejé en seguimiento.'})},
   seguir(o){vista='hoy';const i=E.hoy[o.lista].find(x=>x.n===o.nombre),q=pila(i.n);pide(`¿Preparo el mensaje de WhatsApp para ${i.n}?`,()=>{const y=E.hoy[o.lista].find(x=>x.n===o.nombre);y.listo=true;
       const t={seg:`Hola ${q}, ¿cómo estás? Quedó pendiente tu tratamiento: ${i.que.toLowerCase()}, por ${dinero(i.monto)}. ¿Te quedó alguna duda? Con gusto te la resolvemos.`,conf:`Hola ${q}, te esperamos para tu cita. ${i.que}. ¿Nos confirmas que vienes?`,sal:`Hola ${q}, te recordamos que queda un saldo de ${dinero(i.monto)}. ¿Cómo prefieres cubrirlo?`}[o.lista];
       msj={n:i.n,texto:t+'\n\nMensaje de demostración con datos inventados.'};enlace='https://wa.me/?text='+encodeURIComponent(msj.texto);vista='whatsapp';return 'El mensaje está listo. Revísalo antes de enviarlo.'})},
   resuelto(o){vista='hoy';const i=E.hoy[o.lista].find(x=>x.n===o.nombre),m=o.lista==='sal'&&o.monto?Math.min(o.monto,i.monto):i.monto;
     pide({seg:`¿Marco que ${i.n} aceptó su presupuesto de ${dinero(m)}?`,conf:`¿Marco que ${i.n} confirmó su cita?`,sal:`¿Registro que ${i.n} pagó ${dinero(m)}?`}[o.lista],()=>{const l=E.hoy[o.lista],y=l.find(x=>x.n===o.nombre);if(m<y.monto)y.monto-=m;else E.hoy[o.lista]=l.filter(x=>x!==y);
-      if(o.lista==='conf')return `${pila(i.n)} confirmó su cita.`;E.hoy.rec+=m;return `Listo. Van ${dinero(E.hoy.rec)} recuperados este mes.`})},
+      if(o.lista==='conf')return `${pila(i.n)} confirmó su cita.`;E.hoy[o.lista==='sal'?'cob':'acep']+=m;return `Listo. Van ${dinero(rec())} recuperados este mes.`})},
   solicitud(o){vista='hoy';const i=E.hoy.sol.find(x=>x.n===o.nombre),hoy=cero(Date.now());let t=null;
     if(o.fecha!==null&&o.min!==null&&libre(enDia(o.fecha,Math.round(o.min/15)*15)))t=enDia(o.fecha,Math.round(o.min/15)*15);
     const pedida=o.min!==null,ex=t!==null;if(!ex)t=huecos(Math.max(o.fecha||0,suma(hoy,o.fecha===hoy?0:1)),o.min===null?660:o.min,1)[0];if(!t)return di('No encontré horarios libres en los próximos 30 días.');
@@ -183,7 +192,7 @@ const H={
     ofrece(t<=Date.now()?'Esa hora ya pasó.':!a?`El ${DIA[new Date(f).getDay()]} no abrimos.`:min<a[0]||min+DUR>a[1]?`Ese día atendemos de ${hm(a[0])} a ${hm(a[1])}.`:`El ${largo(f)} a las ${hm(min)} está ocupado.`,huecos(Math.max(f,hoy),min,3,saltar))},
   opcion(o){if(!opc||!opc.l[o.n-1])return di('Esa opción no está. Di uno de los números en pantalla.');agenda(opc.l[o.n-1])},
   cancelarCita(){vista='agenda';const c=miCita();if(!c)return di(`${yo().nombre} no tiene una cita próxima.`);semana=lunesDe(c.t);pide(`¿Cancelo la cita de ${yo().nombre} del ${largo(c.t)} a las ${hm(minDe(c.t))}?`,()=>{E.citas=E.citas.filter(x=>x.id!==c.id);return 'Cita cancelada.'})},
-  pago(o){vista='cuenta';pide(`¿Registro un pago de ${dinero(o.monto)}, ${o.metodo.toLowerCase()}?`,()=>{yo().pagos.push({monto:o.monto,metodo:o.metodo,f:Date.now()});const s=cuentas(yo()).saldo;return s<0?`Pago registrado. Quedan ${dinero(-s)} a favor.`:`Pago registrado. Falta por pagar ${dinero(s)}.`})},
+  pago(o){vista='cuenta';const rep=yo().pagos.some(x=>x.monto===o.monto&&Date.now()-x.f<6e5);pide(rep?`Ya registraste un pago de ${dinero(o.monto)} hace unos minutos. ¿Registro otro igual, ${o.metodo.toLowerCase()}?`:`¿Registro un pago de ${dinero(o.monto)}, ${o.metodo.toLowerCase()}?`,()=>{yo().pagos.push({monto:o.monto,metodo:o.metodo,f:Date.now()});const s=cuentas(yo()).saldo;return s<0?`Pago registrado. Quedan ${dinero(-s)} a favor.`:`Pago registrado. Falta por pagar ${dinero(s)}.`})},
   nota(o){vista='ficha';const t=o.texto[0].toUpperCase()+o.texto.slice(1);pide(`Nota: “${t}”. ¿La guardo?`,()=>{yo().notas.push({f:Date.now(),t});return 'Nota guardada.'})},
   paciente(o){const i=o.siguiente?(E.act+1)%E.pac.length:E.pac.findIndex(p=>p.nombre===o.nombre);E.act=i;turno=Math.max(turno,i);vista='ficha';lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false};enlace='';di(`Paciente: ${yo().nombre}.${yo().alergia?' Atención, alergia a '+yo().alergia.toLowerCase()+'.':''}`)},
   llamar(){vista='sala';if(turno>=E.pac.length-1)return di('Ya no hay más turnos en espera.');turno++;di(`Turno ${E.pac[turno].codigo.replace('-',' ')}, pasa al consultorio 1.`)}
@@ -208,8 +217,8 @@ function empieza(){$('entrada').remove();$('app').inert=false;di('¿Qué necesit
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-di],[data-ver],#imprime');if(!b)return;if(b.id==='imprime'){print();return}const v=b.dataset.ver;if(v){oido='';opc=null;H.ver({vista:v,fecha:null});pinta()}else orden(b.dataset.di)});
-const mic=$('mic'),voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:orden,alTerminar(){document.body.classList.remove('oye');mic.setAttribute('aria-pressed','false')},alError:t=>{if(t){resp=t;$('respuesta').textContent=t}}});
-function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();if('speechSynthesis' in window)speechSynthesis.cancel();$('oido').textContent='Te escucho…';document.body.classList.add('oye');mic.setAttribute('aria-pressed','true');voz.iniciar()}
+voz=Voz({alParcial:t=>{$('oido').textContent=t},alEscuchar:orden,alTerminar(){document.body.classList.remove('oye');mic.setAttribute('aria-pressed','false')},alEstado:e=>{const t={permiso:'Abriendo el micrófono…',escuchando:'Te escucho…',procesando:'Un momento…'}[e];mic.dataset.estado=e;if(t&&(e!=='procesando'||!$('oido').textContent.trim()||/…$/.test($('oido').textContent)))$('oido').textContent=t},alError:t=>{if(t){$('oido').textContent='';resp=t;$('respuesta').textContent=t}}});
+function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.add('oye');mic.setAttribute('aria-pressed','true');voz.iniciar()}
 mic.onclick=habla;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!$('entrada')&&!e.target.closest('input,button,a')){e.preventDefault();habla()}});
 $('barra').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();$('texto').value='';if(t)orden(t)};
