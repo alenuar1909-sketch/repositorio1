@@ -1,6 +1,6 @@
 # NUVIA, fase 5: sucursales y suscripciones
 
-Fecha: 23 de diciembre de 2026.
+Fecha: 23 de diciembre de 2026. Publicada ese día; base en vivo en la versión 5, con respaldo previo.
 
 ## Estado por función
 
