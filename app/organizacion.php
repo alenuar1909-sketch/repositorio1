@@ -4,9 +4,9 @@ declare(strict_types=1);
 const GRACIA = 15; // días para renovar antes de quedar en solo consulta
 const LIMITES = ['usuarios', 'sucursales', 'pacientes', 'espacio']; // espacio en GB
 /* Con la suscripción vencida se puede consultar, imprimir y quitar accesos; nada más */
-const CONSULTA = ['cambiar_clave', 'estado', 'revision', 'equipo', 'actividad', 'expediente', 'historia_version', 'encias_ver', 'boca', 'formatos', 'consentimiento_revocar', 'ajustes', 'presupuestos', 'caja', 'inventario', 'existencia_historial', 'laboratorio', 'tareas', 'reportes', 'mi_plan', 'sucursal_ir', 'comparar', 'reglas', 'plantillas', 'mensajes', 'tendencias'];
+const CONSULTA = ['cambiar_clave', 'estado', 'revision', 'equipo', 'actividad', 'expediente', 'historia_version', 'encias_ver', 'boca', 'formatos', 'consentimiento_revocar', 'ajustes', 'presupuestos', 'caja', 'inventario', 'existencia_historial', 'laboratorio', 'tareas', 'reportes', 'mi_plan', 'sucursal_ir', 'comparar', 'reglas', 'plantillas', 'mensajes', 'tendencias', 'interesados'];
 /* Funciones que la clínica enciende cuando las necesita. Apagarlas las esconde: no borra nada ni cambia permisos. */
-const MODULOS = ['caja', 'inventario', 'laboratorio', 'tendencias', 'automatico', 'gestos'];
+const MODULOS = ['interesados', 'caja', 'inventario', 'laboratorio', 'tendencias', 'automatico', 'gestos'];
 function modulos(int $c): array { $m = json_decode(uno('SELECT modulos FROM clinicas WHERE id=?', [$c])['modulos'] ?? 'null', true) ?: []; return array_values(array_intersect(MODULOS, $m['on'] ?? [])); }
 /* Pasos del arranque que solo el servidor sabe; los demás se ven en la pantalla */
 function guia(array $u): ?array { if (!puede($u, 'clinica.editar')) return null; $k = uno('SELECT modulos,guia,precios FROM clinicas WHERE id=?', [$u['clinica_id']]); if ($k['guia']) return null; $m = json_decode($k['modulos'] ?? 'null', true);

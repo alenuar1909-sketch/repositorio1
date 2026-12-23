@@ -134,7 +134,7 @@ function entender(texto,ctx){
   if(ctx.real&&(/\b(recordatorio|indicaciones)\b/.test(t)||/\bmensajes?\b/.test(t)))return{tipo:'ver',vista:'mensajes',pl:/\bindicaciones\b/.test(t)?'indicaciones':/\brecordatorio\b/.test(t)?/\b(saldo|pago)\b/.test(t)?'saldo':'cita':''};
   if(ctx.real&&!cita){
     if(/\b(devolucion|devuelv\w*|devolvi|reembols\w*)\b/.test(t)){const x=ms[0]||+(t.match(/\b\d{2}\b/)||[])[0];return x?{tipo:'devolver',monto:x,metodo:/tarjeta/.test(t)?'Tarjeta':/transfer/.test(t)?'Transferencia':'Efectivo'}:{tipo:'ver',vista:'cuenta'}}
-    const g=[['tareas',/\btareas?\b/],['tendencias',/\btendencias?\b/],['inventario',/\b(inventario|existencias|almacen)\b/],['laboratorio',/\blaboratorios?\b/],['reportes',/\b(reportes?|estadisticas|ingresos|ganancias|productividad)\b/],['caja',/\b(gastos?|movimientos|caja)\b/]].find(x=>x[1].test(t));if(g&&!hs.length)return{tipo:'ver',vista:'gestion',pes:g[0]};
+    const g=[['interesados',/\b(interesad[oa]s?|prospectos?)\b/],['tareas',/\btareas?\b/],['tendencias',/\btendencias?\b/],['inventario',/\b(inventario|existencias|almacen)\b/],['laboratorio',/\blaboratorios?\b/],['reportes',/\b(reportes?|estadisticas|ingresos|ganancias|productividad)\b/],['caja',/\b(gastos?|movimientos|caja)\b/]].find(x=>x[1].test(t));if(g&&!hs.length)return{tipo:'ver',vista:'gestion',pes:g[0]};
   }
   if(ctx.real&&/\bagenda (del |de este |de |por )?mes\b/.test(t))return{tipo:'ver',vista:'agenda',fecha:null,semana:0,modo:'mes'};
   if(ctx.real&&/\bagenda (del |por )?dia$/.test(t))return{tipo:'ver',vista:'agenda',fecha:null,semana:0,modo:'dia'};

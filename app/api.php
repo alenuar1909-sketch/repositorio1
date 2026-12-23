@@ -6,6 +6,7 @@ require __DIR__ . '/expediente.php';
 require __DIR__ . '/gestion.php';
 require __DIR__ . '/organizacion.php';
 require __DIR__ . '/automatico.php';
+require __DIR__ . '/interesados.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 
 function estado(array $u): array {
@@ -140,7 +141,7 @@ $ACCIONES = [
     $l = config()['instalacion'] ?? ''; $bien = strlen($l) >= 24 && is_string($in['llave'] ?? null) && hash_equals($l, $in['llave']); $lista = (bool)todos("SHOW TABLES LIKE 'version_esquema'");
     if ($lista) { frena('x:' . ip(), 10); if (!$bien) anota('x:' . ip()); } if (!$bien) falla('No disponible.', 404);
     if (!$lista) { if (todos('SHOW TABLES')) falla('La base no está vacía.', 409); aplica('esquema.sql'); }
-    $copia = null; foreach ([2, 3, 4, 5, 6, 7] as $v) if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < $v) { if ($lista) $copia ??= respalda(); aplica("esquema-$v.sql"); }
+    $copia = null; foreach ([2, 3, 4, 5, 6, 7, 8] as $v) if (uno('SELECT MAX(version) v FROM version_esquema')['v'] < $v) { if ($lista) $copia ??= respalda(); aplica("esquema-$v.sql"); }
     if (!empty($in['solo_tablas'])) { $f = carpeta(0) . '/prueba'; $bien = @file_put_contents($f, 'x') === 1; @unlink($f); return ['ok' => true, 'respaldo' => $copia, 'archivos' => $bien, 'fuera' => !str_starts_with(realpath(carpeta(0)) . '/', realpath($_SERVER['DOCUMENT_ROOT']) . '/'), 'imagenes' => class_exists('finfo'), 'limite' => ini_get('post_max_size'), 'version' => uno('SELECT MAX(version) v FROM version_esquema')['v']]; }
     if (uno("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1")) falla('Ya está instalada.', 409);
     q("INSERT INTO usuarios(clinica_id,rol,nombre,correo,creado) VALUES(NULL,'admin',?,?,?)", [texto($in['nombre'] ?? '', 120, 'el nombre'), correo($in['correo'] ?? ''), time()]); return ['token' => invita((int)db()->lastInsertId())];
@@ -180,7 +181,7 @@ $PRIVADAS = [
       q('UPDATE clinicas SET nombre=?,precios=?,permisos=?,revision=revision+1 WHERE id=?', [$n, js((object)$p), js((object)$m), $u['clinica_id']]); auditar($u, 'configuración', null, ['nombre' => $a['nombre'], 'precios' => json_decode($a['precios']), 'permisos' => json_decode($a['permisos'])], ['nombre' => $n, 'precios' => (object)$p, 'permisos' => (object)$m]); return ['ok' => true]; }); },
   'actividad' => function (array $u, array $in) { exige($u, 'actividad.ver'); $a = [$u['clinica_id']]; $w = ''; if (isset($in['antes'])) { $w = ' AND a.id<?'; $a[] = entero($in['antes'], 1, PHP_INT_MAX, 'la página'); }
     return ['l' => array_map(fn($x) => ['antes' => json_decode($x['antes'] ?? 'null'), 'despues' => json_decode($x['despues'] ?? 'null'), 'en' => $x['en'] * 1000] + $x, todos("SELECT a.id,a.accion,a.en,a.antes,a.despues,u.nombre quien,p.nombre paciente FROM auditoria a LEFT JOIN usuarios u ON u.id=a.usuario_id LEFT JOIN pacientes p ON p.id=a.paciente_id AND p.clinica_id=a.clinica_id WHERE a.clinica_id=?$w ORDER BY a.id DESC LIMIT 50", $a))]; },
-] + $EXPEDIENTE + $GESTION + $ORGANIZACION + $AUTOMATICO;
+] + $EXPEDIENTE + $GESTION + $ORGANIZACION + $AUTOMATICO + $INTERESADOS;
 try {
   if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_NUVIA'] ?? '') !== '1' || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) falla('No disponible.', 405);
   $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($o !== '' && parse_url($o, PHP_URL_HOST) . (parse_url($o, PHP_URL_PORT) ? ':' . parse_url($o, PHP_URL_PORT) : '') !== ($_SERVER['HTTP_HOST'] ?? '')) falla('No disponible.', 403);
