@@ -68,7 +68,7 @@ if Q in ('carillas', 'alineador'):
     if Q == 'carillas':
         fr = []; T = [dte(V[p], 'esm3', corte=[((0, 0, G + .4), (0, 0, 1))]) for p in ps]
         for p in ps[2:8]:
-            v = V[p][0]; c = v[v[:, 2] < bajo[p] + .3].mean(0); n = Vector((c[0], c[1] - .1, 0)).normalized(); l = Vector((0, 0, 1)).cross(n); fr.append(dte(V[p], 'esm2', inflar=.016, corte=[(tuple(Vector(c) + n * .01), tuple(-n))] + [(tuple(Vector((c[0], c[1], G + .015)) + l * k * .5 * dd), tuple(Vector((0, 0, 1)) + l * k)) for k, dd in ((0, 0), (.45, .10), (-.45, -.10), (1.1, .15), (-1.1, -.15))]))
+            v = V[p][0]; c = v[v[:, 2] < bajo[p] + .3].mean(0); n = Vector((c[0], c[1] - .1, 0)).normalized(); l = Vector((0, 0, 1)).cross(n); fr.append(dte(V[p], 'esm2', inflar=.016, corte=[(tuple(Vector(c) + n * .01), tuple(-n))] + [(tuple(Vector((c[0], c[1], G + .015)) + l * dd), tuple(Vector((0, 0, 1)) + l * k)) for k, dd in ((0, 0), (.45, .06), (-.45, -.06), (1.1, .115), (-1.1, -.115))]))
         saca('carillas', [[e, *T], fr], (-.26, -1, -.06), aire=1.06)
     else:
         T = [dte(V[p], 'esm', corte=[((0, 0, G + .4), (0, 0, 1))]) for p in ps]; o = malla('ali', np.concatenate([V[p][0] for p in ps]), [tuple(int(q) for q in x + sum(len(V[z][0]) for z in ps[:i])) for i, p in enumerate(ps) for x in V[p][1]], 'ali', True); d = o.modifiers.new('d', 'DISPLACE'); d.strength = .032; d.mid_level = 0; r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = .013; r.use_smooth_shade = True; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = 14; aplica(o); parte(o, (0, 0, G - .03), (0, 0, 1), tapa=False); saca('alineador', [[e, *T], [o]], (-.30, -1, -.20), aire=1.06)
