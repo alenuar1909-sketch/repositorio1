@@ -124,7 +124,7 @@
     const sube = (e, v) => { if (!animar) { e.textContent = pesos(v); return; } if (!visto) { e.textContent = pesos(v); return; } gsap.to(va, { n: v, duration: .9, ease: 'power3.out', overwrite: true, onUpdate: () => { e.textContent = pesos(va.n); } }); };
     const cuenta = () => {
       const cita = n('#c-cita'), sem = 52 / 12;
-      const f = [n('#c-faltas') * sem * cita, n('#c-mensajes') * sem * .3 * cita, n('#c-planes') * .2 * n('#c-plan')], t = f[0] + f[1] + f[2];
+      const f = [n('#c-faltas') * sem * cita, n('#c-mensajes') * sem * .3 * cita, n('#c-vuelta') * .2 * cita, n('#c-planes') * .2 * n('#c-plan')], t = f.reduce((a, b) => a + b);
       f.forEach((v, i) => { $(`#c-r${i + 1}`).textContent = pesos(v); });
       sube($('#c-total'), t);
       const meses = Math.floor(n('#c-plan') / 990);

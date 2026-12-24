@@ -596,3 +596,7 @@ details p+p{margin-top:14px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .calculadora .calc{align-items:stretch}
+.precio s{font-weight:500;font-size:1.25rem;letter-spacing:-.02em;opacity:.8}
+.dice .precio small s{font-size:1rem;opacity:1;color:var(--tenue-oscuro)}
+.elegido .ahorro{border-radius:16px;padding:9px 14px;line-height:1.35}
+.oferta{margin-top:8px;font-size:.9375rem;color:#C7B8FF}
