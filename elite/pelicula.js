@@ -8,7 +8,7 @@
   /* Avance del scroll → avance de la película: se detiene un poco donde hay texto */
   const RITMO = [[0, 0], [.14, .10], [.27, .33], [.44, .44], [.56, .585], [.72, .70], [.86, .92], [1, 1]];
   /* Dónde queda cada pieza en el cuadro cuando están separadas (lo escribe secuencia.py) */
-  const PUNTOS = /*P*/[[0.5, 0.1821], [0.5, 0.6379], [0.5071, 0.9045]]/*P*/;
+  const PUNTOS = /*P*/[[0.5, 0.1962], [0.5, 0.6264], [0.5069, 0.89]]/*P*/;
   const ritmo = p => { let i = 0; while (i < RITMO.length - 2 && p > RITMO[i + 1][0]) i++; const [a, b] = [RITMO[i], RITMO[i + 1]]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0]))); };
   const L = Array(N), tomas = [...zona.querySelectorAll('.toma')]; let t = 0, puesto = -1, corre = false, antes = 0, malos = 0, caja = null;
   const mide = () => { const q = c.getBoundingClientRect(), f = c.parentElement.getBoundingClientRect(); [...rot.children].forEach((e, i) => { const lado = q.width * [.075, .075, .125][i]; e.style.transform = `translate(${(q.left - f.left + q.width * PUNTOS[i][0] + lado).toFixed(1)}px,${(q.top - f.top + q.height * (1 - PUNTOS[i][1]) - 12).toFixed(1)}px)`; }); };
