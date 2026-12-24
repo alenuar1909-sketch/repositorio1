@@ -12,6 +12,7 @@ const di = (ok, t, x = '') => { console.log((ok ? 'ok ' : 'FALLA ') + t, ok ? ''
     di(await p.evaluate(() => { const r = document.querySelector('.hero__cta .btn').getBoundingClientRect(); return r.bottom < innerHeight && r.top > 0; }), `${w}: el botón se ve al entrar`);
     for (let i = 1; i < 5; i++) {
       await p.evaluate(i => { const e = document.querySelector(`[data-escena="${i}"]`), r = e.getBoundingClientRect(); scrollTo(0, r.top + scrollY); }, i);
+      if (i === 1) await p.waitForFunction(() => document.documentElement.classList.contains('con3d'), null, { timeout: 20000 }).catch(() => {});
       const ve = await p.waitForFunction(i => +getComputedStyle(document.querySelector(`[data-escena="${i}"] .txt`)).opacity > .9, i, { timeout: 9000 }).then(() => 1, () => 0);
       di(ve, `${w}: escena ${i} se lee`); if (i > 1) di(await p.evaluate(i => +getComputedStyle(document.querySelector(`[data-escena="${i - 1}"] .txt`)).opacity < .05, i), `${w}: la escena ${i - 1} ya se apagó`);
     }
