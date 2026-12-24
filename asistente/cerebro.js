@@ -7,6 +7,12 @@ const C={cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,qu
 const DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
+/* Lo que se dice alrededor de la orden y no cambia nada: el nombre, el saludo, la cortesía */
+const LLANO='(?:n(?:u|ou|ew|ue)[bv](?:i|y)[aá]?|nu[bv][ií]a|new via|nu via)',CORTES='(?:por fa(?:vor)?|porfa(?:s|vor)?|please|si eres tan amable|si puedes|gracias|muchas gracias)';
+const AL_INICIO=new RegExp(`^(?:(?:oye|hey|ey|hola|a ver|bueno|este|eh+|mmm*|y|entonces|ahora|oye,|${LLANO}|${CORTES})[\\s,.:;!¡]+)+(?=\\S)`,'i'),AL_FINAL=new RegExp(`(?:[\\s,.]+(?:${LLANO}|${CORTES}|ahora|ya))+[\\s,.!]*$`,'i'),RUEGO=/^(?:(?:me |nos )?(?:puedes|podrias|podrías|puede|podria|podría)|quiero que(?: me)?|necesito que(?: me)?)\s+(?=\S)/i;
+const sinAdornos=t=>{const a=String(t||'').trim().replace(AL_INICIO,''),b=a.replace(AL_FINAL,'');if(new RegExp(`^${LLANO}$`,'i').test(b))return'';return(/(^|\s)(a|de|del|con|para|el|la)$/i.test(b)?a:b).replace(RUEGO,'').trim()}; // “abre a Nubia” sí nombra a alguien
+/* Errores de oído frecuentes del dictado con palabras del consultorio */
+const OIDO=[[/\b(?:odonto ?grama|o ?don ?to ?grama|hodontograma|odontogramo|autograma)\b/g,'odontograma'],[/\b(?:carie|caris|carias|carries|cari es)\b/g,'caries'],[/\b(?:en dodoncia|endodoncea|endo doncia)\b/g,'endodoncia'],[/\brecina(s?)\b/g,'resina$1'],[/\b(?:ocluzal|oclusar|o crucial|o causal)\b/g,'oclusal'],[/\b(?:mecial|messial|mezial)\b/g,'mesial'],[/\bradio grafia\b/g,'radiografia'],[/\b(?:pre supuesto|presupuestos)\b/g,'presupuesto'],[/\bin plante\b/g,'implante'],[/\b([1-8])0 y ([1-9])\b/g,'$1$2'],[/\b(?:guats?ap+|wuasap|whats app|guat sap)\b/g,'whatsapp']];
 function limpiar(t){
   return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/(\d)[.,](\d{3})(?!\d)/g,'$1$2').replace(/(\d)\.00\b/g,'$1')
@@ -100,7 +106,7 @@ function hora(t){
   return h*60+min;
 }
 function entender(texto,ctx){
-  ctx=ctx||{};const t=numeros(limpiar(texto)),ahora=ctx.ahora||Date.now(),n=t.split(' ').length;let m;
+  ctx=ctx||{};texto=sinAdornos(texto);let t=limpiar(texto);for(const[a,b]of OIDO)t=t.replace(a,b);t=numeros(t);const ahora=ctx.ahora||Date.now(),n=t.split(' ').length;let m;
   if(!t)return{tipo:'nada'};
   const ps=piezas(t),ms=montos(t),con=concepto(t),hs=hallazgos(t),hr=hora(t),fe=fecha(t,ahora);
   const cita=/\b(citas?|agend\w*|turnos?|horarios?)\b/.test(t);
@@ -120,10 +126,12 @@ function entender(texto,ctx){
   if(/\bhistorial de (ordenes|comandos|acciones)\b|^(mis )?ordenes$/.test(t))return{tipo:'ordenes'};
   if(/\bcontrol (con la mano|gestual|con gestos)\b|\bgestos\b/.test(t))return{tipo:'gestos',on:!/\b(apaga|desactiva|quita|deten)\w*/.test(t)};
   if(/\b(deja de (escuchar|esperar)|ya no escuches)\b/.test(t))return{tipo:'noVigila'};
-  if(/^(ayuda|que puedes hacer|que puedo decir)/.test(t))return{tipo:'ver',vista:'ayuda'};
-  if(/^(inicio|ve al inicio|pantalla principal|menu)$/.test(t))return{tipo:'ver',vista:'inicio'};
+  if(/^(nada|olvidalo|para|parale|detente|alto|eso es todo|es todo|listo|ya|gracias|muchas gracias|cancela(r|lo)?|no)$/.test(t))return{tipo:'fin'};
+  if(/^(ayuda|que (te )?puedes? hacer|que (te )?puedo (decir|pedir)|que sabes hacer|como funciona)/.test(t))return{tipo:'ver',vista:'ayuda'};
+  if(/^(inicio|ve al inicio|pantalla principal|menu|regresa|regresate|atras|vuelve|volver|ve atras|cierra|cierralo|cierra (esto|eso|la ventana))$/.test(t))return{tipo:'ver',vista:'inicio'};
+  if(/^(agrega|haz|pon|crea)(le|me)? (una )?nota\b/.test(t)){const q=texto.replace(/^\S+\s+(una\s+)?nota\s*((que|de)\s+)?[:,]?\s*/i,'').trim();return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
   if(/^(anota|apunta|nota|escribe)\b/.test(t)&&!hs.length&&(hr===null||/^\w+ que\b/.test(t))){
-    const q=String(texto).trim().replace(/^\S+\s*(que\s+)?[:,]?\s*/i,'');return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
+    const q=String(texto).trim().replace(/^\S+\s*((en|una|la) (las |una )?notas?\s*)?((que|de)\s+)?[:,]?\s*/i,'');return q?{tipo:'nota',texto:q}:{tipo:'nada'}}
   if(ctx.real){
     if(/^guarda\w* (las? |el |la revision de (las )?)?(encias?|periodontograma)\b/.test(t))return{tipo:'guardarEncias'};
     const e=encia(texto,t,ctx);if(e)return e;
@@ -159,7 +167,7 @@ function entender(texto,ctx){
     if(/\b(agend\w*|cita|dale)\b/.test(t)&&(q=quien('sol')))return{tipo:'solicitud',nombre:q,fecha:fe,min:hr};
     if(duda)return{tipo:'cualHoy',nombres:duda};
   }
-  if(/^(hoy|mi dia)$|\b(fugas?|pendientes?|tablero|en riesgo|recuperad[oa]s?|hoy en la clinica|resumen del dia)\b/.test(t))return{tipo:'ver',vista:'hoy'};
+  if(/^(hoy|mi dia|que hay hoy|que (sigue|tengo) hoy|(a )?quien (sigue|es el (siguiente|que sigue))|quien viene)$|\b(fugas?|pendientes?|tablero|en riesgo|recuperad[oa]s?|hoy en la clinica|resumen del dia)\b/.test(t))return{tipo:'ver',vista:'hoy'};
   if(ctx.real){
     if(/\b(paciente nuevo|nuevo paciente|registra(r)? (a )?un paciente|alta de paciente)\b/.test(t))return{tipo:'ver',vista:'pacientes',nuevo:true};
     if(/^((muestra(me)?|abre|ve a|ver) )?(la )?(lista de |los |mis )?pacientes$/.test(t))return{tipo:'ver',vista:'pacientes'};
@@ -169,10 +177,10 @@ function entender(texto,ctx){
   }
   if(/\bllama\w*\b.*\b(siguiente|paciente|turno)|\bque pase el siguiente/.test(t))return{tipo:'llamar'};
   if(/\bsala( de espera)?\b/.test(t))return{tipo:'ver',vista:'sala'};
-  if(/\b(siguiente|proximo|cambia de) paciente\b/.test(t))return{tipo:'paciente',siguiente:true};
-  if(/\b(pago|abono|abona|anticipo|pagos)\b/.test(t)){const x=montos(t)[0]||+(t.match(/\b\d{2}\b/)||[])[0];
+  if(/\b(siguiente|proximo|cambia de) paciente\b|^(pasa al |abre al |con )?(el )?(siguiente|proximo|que sigue)$/.test(t))return{tipo:'paciente',siguiente:true};
+  if(/\b(pago|abono|abona|anticipo|pagos|pagaron|cobra(le)?|cobro|cobre|recibi)\b/.test(t)){const x=montos(t)[0]||+(t.match(/\b\d{2}\b/)||[])[0];
     if(x)return{tipo:'pago',monto:x,metodo:/tarjeta/.test(t)?'Tarjeta':/transfer/.test(t)?'Transferencia':'Efectivo'};return{tipo:'ver',vista:'cuenta'}}
-  if(/\b(cuanto debe|saldo|estado de cuenta|cuenta|cobros|caja)\b/.test(t))return{tipo:'ver',vista:'cuenta'};
+  if(/\b(cuanto (me |nos )?(debe|falta por pagar)|saldo|estado de cuenta|cuenta|cobros|caja)\b/.test(t))return{tipo:'ver',vista:'cuenta'};
   const noche=menciona(t,ctx.pacientes);
   if(cita||hr!==null||/\bagenda\b/.test(t)){
     if(/\b(cancela\w*|quita\w*|borra\w*|elimina\w*)\b/.test(t))return{tipo:'cancelarCita'};
@@ -188,10 +196,11 @@ function entender(texto,ctx){
   if(quita&&con&&(!ps.length||/presupuesto/.test(t)))return{tipo:'quitar',concepto:con,pieza:ps[0]||null};
   if(quita&&ps.length)return{tipo:'borrarPieza',piezas:ps};
   if(EXTRA.some(([k])=>k===con))return{tipo:'agregar',concepto:con};
-  if(/\b(presupuesto|cotizacion|precios?)\b/.test(t))return{tipo:'ver',vista:'presupuesto'};
+  if(/\b(presupuesto|cotizacion|precios?|total)\b|\bcuanto (es|seria|cuesta|costaria|sale|saldria|va a (costar|salir|ser))\b/.test(t))return{tipo:'ver',vista:'presupuesto'};
+  if(ps.length===1&&!con&&/^(muestra(me)?|ensena(me)?|ver?|ve a|abre|a ver|quiero ver) (la |el )?(pieza |diente |muela )?\d\d$/.test(t))return{tipo:'zoom',pieza:ps[0]};
   const rx=/\b(radiografia|placa|panoramica|rayos)\b/.test(t),enRx=ctx.vista==='radiografia'||rx;
-  if(/\b(aleja\w*|completa|reduce\w*|quita(le)? el zoom)\b/.test(t))return{tipo:'zoom',modo:'todo'};
-  if(/\b(agranda\w*|agrandes|acerca\w*|acerques|zoom|amplia\w*|enfoca\w*)\b/.test(t))return ps.length?{tipo:'zoom',pieza:ps[0]}:{tipo:'zoom',modo:'mas'};
+  if(/\b(aleja\w*|completa|reduce\w*|quita(le)? el zoom|mas lejos|mas chic[ao])\b/.test(t))return{tipo:'zoom',modo:'todo'};
+  if(/\b(agranda\w*|agrandes|acerca\w*|acerques|zoom|amplia\w*|enfoca\w*|mas cerca|mas grande)\b/.test(t))return ps.length?{tipo:'zoom',pieza:ps[0]}:{tipo:'zoom',modo:'mas'};
   if(enRx){
     if((m=t.match(/\b(siguiente|proxima|otra|anterior) (?:imagen|radiografia|placa|foto)\b/))||(m=t.match(/\b(?:imagen|radiografia|placa|foto) (siguiente|anterior)\b/)))return{tipo:'imagen',dir:m[1]==='anterior'?-1:1};
     if(/\b(numera\w*|numeros|lee\w*|piezas|dientes)\b/.test(t))return{tipo:'numeros'};
@@ -203,10 +212,10 @@ function entender(texto,ctx){
   if(hs.length){
     if(/\b(no (tiene|hay|veo|presenta|es)|sin|descartad[ao])\b/.test(t))return{tipo:'negado'};
     return{tipo:'hallazgos',lista:hs}}
-  if(/\b(odontograma|dientes|boca)\b/.test(t))return{tipo:'ver',vista:'odontograma'};
+  if(/\b(odontograma|dientes|boca|dentadura|muelas)\b/.test(t))return{tipo:'ver',vista:'odontograma'};
   if(noche.length)return noche.length>1?{tipo:'cual',nombres:noche}:{tipo:'paciente',nombre:noche[0]};
   if(ctx.real&&(m=t.match(/\b(consentimientos?|documentos?|estudios|expediente|historia|historial|antecedentes|notas)\b/)))return{tipo:'ver',vista:'expediente',pes:{c:'consentimientos',d:'documentos',e:/^est/.test(m[1])?'documentos':'historia',h:'historia',a:'historia',n:'notas'}[m[1][0]]};
-  if(/\b(ficha|expediente|historial|historia|antecedentes|paciente|notas)\b/.test(t))return{tipo:'ver',vista:'ficha'};
+  if(/\b(ficha|resumen|expediente|historial|historia|antecedentes|paciente|notas)\b/.test(t))return{tipo:'ver',vista:'ficha'};
   if(con)return{tipo:'faltaPieza',concepto:con};
   return{tipo:'nose'};
 }
