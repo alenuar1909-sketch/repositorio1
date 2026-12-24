@@ -181,6 +181,21 @@
     vista(0);
   }
 
+  /* Precios: el menú y los enlaces lo abren; cada plan deja su opción elegida en el formulario */
+  const planes = $('#planes'), abrePlanes = h => { if (h === '#servicios' && planes) planes.open = true; };
+  abrePlanes(location.hash);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    abrePlanes(a.getAttribute('href'));
+    if (a.dataset.pide) $('#f-servicio').value = a.dataset.pide;
+  });
+
+  /* Arriba manda la palabra grande. El logo de la barra aparece cuando esa ya no se ve */
+  const palabra = $('.portada .palabra');
+  if (palabra && 'IntersectionObserver' in window) new IntersectionObserver(v => document.documentElement.classList.toggle('paso', !v[v.length - 1].isIntersecting), { rootMargin: '-60px 0px 0px 0px' }).observe(palabra);
+  else document.documentElement.classList.add('paso');
+
   /* El enlace al aviso de privacidad lo abre */
   const abrirAviso = () => { if (location.hash === '#privacidad') { const a = $('#privacidad'); if (a) a.open = true; } };
   abrirAviso();
@@ -208,7 +223,7 @@
       return r.width && r.right > x && r.left < innerWidth && r.bottom > y && r.top < innerHeight + 24;
     }));
   };
-  const revisar = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(apartar); } };
+  const revisar = () => { if (!pendiente) { pendiente = true; setTimeout(apartar, 140); } }; // con calma: medir en cada cuadro traba el scroll
   addEventListener('scroll', revisar, { passive: true });
   addEventListener('resize', revisar);
   revisar();
@@ -218,9 +233,11 @@
   const sujeta = x => Math.min(1, Math.max(0, x)), avance = $('.avance');
   if (viva) {
     let pedido = false;
-    const mueve = () => { pedido = false; avance.style.transform = `scaleX(${sujeta(scrollY / (document.documentElement.scrollHeight - innerHeight))})`; };
+    let largo = 1;
+    const mueve = () => { pedido = false; avance.style.transform = `scaleX(${sujeta(scrollY / largo)})`; };
+    const medir = () => { largo = document.documentElement.scrollHeight - innerHeight; pide(); };
     const pide = () => { if (!pedido) { pedido = true; requestAnimationFrame(mueve); } };
-    addEventListener('scroll', pide, { passive: true }); addEventListener('resize', pide); mueve();
+    addEventListener('scroll', pide, { passive: true }); addEventListener('resize', medir); if (window.ResizeObserver) new ResizeObserver(medir).observe(document.body); medir();
 
     /* Títulos por palabra */
     const parte = h => { let i = 0; const pasa = n => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.data.split(/(\s+)/).forEach(t => { if (!t.trim()) return f.append(t); const s = document.createElement('span'); s.className = 'pal' + (n.classList.contains('brillo') ? ' brillo' : ''); s.style.setProperty('--i', i++); s.textContent = t; f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) pasa(c); } }; pasa(h); };

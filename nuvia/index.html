@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <script>
 // La letra del logo (772 bytes) va aquí para que la palabra grande no brinque al cargar
 try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAAAABdQAAAK3AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcMAZgAFQKgniCNAE2AiQDHAsQAAQgBYNEByAbsQQRlZvhIL5KoKc1efEodgfRxsrJR5z7l7ZaZDb53uTgiey+XlX3+J+RrWfPUCQjkkKJ6W0AHD/vh1QW+QWEMvHexCpG7n+A6dqV3z//N9PGIlkAPIcGVriGfcwowKVZWYHUnQZy7+iOcENtc3VIsOw7qXAzAoQUpThSr0GzdvhYgCwBIDHSiTFIOG8/ZUIZiidQbxAOM23NYD2DAzpfOwFNfUJ6UEZaAPhA0AhwXmjcrkFLthIzwRb+v51+dqSOBQRAY70IlMQCChggLwYB8mKpBSTwUSwxvRnMCCZkCYFi/G3dNuuttjQh/r8HQHbAB4YCCwAACwAIiiIIksiTSNi8+bx7t2XanWjBLabeDJ88eBAtuJchkQ3l4N1w/v378uZ+OP8uU+9FCx7IC7qzvQ2dL/fQ0Ey7DWk38zYn4siDaGK1byKdest2viOmb9eoW9gj6uXNTEqelZE+KzlpZjpFhq+njaxfv2qn1oTXgfhAy9mdMqvWgwa1pnfYVqPBpWzZBudatRo0SYNLLQYMdGgmMtNtNyngxPzphXVxf2alTaVLb6qUKS480GRlx9SK9MuIDzRb2Sm9Qi2hUvmhFwguU6TSlkmLjsm4M1/9OAAIYMX1J1de3TNHtX++MR8BHu7cF+BJ/gqXXr89OGTbIXgoAAINdoNNAKUguBln8+SvFCZZ91BUkoh1OzV0O5V1DAECeCwlwThcBKU4LtAPMCjgMwCD2ADYDltayM52WvE5ShsqcIK2FOQ77RCKS7sUlJzrslNBkqkdoMw3ND2kuu3Fo/4irBhvMI4MNxh1H0xFKhrbRKEOPjKP1sMQBdNWSzOg8UhsSuC05EepELmyn7Wua2Kk52zBli//42v2QAXjj++v32y3++IYVkAQRDTAX3pBgeQbKAyagWE3wddar+OdrLJuAA=='),c=>c.charCodeAt(0)).buffer,{weight:'700'});document.fonts.add(f)}catch(e){}
@@ -35,13 +35,13 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
 </script>
 <script src="assets/gsap.min.js" defer></script>
 <script src="asistente/dientes.js?v=6" defer></script>
-<script src="main.js?v=10" defer onerror="document.documentElement.classList.remove('js','viva')"></script>
-<script src="escena.js?v=2" defer onerror="document.documentElement.classList.remove('viva')"></script>
+<script src="main.js?v=11" defer onerror="document.documentElement.classList.remove('js','viva')"></script>
+<script src="escena.js?v=3" defer onerror="document.documentElement.classList.remove('viva')"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-<div class="entrada" aria-hidden="true"><span class="logo">n<span>uvia</span><i></i></span></div>
+<div class="entrada" aria-hidden="true"><p class="grande">n<span>uvia</span><i></i></p></div>
 
 <header class="barra">
   <div class="ancho">
@@ -63,7 +63,7 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
 </nav>
 <div class="velo"></div>
 
-<div class="aura" aria-hidden="true"></div>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <canvas id="escena" data-modelo="assets/dientes3d.bin?v=1" aria-hidden="true"></canvas>
 <div class="avance" aria-hidden="true"></div>
 
@@ -179,16 +179,42 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
 
 <section class="seccion claro" id="servicios">
   <div class="ancho">
-    <div class="titulo entra"><h2>Cuánto cuesta.</h2><p class="tenue">Lo que pagas al empezar, cada mes y lo que va aparte. En pesos mexicanos.</p></div>
-    <div class="costos entra"><table>
-      <thead><tr><td></td><th scope="col">Para empezar</th><th scope="col">Cada mes</th><th scope="col">Aparte</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Página web</th><td data-t="Para empezar"><b>Desde $4,000</b> La mitad de anticipo</td><td data-t="Cada mes"><b>$500</b> Hosting, dominio y 2 cambios</td><td data-t="Aparte">Cambio extra: $300</td></tr>
-        <tr><th scope="row">WhatsApp automático</th><td data-t="Para empezar"><b>$1,500</b> Con 30 días de ajustes</td><td data-t="Cada mes"><b>$0</b> a nuvia</td><td data-t="Aparte">ManyChat y los mensajes que cobre Meta, directo a ellos. Cambio después de 30 días: $300</td></tr>
-        <tr class="junta"><th scope="row">Completo <span class="etiqueta">Página + WhatsApp</span></th><td data-t="Para empezar"><b>Desde $5,000</b> La mitad de anticipo</td><td data-t="Cada mes"><b>$500</b> por tu página</td><td data-t="Aparte">Lo mismo que en cada servicio</td></tr>
-        <tr><th scope="row">Software <span class="estado">En piloto</span></th><td data-t="Para empezar"><b>$4,900</b> Instalación, un solo pago</td><td data-t="Cada mes"><b>$990</b> </td><td data-t="Aparte">Aún no está abierto a todos</td></tr>
-      </tbody></table></div>
-    <p class="nota tenue">“Desde” es el precio base: el tuyo depende de cuántas secciones necesites y te lo damos por escrito.</p>
+    <details class="precios" id="planes">
+      <summary><span class="cab"><h2>Cuánto cuesta.</h2><span class="tenue">Tres planes o cada servicio por separado, desde $1,500.</span></span><span class="boton oscuro"><span class="ver">Ver planes</span><span class="cerrar">Cerrar</span><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="planes">
+      <article class="plan">
+        <h3>Página web</h3>
+        <p class="para">Para que te encuentren y te pidan cita.</p>
+        <p class="precio"><small>Desde</small> $4,000</p>
+        <p class="mes">para empezar, y <b>$500</b> al mes</p>
+        <ul class="incluye"><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Página con tus tratamientos y fotos</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Botón directo a tu WhatsApp</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Hosting, dominio y 2 cambios al mes</li></ul>
+        <a class="boton" href="#cotizar" data-pide="Página web">Quiero mi página</a>
+      </article>
+      <article class="plan elegido">
+        <h3>Página + WhatsApp</h3><p class="sello">Recomendado</p>
+        <p class="para">Para que te encuentren y nadie se quede sin respuesta.</p>
+        <p class="precio"><small>Desde</small> $5,000</p>
+        <p class="mes">para empezar, y <b>$500</b> al mes</p>
+        <p class="ahorro">Ahorras $500 al juntarlos</p>
+        <ul class="incluye"><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Todo lo de Página web</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>WhatsApp que contesta día y noche</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Toma solicitudes de cita y recepción confirma</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>30 días de ajustes en WhatsApp</li></ul>
+        <a class="boton" href="#cotizar" data-pide="Página + WhatsApp">Quiero este plan</a>
+      </article>
+      <article class="plan">
+        <h3>Página + WhatsApp + Software</h3><p class="sello">En piloto</p>
+        <p class="para">Para manejar también el consultorio, con la voz.</p>
+        <p class="precio"><small>Desde</small> $9,900</p>
+        <p class="mes">para empezar, y <b>$1,490</b> al mes</p>
+        <ul class="incluye"><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Todo lo de Página + WhatsApp</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Odontograma y radiografía por voz</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Presupuestos, agenda y pagos</li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Instalación del software incluida</li></ul>
+        <a class="boton" href="#cotizar" data-pide="Página + WhatsApp + Software (piloto)">Quiero ser piloto</a>
+      </article>
+      </div>
+      <h3 class="sueltos-t">¿Solo necesitas una pieza?</h3>
+      <ul class="sueltos">
+        <li><a href="#cotizar" data-pide="WhatsApp automático"><span><b>WhatsApp automático</b></span><span><b>$1,500</b> un solo pago</span></a></li>
+        <li><a href="#cotizar" data-pide="Software para la clínica (piloto)"><span><b>Software</b> En piloto</span><span><b>$990</b> al mes + $4,900 de instalación</span></a></li>
+      </ul>
+      <p class="nota tenue">Empiezas con la mitad de anticipo. “Desde” es el precio base: el tuyo depende de cuántas secciones necesites y te lo damos por escrito. Con WhatsApp, ManyChat y los mensajes que cobre Meta se pagan directo a ellos. Un cambio extra cuesta $300. Precios en pesos mexicanos.</p>
+    </details>
   </div>
 </section>
 
@@ -226,7 +252,8 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
           <option>Aún no sé</option>
           <option>Página web</option>
           <option>WhatsApp automático</option>
-          <option>Completo: página y WhatsApp</option>
+          <option>Página + WhatsApp</option>
+          <option>Página + WhatsApp + Software (piloto)</option>
           <option>Software para la clínica (piloto)</option>
         </select>
         <label for="f-texto">Cuéntanos más <span class="tenue">(opcional)</span></label>
