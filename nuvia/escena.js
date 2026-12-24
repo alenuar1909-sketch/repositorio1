@@ -100,7 +100,7 @@ c+=ac*exp(-abs(W.y-corte)*20.)*1.8;c*=luz;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
   const azar = i => { const x = sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
   const dibuja = (ahora) => {
     if (!corre) return; requestAnimationFrame(dibuja);
-    const dt = min(.05, (ahora - antes) / 1000 || .016); antes = ahora; reloj += dt;
+    const dt = sujeta((ahora - antes) / 1000 || .016, 0, .05); antes = ahora; reloj += dt;
     /* Si el equipo no alcanza, baja la nitidez antes que la fluidez */
     if (!forzar) { cuadros++; suma += dt; if (cuadros === 50) { const va = suma / 50; if (previo && va > previo * .88) { /* no ayudó: el equipo limita los cuadros, no la nitidez */ tope += .35; fijo = true; previo = 0; mide(); } else if (va > .024 && tope > 1 && !fijo) { previo = va; tope = max(1, tope - .35); mide(); } else if (suma / 50 > .045 && ++lento > 2) { piezas = null; para(); return rinde(); } cuadros = suma = 0; } }
     const meta = lugar(); if (meta === null) return para(); pega(meta === 5); textos();

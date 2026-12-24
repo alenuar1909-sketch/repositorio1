@@ -1,142 +1,71 @@
-/* ÉLITE DENTAL — interacciones (vanilla, sin dependencias). El scroll es el normal del navegador. */
-(function () {
-  'use strict';
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var safe = function (fn, name) { try { fn(); } catch (e) { if (window.console) console.warn('init ' + name, e); } };
+/* Élite Dental: menú, tratamientos, comparador, fotos y cita. Todo el contenido vive en el HTML. */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)], raiz = document.documentElement;
+  const segura = f => { try { f(); } catch (e) { console.warn(e); } };
 
-  var phone = window.matchMedia('(max-width:600px)');
-
-  /* Barra, botón de WhatsApp e imagen del proceso: solo observan el scroll, nunca lo detienen */
-  function initScroll() {
-    var nav = $('#nav'), wa = $('#waFloat'), stage = $('.proc__stage'), fig = $('.proc__fig'), form = $('#agendar'), steps = $$('#procList li');
-    var cur = 0, ticking = false, last = window.pageYOffset;
-    function update() {
-      ticking = false;
-      var y = window.pageYOffset, vh = window.innerHeight;
+  segura(function barra() {
+    const nav = $('#nav'), wa = $('#waFloat'), cita = $('#agendar'); let antes = scrollY, espera = false;
+    const ve = () => {
+      espera = false; const y = scrollY, vh = innerHeight;
       nav.classList.toggle('is-solid', y > 40);
-      /* Celular: la barra se esconde al bajar y vuelve al subir */
-      if (Math.abs(y - last) > 6) { nav.classList.toggle('is-away', y > last && y > vh * 0.5); last = y; }
-      wa.classList.toggle('show', y > vh * 0.7 && form.getBoundingClientRect().top > vh * 0.85);
-      if (phone.matches) return;
-      var r = fig.getBoundingClientRect(), p = (vh * 0.75 - r.top) / (vh * 0.6);
-      if (r.bottom < 0 || r.top > vh) return;
-      var i = Math.max(0, Math.min(4, Math.floor(p * 5)));
-      step(i);
-    }
-    function step(i) {
-      if (i === cur) return; cur = i;
-      stage.setAttribute('data-step', i);
-      steps.forEach(function (li, k) { li.classList.toggle('is-on', k === i); });
-    }
-    function on() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    swipe($('#procList'), step); swipe($('#tstQuotes')); swipe($('#facTrack'));
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    update();
-  }
+      if (Math.abs(y - antes) > 6) { nav.classList.toggle('is-away', y > antes && y > vh * .5); antes = y; }
+      wa.classList.toggle('show', y > vh * .7 && cita.getBoundingClientRect().top > vh * .7);
+    };
+    const pide = () => { if (!espera) { espera = true; requestAnimationFrame(ve); } };
+    addEventListener('scroll', pide, { passive: true }); addEventListener('resize', pide); ve();
+  });
 
-  /* Celular: tarjetas que se pasan con el dedo, con puntos que indican la posición */
-  function swipe(track, onChange) {
-    var n = track.children.length, dots = document.createElement('div'), cur = -1;
-    dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < n; i++) dots.appendChild(document.createElement('i'));
-    track.parentNode.insertBefore(dots, track.nextSibling);
-    function set() {
-      if (!phone.matches) return;
-      var max = track.scrollWidth - track.clientWidth, i = max > 0 ? Math.round(track.scrollLeft / max * (n - 1)) : 0;
-      i = Math.max(0, Math.min(n - 1, i));
-      if (i === cur) return; cur = i;
-      for (var k = 0; k < n; k++) dots.children[k].classList.toggle('on', k === i);
-      if (onChange) onChange(i);
-    }
-    track.addEventListener('scroll', set, { passive: true }); set();
-    window.addEventListener('resize', function () { cur = -1; set(); });
-  }
+  segura(function menu() {
+    const b = $('#burger'), m = $('#menu'), fondo = $$('main, #waFloat, .nav .logo');
+    const pon = (abre, foco) => { b.setAttribute('aria-expanded', abre); b.setAttribute('aria-label', abre ? 'Cerrar menú' : 'Abrir menú'); m.classList.toggle('is-open', abre); m.inert = !abre; fondo.forEach(e => { e.inert = abre; }); raiz.style.overflow = abre ? 'hidden' : ''; if (abre) $('a', m).focus(); else if (foco) b.focus(); };
+    const abierto = () => b.getAttribute('aria-expanded') === 'true';
+    m.inert = true; b.onclick = () => pon(!abierto(), true); $$('a', m).forEach(a => a.addEventListener('click', () => pon(false)));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && abierto()) pon(false, true); });
+    addEventListener('resize', () => { if (innerWidth > 1024 && abierto()) pon(false); });
+  });
 
-  function initTreatments() {
-    var items = $$('#txList li'), figs = $$('.tm'), n = $('#txN');
-    items.forEach(function (li, i) {
-      $('button', li).addEventListener('click', function () {
-        items.forEach(function (o, k) {
-          o.classList.toggle('is-on', k === i);
-          $('button', o).setAttribute('aria-expanded', k === i);
-          figs[k].classList.toggle('is-on', k === i);
-        });
-        n.textContent = '0' + (i + 1);
-      });
-    });
-  }
+  segura(function aparece() {
+    if (!raiz.classList.contains('viva') || !window.IntersectionObserver) return;
+    raiz.classList.add('anim');
+    const o = new IntersectionObserver(v => v.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    $$('.rv').forEach(e => o.observe(e));
+  });
 
-  function initResults() {
-    var ba = $('#ba'), range = $('#baRange'), label = $('#resCase'), tabs = $$('#resDots button'), drag = false;
-    var names = ['<b>Caso 01</b> · Luminosidad y color', '<b>Caso 02</b> · Armonización de sonrisa', '<b>Caso 03</b> · Alineación y simetría'];
-    function set(v) { v = Math.max(0, Math.min(1, v)); ba.style.setProperty('--cut', v.toFixed(4)); range.value = Math.round(v * 100); }
-    function at(e) { var r = ba.getBoundingClientRect(); set((e.clientX - r.left) / r.width); }
-    ba.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      drag = true; if (e.pointerType === 'mouse') { ba.setPointerCapture(e.pointerId); at(e); }
-    });
-    ba.addEventListener('pointermove', function (e) { if (drag) at(e); });
-    ba.addEventListener('click', at);
-    ['pointerup', 'pointercancel'].forEach(function (t) { ba.addEventListener(t, function () { drag = false; }); });
-    range.addEventListener('input', function () { set(range.value / 100); });
-    tabs.forEach(function (b, i) {
-      b.addEventListener('click', function () {
-        ba.setAttribute('data-case', i); label.innerHTML = names[i]; set(0.5);
-        tabs.forEach(function (o, k) { o.setAttribute('aria-pressed', k === i); });
-      });
-    });
-  }
+  segura(function tratamientos() {
+    const l = $$('#txList li'), f = $$('.tm');
+    l.forEach((li, i) => { $('button', li).onclick = () => l.forEach((o, k) => { const si = k === i; o.classList.toggle('is-on', si); $('button', o).setAttribute('aria-expanded', si); f[k].classList.toggle('is-on', si); }); });
+  });
 
-  /* ---------- UI ---------- */
-  function initMenu() {
-    var b = $('#burger'), m = $('#menu');
-    function set(open) {
-      b.setAttribute('aria-expanded', open); m.classList.toggle('is-open', open);
-      m.setAttribute('aria-hidden', !open); b.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-      document.documentElement.style.overflow = open ? 'hidden' : '';
-    }
-    b.addEventListener('click', function () { set(b.getAttribute('aria-expanded') !== 'true'); });
-    $$('a', m).forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
-    window.addEventListener('resize', function () { if (window.innerWidth > 820) set(false); });
-  }
+  segura(function comparador() {
+    const ba = $('#ba'), r = $('#baRange'), t = $$('#resTabs button'); let jala = false, reloj;
+    const pon = v => { v = Math.max(0, Math.min(1, v)); ba.style.setProperty('--cut', v.toFixed(4)); r.value = Math.round(v * 100); };
+    const en = e => { cancelAnimationFrame(reloj); const c = ba.getBoundingClientRect(); pon((e.clientX - c.left) / c.width); };
+    ba.addEventListener('pointerdown', e => { if (e.button) return; jala = true; if (e.pointerType === 'mouse') { ba.setPointerCapture(e.pointerId); en(e); } });
+    ba.addEventListener('pointermove', e => { if (jala) en(e); }); ba.addEventListener('click', en);
+    for (const x of ['pointerup', 'pointercancel']) ba.addEventListener(x, () => { jala = false; });
+    r.oninput = () => { cancelAnimationFrame(reloj); pon(r.value / 100); };
+    /* La línea se mueve sola una vez: enseña que se puede arrastrar sin tener que decirlo */
+    const pasea = () => { if (!raiz.classList.contains('viva')) return pon(.5); cancelAnimationFrame(reloj); const t0 = performance.now(), va = ahora => { const p = Math.min(1, (ahora - t0) / 2200); pon(.5 + Math.sin(p * Math.PI * 2) * .34 * (1 - p * .35)); if (p < 1) reloj = requestAnimationFrame(va); else pon(.5); }; reloj = requestAnimationFrame(va); };
+    t.forEach((b, i) => { b.onclick = () => { ba.dataset.case = i; t.forEach((o, k) => o.setAttribute('aria-pressed', k === i)); pasea(); }; });
+    if (window.IntersectionObserver) { const o = new IntersectionObserver(v => { if (v[0].isIntersecting) { o.disconnect(); pasea(); } }, { threshold: .6 }); o.observe(ba); }
+  });
 
-  function initReveal() {
-    if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -5% 0px' });
-    $$('.rv').forEach(function (e) { io.observe(e); });
-  }
+  segura(function fotos() { const f = $$('.foto'); f.forEach(b => { b.onclick = () => f.forEach(o => o.setAttribute('aria-pressed', o === b)); }); });
 
-  function initTreatLinks() {
-    var sel = $('#treatSel');
-    $$('[data-treat]').forEach(function (a) {
-      a.addEventListener('click', function () { if (sel) sel.value = a.dataset.treat; });
-    });
-  }
-
-  function initForm() {
-    var f = $('#form'), msg = $('#formMsg');
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var n = f.nombre, t = f.tel, ok = true;
-      [n, t].forEach(function (i) { i.classList.remove('err'); });
-      if (n.value.trim().length < 2) { n.classList.add('err'); ok = false; }
-      if (t.value.replace(/\D/g, '').length < 8) { t.classList.add('err'); ok = false; }
-      if (!ok) { msg.textContent = 'Revisa tu nombre y teléfono para continuar.'; return; }
-      var text = 'Hola, soy ' + n.value.trim() + '. Quiero agendar una valoración en Élite Dental (' + f.tratamiento.value + '). Mi teléfono: ' + t.value.trim() + '.';
-      msg.textContent = 'Abriendo WhatsApp para confirmar tu cita…';
-      window.open('https://wa.me/524427112888?text=' + encodeURIComponent(text), '_blank', 'noopener');
-    });
-  }
-
-  function init() {
-    if ('IntersectionObserver' in window) document.documentElement.classList.add('anim');
-    safe(initReveal, 'reveal'); safe(initScroll, 'scroll'); safe(initTreatments, 'treatments'); safe(initResults, 'results');
-    safe(initMenu, 'menu'); safe(initTreatLinks, 'treat'); safe(initForm, 'form');
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  segura(function cita() {
+    const f = $('#form'), g = $('#globo'), a = $('#enviar'), dias = $('#cDia');
+    /* Los siguientes seis días que abre la clínica: ni domingos, ni Navidad, ni Año Nuevo */
+    const l = []; for (let i = 1; l.length < 6; i++) { const d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() && !/^(25\/12|1\/1)$/.test(d.getDate() + '/' + (d.getMonth() + 1))) l.push(d); }
+    dias.innerHTML = l.map((d, i) => `<label><input type="radio" name="dia" value="${d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}" data-s="${d.getDay() === 6 ? 1 : ''}"${i ? '' : ' checked'}><span><small>${d.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '')}</small>${d.getDate()}</span></label>`).join('');
+    const tarde = $('#cHora input[value="en la tarde"]');
+    const arma = () => {
+      const v = n => $(`input[name="${n}"]:checked`, f); tarde.disabled = !!v('dia').dataset.s; /* el sábado se cierra a las 14:00 */
+      if (tarde.disabled && tarde.checked) $('#cHora input').checked = true;
+      const t = v('trat').value, m = `Hola, quiero agendar una valoración en Élite Dental${t === 'una valoración' ? '' : ' para ' + t.toLowerCase()}. ¿Tienen espacio el ${v('dia').value} ${v('hora').value}?`;
+      if (g.textContent !== m) { g.textContent = m; g.classList.remove('nuevo'); void g.offsetWidth; g.classList.add('nuevo'); }
+      a.href = 'https://wa.me/524427112888?text=' + encodeURIComponent(m);
+    };
+    f.addEventListener('change', arma); f.addEventListener('submit', e => e.preventDefault()); arma();
+    $$('[data-treat]').forEach(x => x.addEventListener('click', () => { $(`input[name="trat"][value="${x.dataset.treat}"]`).checked = true; arma(); }));
+  });
 })();
