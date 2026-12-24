@@ -1,4 +1,4 @@
-/* Élite Dental: menú, tratamientos, comparador, fotos y cita. Todo el contenido vive en el HTML. */
+/* Élite Dental: menú, tratamientos, comparador, puertas y cita. Todo el contenido vive en el HTML. */
 (() => {
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)], raiz = document.documentElement;
   const segura = f => { try { f(); } catch (e) { console.warn(e); } };
@@ -28,11 +28,11 @@
     if (!raiz.classList.contains('viva') || !window.IntersectionObserver) return;
     raiz.classList.add('anim');
     const o = new IntersectionObserver(v => v.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    $$('.rv').forEach(e => o.observe(e));
+    $$('.puerta,.txs').forEach(e => o.observe(e));
   });
 
   segura(function tratamientos() {
-    const l = $$('#txList li'), f = $$('.tm');
+    const l = $$('#txList li'), f = $$('.txs__media .pieza');
     l.forEach((li, i) => { $('button', li).onclick = () => l.forEach((o, k) => { const si = k === i; o.classList.toggle('is-on', si); $('button', o).setAttribute('aria-expanded', si); f[k].classList.toggle('is-on', si); }); });
   });
 
@@ -49,8 +49,6 @@
     t.forEach((b, i) => { b.onclick = () => { ba.dataset.case = i; t.forEach((o, k) => o.setAttribute('aria-pressed', k === i)); pasea(); }; });
     if (window.IntersectionObserver) { const o = new IntersectionObserver(v => { if (v[0].isIntersecting) { o.disconnect(); pasea(); } }, { threshold: .6 }); o.observe(ba); }
   });
-
-  segura(function fotos() { const f = $$('.foto'); f.forEach(b => { b.onclick = () => f.forEach(o => o.setAttribute('aria-pressed', o === b)); }); });
 
   segura(function cita() {
     const f = $('#form'), g = $('#globo'), a = $('#enviar'), dias = $('#cDia');

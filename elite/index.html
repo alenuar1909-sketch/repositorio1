@@ -5,39 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Élite Dental | Implantes y diseño de sonrisa</title>
 <meta name="description" content="Clínica dental de estética, implantes y rehabilitación oral. Pide tu valoración por WhatsApp en tres toques.">
-<meta name="theme-color" content="#121110">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Élite Dental | Sonrisas diseñadas para durar">
+<meta property="og:title" content="Élite Dental | Implantes y diseño de sonrisa">
 <meta property="og:description" content="Estética dental, implantes y rehabilitación oral. Pide tu valoración por WhatsApp.">
-<meta property="og:image" content="https://indigo-crane-211821.hostingersite.com/assets/smile.webp">
+<meta property="og:image" content="https://indigo-crane-211821.hostingersite.com/assets/clinica/portada.webp">
 <meta property="og:locale" content="es_MX">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121110'/%3E%3Cpath d='M11 9h10M11 16h8M11 23h10M11 9v14' stroke='%23e9dcc9' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/cormorant.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261225">
-<script>
-(d=>{
-  d.add('js');
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  d.add('viva');
-  const n=(performance.getEntriesByType('navigation')[0]||{}).type;
-  if(!location.hash&&n!=='back_forward')d.add('intro');
-})(document.documentElement.classList)
-</script>
-<script src="main.js?v=20261225" defer onerror="document.documentElement.classList.remove('js','viva','intro')"></script>
-<script src="escena.js?v=1" defer onerror="document.documentElement.classList.add('sin3d')"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317403b'/%3E%3Cpath d='M11 9h10M11 16h8M11 23h10M11 9v14' stroke='%23ffffff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20261226">
+<link rel="preload" href="assets/clinica/portada-m.webp" as="image" media="(max-aspect-ratio:19/20)" fetchpriority="high">
+<link rel="preload" href="assets/clinica/portada.webp" as="image" media="(min-aspect-ratio:19/20)" fetchpriority="high">
+<script>document.documentElement.classList.add('js',...(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:['viva']))</script>
+<script src="main.js?v=20261226" defer onerror="document.documentElement.classList.remove('js','viva')"></script>
+<script src="recorrido.js?v=1" defer onerror="document.documentElement.classList.add('sin3d')"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
-<div class="entrada" aria-hidden="true"><p>ÉLITE</p></div>
-
 <header class="nav" id="nav">
-  <a class="logo" href="#top" aria-label="Élite Dental, inicio">ÉLITE <span>DENTAL</span></a>
+  <a class="logo" href="#top" aria-label="Élite Dental, inicio">Élite Dental</a>
   <nav class="nav__links" aria-label="Principal">
     <a href="#tratamientos">Tratamientos</a>
     <a href="#resultados">Resultados</a>
-    <a href="#clinica">Clínica</a>
+    <a href="#especialista">El doctor</a>
     <a href="#preguntas">Preguntas</a>
   </nav>
   <a class="btn btn--sm nav__cta" href="#agendar">Agendar</a>
@@ -47,61 +39,55 @@
   <nav aria-label="Menú">
     <a href="#tratamientos">Tratamientos</a>
     <a href="#resultados">Resultados</a>
-    <a href="#clinica">Clínica</a>
+    <a href="#especialista">El doctor</a>
     <a href="#preguntas">Preguntas</a>
   </nav>
-  <a class="btn btn--light" href="#agendar">Agendar valoración</a>
+  <a class="btn btn--claro" href="#agendar">Agendar valoración</a>
 </div>
 
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<canvas id="escena" data-modelo="assets/dientes3d.bin?v=1" aria-hidden="true"></canvas>
-
 <main id="main" tabindex="-1">
-<section class="hero" id="top">
-  <div class="hero__media"><img src="assets/smile.webp" srcset="assets/smile-m.webp 860w, assets/smile.webp 1408w" sizes="(max-width:820px) 150vw, 100vw" width="1408" height="768" alt="Sonrisa de cerca, con dientes blancos y naturales" fetchpriority="high"></div>
-  <div class="hero__copy">
-    <h1 class="display">Odontología de precisión. <em>Sonrisas diseñadas para durar.</em></h1>
-    <div class="hero__cta">
-      <a class="btn btn--light" href="#agendar">Agendar valoración</a>
-      <a class="link" href="#proceso">Cómo trabajamos</a>
+<section class="recorrido" id="recorrido" aria-label="Recorrido por la clínica">
+  <div class="escenario" id="top">
+    <picture class="portada"><source media="(max-aspect-ratio:19/20)" srcset="assets/clinica/portada-m.webp"><img src="assets/clinica/portada.webp" width="1600" height="1000" alt="Entrada de la clínica Élite Dental, con puertas de cristal y recepción al fondo" fetchpriority="high"></picture>
+    <canvas id="clinica" data-v="1" aria-hidden="true"></canvas>
+    <div class="hero" data-de="-1" data-a=".075">
+      <h1 class="h1">Implantes y diseño de sonrisa con un solo especialista.</h1>
+      <p>Pasa a conocer la clínica.</p>
+      <div class="hero__cta"><a class="btn btn--claro" href="#agendar">Agendar valoración</a></div>
     </div>
+    <div class="parada" data-de=".255" data-a=".365"><img src="assets/clinica/recepcion.webp" width="960" height="640" alt="Recepción con mostrador de madera clara y lámparas verdes" loading="lazy" decoding="async"><div class="placa"><h2 class="h3">Llegas y ya te esperamos.</h2><p>Tu cita quedó confirmada por WhatsApp, sin llamadas.</p></div></div>
+    <div class="parada" data-de=".525" data-a=".63"><img src="assets/clinica/consultorio.webp" width="960" height="640" alt="Consultorio con sillón dental verde y ventanal al jardín" loading="lazy" decoding="async"><div class="placa"><h2 class="h3">Un consultorio solo para ti.</h2><p>El doctor atiende a una persona a la vez.</p></div></div>
+    <div class="parada" data-de=".695" data-a=".80"><img src="assets/clinica/pantalla.webp" width="960" height="640" alt="Pantalla con el escaneo de los dientes junto al sillón" loading="lazy" decoding="async"><div class="placa"><h2 class="h3">Ves lo mismo que el doctor.</h2><p>Escaneo 3D en minutos y tu plan por etapas, con el precio de cada una.</p></div></div>
+    <div class="parada" data-de=".865" data-a=".955"><img src="assets/clinica/sillon.webp" width="960" height="640" alt="Vista al jardín desde el sillón dental" loading="lazy" decoding="async"><div class="placa"><h2 class="h3">Te recuestas y ves el jardín.</h2><p>Si algo te molesta, levantas la mano y paramos.</p></div></div>
+    <div class="velo" id="velo" aria-hidden="true"></div>
   </div>
-</section>
-
-<section class="historia" id="proceso" aria-label="Cómo trabajamos">
-  <div class="esc" data-escena="1"><div class="txt"><h2 class="h2">Vemos tu boca completa.</h2><p>Un escaneo 3D en minutos, sin pasta ni moldes.</p></div></div>
-  <div class="esc" data-escena="2"><div class="txt"><h2 class="h2">Buscamos la causa, <em>no solo la molestia.</em></h2><p>Revisamos diente por diente hasta saber dónde empezó.</p></div></div>
-  <div class="esc" data-escena="3"><div class="txt"><h2 class="h2">También <em>lo que no se ve.</em></h2><p>La radiografía digital nos muestra el diente por dentro, hasta la raíz.</p></div></div>
-  <div class="esc" data-escena="4"><div class="txt"><h2 class="h2">Y armamos tu plan <em>por etapas.</em></h2><p>Sabes qué sigue, cuánto tarda y cuánto cuesta antes de empezar.</p></div></div>
-  <img class="quieta" src="assets/teeth-macro-m.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
-  <div class="etiquetas" aria-hidden="true"><span data-diente="46" data-en="2"><b>Empezó aquí</b></span><span data-diente="12" data-en="4"><b>Etapa 1</b></span><span data-diente="35" data-en="4"><b>Etapa 2</b></span><span data-diente="42" data-en="4"><b>Etapa 3</b></span></div>
 </section>
 
 <section class="txs" id="tratamientos">
   <div class="txs__left">
-    <h2 class="h2">¿Qué necesita <em>tu sonrisa?</em></h2>
+    <h2 class="h2">¿Qué necesita tu sonrisa?</h2>
     <ol class="txs__list" id="txList">
       <li class="is-on"><h3><button type="button" id="tx0" aria-expanded="true" aria-controls="txd0">Implantes dentales</button></h3>
-        <div class="txs__desc" id="txd0" role="region" aria-labelledby="tx0"><div><img class="txs__pic" src="assets/models-m.webp" width="640" height="440" alt="" loading="lazy" decoding="async" style="object-position:30% 60%"><p>Recupera el diente que perdiste, planeado con tomografía 3D para que se sienta tuyo.</p><a class="link" href="#agendar" data-treat="Implantes dentales">Pedir cita para esto</a></div></div></li>
+        <div class="txs__desc" id="txd0" role="region" aria-labelledby="tx0"><div><figure class="pieza pieza--implante" role="img" aria-label="El implante entra al hueso y arriba se coloca la corona"><img class="c0" src="assets/piezas/implante-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/implante-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c2" src="assets/piezas/implante-2.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c3" src="assets/piezas/implante-3.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure><p>Recupera el diente que perdiste. Primero lo planeamos con tomografía 3D para que se sienta tuyo.</p><a class="link" href="#agendar" data-treat="Implantes dentales">Pedir cita para esto</a></div></div></li>
       <li><h3><button type="button" id="tx1" aria-expanded="false" aria-controls="txd1">Diseño de sonrisa</button></h3>
-        <div class="txs__desc" id="txd1" role="region" aria-labelledby="tx1"><div><img class="txs__pic" src="assets/smile-m.webp" width="640" height="440" alt="" loading="lazy" decoding="async" style="object-position:50% 55%"><p>Carillas y blanqueamiento con la forma y el color que van con tu cara.</p><a class="link" href="#agendar" data-treat="Diseño de sonrisa">Pedir cita para esto</a></div></div></li>
+        <div class="txs__desc" id="txd1" role="region" aria-labelledby="tx1"><div><figure class="pieza pieza--carillas" role="img" aria-label="Carillas que se colocan al frente de los dientes"><img class="c0" src="assets/piezas/carillas-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/carillas-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure><p>Carillas delgadas sobre tus dientes, con la forma y el color que van con tu cara.</p><a class="link" href="#agendar" data-treat="Diseño de sonrisa">Pedir cita para esto</a></div></div></li>
       <li><h3><button type="button" id="tx2" aria-expanded="false" aria-controls="txd2">Ortodoncia invisible</button></h3>
-        <div class="txs__desc" id="txd2" role="region" aria-labelledby="tx2"><div><img class="txs__pic" src="assets/teeth-macro-m.webp" width="640" height="440" alt="" loading="lazy" decoding="async" style="object-position:50% 40%"><p>Alineadores transparentes que te quitas para comer.</p><a class="link" href="#agendar" data-treat="Ortodoncia invisible">Pedir cita para esto</a></div></div></li>
+        <div class="txs__desc" id="txd2" role="region" aria-labelledby="tx2"><div><figure class="pieza pieza--alineador" role="img" aria-label="Alineador transparente que se coloca sobre los dientes"><img class="c0" src="assets/piezas/alineador-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/alineador-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure><p>Alineadores transparentes que te quitas para comer.</p><a class="link" href="#agendar" data-treat="Ortodoncia invisible">Pedir cita para esto</a></div></div></li>
       <li><h3><button type="button" id="tx3" aria-expanded="false" aria-controls="txd3">Rehabilitación oral</button></h3>
-        <div class="txs__desc" id="txd3" role="region" aria-labelledby="tx3"><div><img class="txs__pic" src="assets/clinic-m.webp" width="640" height="440" alt="" loading="lazy" decoding="async" style="object-position:62% 60%"><p>Para volver a morder y sonreír sin cuidarte, aunque falten varios dientes.</p><a class="link" href="#agendar" data-treat="Rehabilitación oral">Pedir cita para esto</a></div></div></li>
+        <div class="txs__desc" id="txd3" role="region" aria-labelledby="tx3"><div><figure class="pieza pieza--puente" role="img" aria-label="Puente dental que repone un diente faltante"><img class="c0" src="assets/piezas/puente-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/puente-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure><p>Para volver a morder sin cuidarte, aunque falten varios dientes.</p><a class="link" href="#agendar" data-treat="Rehabilitación oral">Pedir cita para esto</a></div></div></li>
     </ol>
   </div>
   <div class="txs__media" aria-hidden="true">
-    <figure class="tm is-on"><img src="assets/models.webp" alt="" loading="lazy" decoding="async" style="object-position:30% 60%"></figure>
-    <figure class="tm"><img src="assets/smile.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 55%"></figure>
-    <figure class="tm"><img src="assets/teeth-macro.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 40%"></figure>
-    <figure class="tm"><img src="assets/clinic.webp" alt="" loading="lazy" decoding="async" style="object-position:62% 60%"></figure>
+    <figure class="pieza pieza--implante is-on"><img class="c0" src="assets/piezas/implante-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/implante-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c2" src="assets/piezas/implante-2.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c3" src="assets/piezas/implante-3.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure>
+    <figure class="pieza pieza--carillas"><img class="c0" src="assets/piezas/carillas-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/carillas-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure>
+    <figure class="pieza pieza--alineador"><img class="c0" src="assets/piezas/alineador-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/alineador-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure>
+    <figure class="pieza pieza--puente"><img class="c0" src="assets/piezas/puente-0.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="c1" src="assets/piezas/puente-1.webp" width="900" height="900" alt="" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
 <section class="res" id="resultados">
   <div class="res__head">
-    <h2 class="h2">Mira <em>la diferencia.</em></h2>
+    <h2 class="h2">Mira la diferencia.</h2>
     <div class="res__tabs" id="resTabs" role="group" aria-label="Elige un caso">
       <button type="button" aria-pressed="true">Color</button><button type="button" aria-pressed="false">Espacio</button><button type="button" aria-pressed="false">Alineación</button>
     </div>
@@ -117,26 +103,16 @@
 </section>
 
 <section class="doc" id="especialista">
-  <div class="doc__txt rv">
-    <p class="doc__pre">Te atiende</p>
-    <h2 class="doc__name">Alejandro <em>Martínez</em></h2>
+  <figure class="doc__photo puerta"><img src="assets/doctor.webp" srcset="assets/doctor-m.webp 640w, assets/doctor.webp 880w" sizes="(max-width:820px) 100vw, 46vw" width="880" height="1168" alt="Doctor con bata blanca en su consultorio" loading="lazy" decoding="async"><figcaption>Imagen de muestra</figcaption></figure>
+  <div class="doc__txt">
+    <h2 class="h2">Te atiende Alejandro Martínez.</h2>
     <p class="doc__role">Especialista en implantes y rehabilitación oral. Te revisa, arma tu plan y hace tu tratamiento, de principio a fin.</p>
-  </div>
-  <figure class="doc__photo rv"><img src="assets/doctor.webp" srcset="assets/doctor-m.webp 640w, assets/doctor.webp 880w" sizes="(max-width:820px) 100vw, 520px" width="880" height="1168" alt="Doctor con bata blanca en su consultorio" loading="lazy" decoding="async"><figcaption>Imagen de muestra</figcaption></figure>
-</section>
-
-<section class="fac" id="clinica">
-  <h2 class="h2">Un lugar para <em>estar en calma.</em></h2>
-  <div class="tira" id="tira" role="group" aria-label="Fotos de la clínica">
-    <button type="button" class="foto" aria-pressed="true"><img src="assets/reception.webp" srcset="assets/reception-m.webp 640w, assets/reception.webp 1024w" sizes="(max-width:820px) 84vw, 60vw" alt="Recepción luminosa con madera clara" loading="lazy" decoding="async"><span>Recepción</span></button>
-    <button type="button" class="foto" aria-pressed="false"><img src="assets/room.webp" srcset="assets/room-m.webp 640w, assets/room.webp 1024w" sizes="(max-width:820px) 84vw, 60vw" alt="Consultorio con sillón dental y ventanal" loading="lazy" decoding="async"><span>Consultorio</span></button>
-    <button type="button" class="foto" aria-pressed="false"><img src="assets/tech.webp" srcset="assets/tech-m.webp 640w, assets/tech.webp 1024w" sizes="(max-width:820px) 84vw, 60vw" alt="Pantalla con radiografía y escáner dental" loading="lazy" decoding="async"><span>Diagnóstico</span></button>
-    <button type="button" class="foto" aria-pressed="false"><img src="assets/tools.webp" srcset="assets/tools-m.webp 640w, assets/tools.webp 1024w" sizes="(max-width:820px) 84vw, 60vw" alt="Instrumentos esterilizados en una charola" loading="lazy" decoding="async"><span>Esterilización</span></button>
+    <a class="link" href="#agendar">Agendar con el doctor</a>
   </div>
 </section>
 
 <section class="faq" id="preguntas">
-  <h2 class="h2">Antes de <em>tu primera cita.</em></h2>
+  <h2 class="h2">Antes de tu primera cita.</h2>
   <div class="faq__l">
     <details name="faq"><summary>¿Qué pasa en la valoración?</summary><div><p>Platicamos qué te molesta o qué quieres cambiar, revisamos tu boca y te explicamos qué encontramos. Sales con tu plan por escrito.</p></div></details>
     <details name="faq"><summary>¿Me va a doler?</summary><div><p>Usamos anestesia local cuando hace falta y te avisamos cada paso antes de hacerlo. Si algo te molesta, levantas la mano y paramos.</p></div></details>
@@ -147,9 +123,8 @@
 </section>
 
 <section class="cita" id="agendar">
-  <img class="cita__fondo" src="assets/clinic.webp" srcset="assets/clinic-m.webp 640w, assets/clinic.webp 1408w" sizes="100vw" alt="" loading="lazy" decoding="async">
   <div class="cita__in">
-    <h2 class="h2 h2--xl">Tu próxima sonrisa <em>comienza aquí.</em></h2>
+    <h2 class="h2">Agenda tu valoración.</h2>
     <form class="form" id="form">
       <fieldset><legend>¿Qué buscas?</legend><div class="chips" id="cTrat">
         <label><input type="radio" name="trat" value="una valoración" checked><span>Valoración</span></label><label><input type="radio" name="trat" value="Implantes dentales"><span>Implantes</span></label><label><input type="radio" name="trat" value="Diseño de sonrisa"><span>Diseño de sonrisa</span></label><label><input type="radio" name="trat" value="Ortodoncia invisible"><span>Ortodoncia</span></label><label><input type="radio" name="trat" value="Rehabilitación oral"><span>Rehabilitación</span></label></div></fieldset>
@@ -159,13 +134,13 @@
     <div class="chat">
       <div class="chat__top"><i aria-hidden="true">É</i><b>Élite Dental</b></div>
       <p class="globo" id="globo" aria-live="polite">Hola, quiero agendar una valoración en Élite Dental.</p>
-      <a class="btn btn--light" id="enviar" href="https://wa.me/524427112888?text=Hola%2C%20quiero%20agendar%20una%20valoraci%C3%B3n%20en%20%C3%89lite%20Dental" target="_blank" rel="noopener">Pedir mi cita por WhatsApp</a>
+      <a class="btn" id="enviar" href="https://wa.me/524427112888?text=Hola%2C%20quiero%20agendar%20una%20valoraci%C3%B3n%20en%20%C3%89lite%20Dental" target="_blank" rel="noopener">Pedir mi cita por WhatsApp</a>
       <p class="nota">Recepción te confirma la hora exacta.</p>
     </div>
   </div>
   <footer class="foot">
     <address>Av. Presidente Masaryk 000, Polanco, Ciudad de México<br>Lunes a viernes, 9:00 a 19:00. Sábado, 10:00 a 14:00.</address>
-    <p>Clínica ficticia: página de muestra. El doctor, la dirección y las fotos no son reales.<br>Modelo 3D simplificado, hecho con BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC BY-SA 2.1 Japón</a>.</p>
+    <p>Clínica ficticia: página de muestra. El doctor, la dirección, las fotos y el recorrido 3D no son reales.<br>Dientes 3D adaptados de BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC BY-SA 2.1 Japón</a>.</p>
   </footer>
 </section>
 </main>
