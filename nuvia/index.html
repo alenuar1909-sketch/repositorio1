@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <script>
 // La letra del logo (772 bytes) va aquí para que la palabra grande no brinque al cargar
 try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAAAABdQAAAK3AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcMAZgAFQKgniCNAE2AiQDHAsQAAQgBYNEByAbsQQRlZvhIL5KoKc1efEodgfRxsrJR5z7l7ZaZDb53uTgiey+XlX3+J+RrWfPUCQjkkKJ6W0AHD/vh1QW+QWEMvHexCpG7n+A6dqV3z//N9PGIlkAPIcGVriGfcwowKVZWYHUnQZy7+iOcENtc3VIsOw7qXAzAoQUpThSr0GzdvhYgCwBIDHSiTFIOG8/ZUIZiidQbxAOM23NYD2DAzpfOwFNfUJ6UEZaAPhA0AhwXmjcrkFLthIzwRb+v51+dqSOBQRAY70IlMQCChggLwYB8mKpBSTwUSwxvRnMCCZkCYFi/G3dNuuttjQh/r8HQHbAB4YCCwAACwAIiiIIksiTSNi8+bx7t2XanWjBLabeDJ88eBAtuJchkQ3l4N1w/v378uZ+OP8uU+9FCx7IC7qzvQ2dL/fQ0Ey7DWk38zYn4siDaGK1byKdest2viOmb9eoW9gj6uXNTEqelZE+KzlpZjpFhq+njaxfv2qn1oTXgfhAy9mdMqvWgwa1pnfYVqPBpWzZBudatRo0SYNLLQYMdGgmMtNtNyngxPzphXVxf2alTaVLb6qUKS480GRlx9SK9MuIDzRb2Sm9Qi2hUvmhFwguU6TSlkmLjsm4M1/9OAAIYMX1J1de3TNHtX++MR8BHu7cF+BJ/gqXXr89OGTbIXgoAAINdoNNAKUguBln8+SvFCZZ91BUkoh1OzV0O5V1DAECeCwlwThcBKU4LtAPMCjgMwCD2ADYDltayM52WvE5ShsqcIK2FOQ77RCKS7sUlJzrslNBkqkdoMw3ND2kuu3Fo/4irBhvMI4MNxh1H0xFKhrbRKEOPjKP1sMQBdNWSzOg8UhsSuC05EepELmyn7Wua2Kk52zBli//42v2QAXjj++v32y3++IYVkAQRDTAX3pBgeQbKAyagWE3wddar+OdrLJuAA=='),c=>c.charCodeAt(0)).buffer,{weight:'700'});document.fonts.add(f)}catch(e){}
@@ -35,8 +35,8 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
 </script>
 <script src="assets/gsap.min.js" defer></script>
 <script src="asistente/dientes.js?v=6" defer></script>
-<script src="main.js?v=9" defer onerror="document.documentElement.classList.remove('js','viva')"></script>
-<script src="escena.js?v=1" defer onerror="document.documentElement.classList.remove('viva')"></script>
+<script src="main.js?v=10" defer onerror="document.documentElement.classList.remove('js','viva')"></script>
+<script src="escena.js?v=2" defer onerror="document.documentElement.classList.remove('viva')"></script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -46,7 +46,7 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
 <header class="barra">
   <div class="ancho">
     <a class="logo" href="index.html" aria-label="nuvia, ir a Inicio">nuvia<i></i></a>
-    <nav class="enlaces" aria-label="Secciones"><a href="#fugas">Fugas de dinero</a><a href="#que-hacemos">Qué hacemos</a><a href="#ejemplo">Páginas web</a><a href="#whatsapp">WhatsApp</a><a href="#asistente">Software</a><a href="#servicios">Precios</a></nav>
+    <nav class="enlaces" aria-label="Secciones"><a href="#fugas">Fugas de dinero</a><a href="#que-hacemos">Qué hacemos</a><a href="#servicios">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a></nav>
     <a class="boton chico cotizar" href="#cotizar">Cotizar</a>
     <button class="abrir" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   </div>
@@ -55,9 +55,6 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
     <ul>
       <li><a href="#fugas">Fugas de dinero</a></li>
       <li><a href="#que-hacemos">Qué hacemos</a></li>
-      <li><a href="#ejemplo">Páginas web</a></li>
-      <li><a href="#whatsapp">WhatsApp</a></li>
-      <li><a href="#asistente">Software</a></li>
       <li><a href="#servicios">Precios</a></li>
       <li><a href="#preguntas">Preguntas</a></li>
       <li><a href="#contacto">Contacto</a></li>
@@ -88,47 +85,35 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
 <section class="historia" id="historia" aria-label="Qué cambia con nuvia">
   <div class="esc izq" data-escena="1"><div class="txt"><h2>Hoy tu clínica está en pedazos.</h2><p class="tenue">El chat en un celular, la agenda en papel y el presupuesto en una hoja que nadie volvió a ver.</p></div></div>
   <div class="esc bajo" data-escena="2"><div class="txt"><h2>Nosotros la juntamos.</h2><p class="tenue">Tu página, tu WhatsApp y tu consultorio, con un solo equipo detrás.</p></div></div>
-  <div class="esc izq" data-escena="3"><div class="txt"><p class="dictado"><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>“Caries en la 46”</p><h2>Lo dices y se marca.</h2><p class="tenue">Sin soltar el instrumental y sin pedirle a nadie que capture.</p></div></div>
-  <div class="esc der" data-escena="4"><div class="txt"><h2>Tu paciente por fin lo ve.</h2><p class="tenue">Su radiografía en grande y su tratamiento marcado. Entiende qué tiene y decide contigo.</p><p class="tenue letra">El diente 3D de esta página es una ilustración. El software usa tus radiografías y un odontograma.</p></div></div>
+  <div class="esc izq" data-escena="3"><div class="txt"><p class="dictado"><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>“Caries en la 46”</p><h2>Lo dices, se marca y tu paciente lo ve.</h2><p class="tenue">Así entiende qué tiene y decide contigo.</p><p class="tenue letra">El diente 3D es una ilustración. El software usa tus radiografías y un odontograma.</p></div></div>
   <div class="etiquetas" aria-hidden="true"><span data-diente="12" data-en="1"><b>Chat sin contestar</b></span><span data-diente="35" data-en="1"><b>Cita sin confirmar</b></span><span data-diente="42" data-en="1"><b>Presupuesto en papel</b></span><span data-diente="46" data-en="3"><b>Pieza 46</b></span></div>
 </section>
 
 <section class="seccion" id="fugas">
   <div class="ancho">
-    <div class="titulo entra"><h2>7 fugas de dinero en un consultorio.</h2><p class="tenue">Ninguna aparece en tu estado de cuenta. Revisa cuántas reconoces.</p></div>
+    <div class="titulo entra"><h2>7 fugas de dinero en un consultorio.</h2><p class="tenue">Toca cada una para ver cómo se tapa.</p></div>
     <div class="cuenta-fugas"><div class="marcador" aria-hidden="true"><p class="rueda"><span>1<br>2<br>3<br>4<br>5<br>6<br>7</span></p><p>de 7</p></div>
     <ol class="fugas">
-      <li class="entra"><b aria-hidden="true">1</b><div><h3>El mensaje que contestas tarde</h3><p class="tenue">Preguntó cuánto cuesta una limpieza mientras atendías. Cuando le respondes, ya preguntó en otra clínica.</p></div><div class="tapa"><p>WhatsApp le contesta al momento, también de noche.</p><p class="quien">WhatsApp automático <span class="estado ya">Disponible</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">2</b><div><h3>El paciente que te buscó y no te encontró</h3><p class="tenue">Le recomendaron tu clínica, no halló tratamientos ni dirección y siguió buscando.</p></div><div class="tapa"><p>Una página propia con lo que haces y un botón para escribirte.</p><p class="quien">Página web <span class="estado ya">Disponible</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">3</b><div><h3>El sillón vacío</h3><p class="tenue">No llegó y no avisó. La renta, la luz y tu asistente se pagan igual.</p></div><div class="tapa"><p>Un recordatorio el día anterior, para confirmar o cambiar la cita.</p><p class="quien">WhatsApp automático <span class="estado">En piloto</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">4</b><div><h3>El “lo pienso”</h3><p class="tenue">No entendió para qué necesita la corona, así que no la aceptó.</p></div><div class="tapa"><p>Ve su diente en grande y el tratamiento marcado sobre él.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">5</b><div><h3>El presupuesto que se quedó en papel</h3><p class="tenue">Se lo llevó escrito a mano y nadie lo volvió a mencionar.</p></div><div class="tapa"><p>El software te avisa a quién escribirle y deja listo el mensaje.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">6</b><div><h3>El que se fue sin su siguiente cita</h3><p class="tenue">Dijo “luego te marco” y el tratamiento quedó a medias.</p></div><div class="tapa"><p>Agendas con la voz antes de que se levante del sillón.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
-      <li class="entra"><b aria-hidden="true">7</b><div><h3>El abono que nadie apuntó</h3><p class="tenue">Pagó una parte y no queda claro cuánto debe.</p></div><div class="tapa"><p>Registras el pago al momento y ves el saldo.</p><p class="quien">Software <span class="estado">En piloto</span></p></div></li>
+      <li><h3><span class="n" aria-hidden="true">1</span>El mensaje que contestas tarde</h3><div class="cuerpo"><div><p class="tenue">Cuando respondes, ya preguntó en otra clínica.</p><p class="tapa">WhatsApp le contesta al momento, también de noche.</p><p class="quien"><a href="#whatsapp">WhatsApp automático</a> <span class="estado ya">Disponible</span></p></div></div></li>
+      <li><h3><span class="n" aria-hidden="true">2</span>El paciente que no te encontró</h3><div class="cuerpo"><div><p class="tenue">Le recomendaron tu clínica, no halló tratamientos ni dirección y siguió buscando.</p><p class="tapa">Una página propia con lo que haces y un botón para escribirte.</p><p class="quien"><a href="#ejemplo">Página web</a> <span class="estado ya">Disponible</span></p></div></div></li>
+      <li><h3><span class="n" aria-hidden="true">3</span>El sillón vacío</h3><div class="cuerpo"><div><p class="tenue">No llegó y no avisó. La renta, la luz y tu asistente se pagan igual.</p><p class="tapa">Un recordatorio el día anterior, para confirmar o cambiar la cita.</p><p class="quien"><a href="#whatsapp">WhatsApp automático</a> <span class="estado">En piloto</span></p></div></div></li>
+      <li><h3><span class="n" aria-hidden="true">4</span>El “lo pienso”</h3><div class="cuerpo"><div><p class="tenue">No entendió para qué necesita la corona, así que no la aceptó.</p><p class="tapa">Ve su diente en grande y el tratamiento marcado sobre él.</p><p class="quien"><a href="#asistente">Software</a> <span class="estado">En piloto</span></p></div></div></li>
+      <li><h3><span class="n" aria-hidden="true">5</span>El presupuesto que se quedó en papel</h3><div class="cuerpo"><div><p class="tenue">Se lo llevó escrito a mano y nadie lo volvió a mencionar.</p><p class="tapa">El software te avisa a quién escribirle y deja listo el mensaje.</p><p class="quien"><a href="#asistente">Software</a> <span class="estado">En piloto</span></p></div></div></li>
+      <li><h3><span class="n" aria-hidden="true">6</span>El que se fue sin su siguiente cita</h3><div class="cuerpo"><div><p class="tenue">Dijo “luego te marco” y el tratamiento quedó a medias.</p><p class="tapa">Agendas con la voz antes de que se levante del sillón.</p><p class="quien"><a href="#asistente">Software</a> <span class="estado">En piloto</span></p></div></div></li>
+      <li><h3><span class="n" aria-hidden="true">7</span>El abono que nadie apuntó</h3><div class="cuerpo"><div><p class="tenue">Pagó una parte y no queda claro cuánto debe.</p><p class="tapa">Registras el pago al momento y ves el saldo.</p><p class="quien"><a href="#asistente">Software</a> <span class="estado">En piloto</span></p></div></div></li>
     </ol></div>
-    <figure class="dato entra">
-      <p class="cifra brillo">61%</p>
-      <div><p>menos riesgo de faltar a la cita entre pacientes de ortodoncia que recibieron recordatorios.</p>
-      <figcaption>Revisión de ensayos clínicos, <a href="https://doi.org/10.1093/ejo/cjy045" target="_blank" rel="noopener">European Journal of Orthodontics, 2019</a>. No es un estudio de nuestros clientes ni una promesa de resultado.</figcaption></div>
-    </figure>
-  </div>
-</section>
-
-<section class="seccion claro limpio" id="calculadora">
-  <div class="ancho dos">
-    <div class="entra">
-      <h2>¿Cuánto se te va al mes?</h2>
-      <p class="tenue calc-nota">Pon los números de tu clínica. Los que ves son solo un ejemplo.</p>
-      <form class="calc" id="calc" hidden>
+    <details class="calculadora" id="calculadora">
+      <summary><span>¿Cuánto se te va al mes? <small>Calcúlalo con tus números</small></span><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <div class="dos">
+        <div><p class="calc-nota">Los números que ves son solo un ejemplo.</p><form class="calc" id="calc" hidden>
         <label for="c-cita">Lo que cobras en una cita normal</label><span class="campo">$<input id="c-cita" type="number" inputmode="numeric" min="0" max="100000" step="any" value="800"></span>
         <label for="c-faltas">Pacientes que faltan por semana</label><span class="campo"><input id="c-faltas" type="number" inputmode="numeric" min="0" max="500" step="any" value="3"></span>
         <label for="c-mensajes">Personas por semana que escriben y no contestas a tiempo</label><span class="campo"><input id="c-mensajes" type="number" inputmode="numeric" min="0" max="1000" step="any" value="5"></span>
         <label for="c-planes">Presupuestos al mes que nadie retoma</label><span class="campo"><input id="c-planes" type="number" inputmode="numeric" min="0" max="1000" step="any" value="4"></span>
         <label for="c-plan">Lo que vale un presupuesto normal</label><span class="campo">$<input id="c-plan" type="number" inputmode="numeric" min="0" max="1000000" step="any" value="5000"></span>
       </form>
-      <noscript><p>La calculadora necesita JavaScript. La cuenta es sencilla: citas perdidas por semana, por lo que cobras, por 4.3 semanas.</p></noscript>
-    </div>
-    <div class="saldo" id="saldo" hidden>
+      <noscript><p>La calculadora necesita JavaScript. La cuenta es sencilla: citas perdidas por semana, por lo que cobras, por 4.3 semanas.</p></noscript></div>
+        <div class="saldo" id="saldo" hidden>
       <p>Se te pueden estar yendo</p>
       <p class="total" id="c-total" aria-live="polite"></p>
       <p class="tenue">al mes, según tus números</p>
@@ -137,205 +122,100 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
       <p class="paga" id="c-paga"></p>
       <p class="tenue letra">Es una estimación de ventas, no de ganancia. Suponemos que 3 de cada 10 mensajes acabarían en cita y que 2 de cada 10 presupuestos se aceptarían. Ninguna herramienta recupera el total.</p>
     </div>
+      </div>
+    </details>
   </div>
 </section>
 
 <section class="seccion ofrece" id="que-hacemos">
   <div class="ancho">
-    <div class="titulo entra"><h2>Tres formas de tapar las fugas.</h2><p class="tenue">Puedes contratar una sola o juntarlas.</p></div>
-    <div class="prods">
-      <article class="prod entra azul"><div class="mini web" aria-hidden="true"><i></i><i></i><i></i><b></b><s></s><s></s><em>Agendar</em></div><h3>Página web <span class="estado ya">Disponible</span></h3><p>El sitio de tu clínica, con tus tratamientos y un botón a tu WhatsApp.</p><p class="tenue">Para que te encuentren y te pidan cita.</p><p class="precio"><small>desde</small> $4,000</p><p class="mas">+ $500 al mes</p><a class="enlace" href="#ejemplo">Ver un ejemplo</a></article>
-      <article class="prod entra menta"><div class="mini chat" aria-hidden="true"><span>¿Cuánto cuesta una limpieza?</span><b><i></i><i></i><i></i></b></div><h3>WhatsApp automático <span class="estado ya">Disponible</span></h3><p>Tu chat contesta solo precios, horarios y ubicación, y toma solicitudes de cita.</p><p class="tenue">Para no dejar a nadie en visto.</p><p class="precio">$1,500</p><p class="mas">un solo pago</p><a class="enlace" href="#whatsapp">Ver cómo contesta</a></article>
-      <article class="prod entra violeta"><div class="mini voz" aria-hidden="true"><span class="orbe"><svg class="icono" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></div><h3>Software para la clínica <span class="estado">En piloto</span></h3><p>Un programa que obedece tu voz: radiografía, odontograma, presupuesto, agenda y pagos.</p><p class="tenue">Para que el paciente entienda y tú no captures.</p><p class="precio">$990 <small>al mes</small></p><p class="mas">+ $4,900 de instalación, un solo pago</p><a class="enlace" href="#asistente">Ver cómo funciona</a></article>
+    <div class="titulo medio entra"><h2>Tres formas de tapar las fugas.</h2><p class="tenue">Contrata una sola o júntalas.</p></div>
+    <div class="tabs" role="tablist" aria-label="Productos" hidden>
+      <button type="button" role="tab" id="t-ejemplo" aria-controls="ejemplo" data-c="58 140 255">Página web</button>
+      <button type="button" role="tab" id="t-whatsapp" aria-controls="whatsapp" data-c="28 214 150">WhatsApp</button>
+      <button type="button" role="tab" id="t-asistente" aria-controls="asistente" data-c="124 92 255">Software</button>
     </div>
-  </div>
-</section>
 
-<section class="seccion claro vuela" id="ejemplo">
-  <div class="ancho">
-    <div class="titulo medio entra"><p class="rubro">Página web <span class="estado ya">Desde $4,000 + $500 al mes</span></p><h2>Así se vería tu clínica en internet.</h2><p class="tenue">Élite Dental es una clínica ficticia. Ábrela y recórrela.</p></div>
-    <a class="vitrina entra" href="https://indigo-crane-211821.hostingersite.com/" target="_blank" rel="noopener">
-      <img class="grande" src="assets/elite-dental.webp?v=2" width="1200" height="750" alt="Página de muestra Élite Dental en computadora" loading="lazy" decoding="async">
-      <img class="cel" src="assets/elite-dental-celular.webp?v=3" width="360" height="779" alt="Página de muestra Élite Dental en celular" loading="lazy" decoding="async">
-      <span class="boton">Abrir Élite Dental<span class="oculto"> (se abre en otra pestaña)</span></span>
-    </a>
-  </div>
-</section>
-
-<section class="seccion" id="whatsapp">
-  <div class="ancho recorrido">
-    <div class="titulo entra"><p class="rubro">WhatsApp automático <span class="estado ya">$1,500, un solo pago</span></p><h2>Domingo, 23:40. <span class="brillo">Tu WhatsApp contesta.</span></h2><p class="tenue">Del primer mensaje a la cita, sin que nadie se quede en visto.</p></div>
-    <ol class="tramos">
-      <li><h3>Contesta al momento <span class="estado ya">Disponible</span></h3><p class="tenue">Precios, horarios, ubicación y tratamientos, aunque el consultorio esté cerrado.</p>
-        <div class="cuadro"><p class="hora">Domingo, 23:40. Consultorio cerrado</p><p class="burbuja cliente">Hola, ¿cuánto cuesta una limpieza?</p><p class="burbuja">¡Hola! Te paso el precio y los horarios. ¿Quieres venir esta semana?</p></div></li>
-      <li><h3>Encamina la cita <span class="estado ya">Disponible</span></h3><p class="tenue">Pide el día y el motivo para que recepción solo confirme.</p>
-        <div class="cuadro"><p class="burbuja">¿Qué día te acomoda?</p><p class="burbuja cliente">El martes en la mañana, para limpieza</p><p class="burbuja">Listo, se lo paso a recepción para que te confirme.</p></div></li>
-      <li><h3>Recuerda la cita <span class="estado">En piloto</span></h3><p class="tenue">Un mensaje el día anterior, con opción de confirmar o cambiar.</p>
-        <div class="cuadro"><p class="hora">Un día antes</p><p class="burbuja">Hola, Lucía. Te esperamos mañana a las 10:00. ¿Confirmas?</p><p class="eleccion"><span>Confirmo</span><span>Cambiar</span></p></div></li>
-      <li><h3>Sabe cuándo parar <span class="estado">En piloto</span></h3><p class="tenue">Si el paciente habla de dolor o sangrado, le pasa el chat a tu equipo. Nunca diagnostica.</p>
-        <div class="cuadro"><p class="burbuja cliente">Me sigue sangrando desde la extracción</p><p class="alerta">Pasa a una persona. Recepción recibe el aviso.</p></div></li>
-    </ol>
-  </div>
-</section>
-
-<section class="seccion claro odonto" id="asistente">
-  <div class="ancho">
-    <div class="titulo medio entra">
-      <p class="rubro">Software para la clínica <span class="estado">$990 al mes, en piloto</span></p><h2>Dicta la pieza. Se marca sola.</h2>
-      <p class="tenue">Dices lo que ves y el paciente lo entiende al momento. Nada se guarda hasta que tú confirmas.</p>
+    <div class="hoja azul" id="ejemplo">
+      <div class="dice"><h3>Página web <span class="estado ya">Disponible</span></h3><p>El sitio de tu clínica, para que te encuentren y te pidan cita.</p>
+        <ul class="incluye"><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Tus tratamientos, con tu logo, fotos y colores</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Botón directo a tu WhatsApp</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Hosting, dominio y 2 cambios al mes</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Lista en 20 días hábiles</span></li></ul>
+        <p class="precio"><small>desde</small> $4,000 <small>+ $500 al mes</small></p>
+        <div class="botones"><a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesa%20una%20p%C3%A1gina%20web%20para%20mi%20cl%C3%ADnica%20dental">Cotizar página</a></div></div>
+      <a class="visual vitrina" href="https://indigo-crane-211821.hostingersite.com/" target="_blank" rel="noopener">
+        <img class="grande" src="assets/elite-dental.webp?v=2" width="1200" height="750" alt="Página de muestra Élite Dental en computadora" loading="lazy" decoding="async">
+        <img class="cel" src="assets/elite-dental-celular.webp?v=3" width="360" height="779" alt="Página de muestra Élite Dental en celular" loading="lazy" decoding="async">
+        <span class="pie-foto">Muestra con una clínica ficticia. <b>Abrir Élite Dental</b><span class="oculto"> (se abre en otra pestaña)</span></span>
+      </a>
     </div>
-    <p class="frase"><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="frase">“Caries en la 26, oclusal y mesial”</span></p>
-    <div class="boca sola" id="boca" role="img" aria-label="Odontograma con dientes realistas, vistos de lado y por arriba"><noscript><img src="assets/demo-odontograma.webp?v=2" width="1600" height="900" alt=""></noscript></div>
-    <div class="opciones" id="dictados" hidden>
-      <button type="button" data-n="26" data-t="caries" data-c="oclusal,mesial">Caries en la 26, oclusal y mesial</button>
-      <button type="button" data-n="11" data-t="corona">Corona en la 11</button>
-      <button type="button" data-n="46" data-t="implante">Implante en la 46</button>
-      <button type="button" data-n="24" data-t="endodoncia">Endodoncia en la 24</button>
-    </div>
-  </div>
-</section>
 
-<section class="seccion rayos" id="radiografia">
-  <div class="ancho"><div class="titulo medio entra">
-    <h2>Pide un diente. Míralo en grande.</h2>
-    <p class="tenue">El paciente deja de adivinar qué hay en la placa: lo tiene enfrente, del tamaño de la tele.</p>
-  </div></div>
-  <div class="placa" id="placa"><div class="lienzo"><img src="asistente/assets/radiografia.webp" srcset="asistente/assets/radiografia-chica.webp 1130w, asistente/assets/radiografia.webp 2260w" sizes="100vw" width="2260" height="1020" alt="Radiografía panorámica real con los 32 dientes" loading="lazy" decoding="async"></div><span class="pieza" data-p="25" aria-hidden="true"></span></div>
-  <div class="opciones" id="acercar" hidden><button type="button" data-p="">Completa</button><button type="button" data-p="25">Agranda la 25</button><button type="button" data-p="46">Muestra la 46</button><button type="button" data-p="38">Muestra la 38</button></div>
-</section>
-
-<section class="seccion claro" id="consultorio">
-  <div class="ancho">
-    <div class="titulo entra"><h2>Todo el consultorio, con la voz.</h2><p class="tenue">Cuatro pantallas, no cincuenta botones: hoy, paciente, agenda y sala de espera.</p></div>
-    <div class="mosaico">
-      <article class="pza noche entera entra"><div class="junto"><h3>Ves cuánto dinero recuperas</h3><p class="tenue">Presupuestos sin respuesta, citas sin confirmar y saldos, en una sola lista. Cuando un paciente acepta o paga, el contador sube.</p><p class="tenue">Es privada, para tu equipo. Cifras de ejemplo.</p></div>
-        <dl class="contador"><div><dt>En riesgo</dt><dd>$28,300</dd></div><div><dt>Recuperado este mes</dt><dd class="sube">$8,500</dd></div></dl></article>
-      <article class="pza doble entra"><h3>El presupuesto se arma mientras hablas</h3><p class="tenue">“El implante en quince mil.” El total cambia y queda listo para mandarse por WhatsApp.</p>
-        <div class="cuenta"><p><span>Resina, pieza 26</span><span>$1,200</span></p><p><span>Implante, pieza 46</span><span><s>$18,000</s>$15,000</span></p><p class="suma"><span>Total</span><span>$16,200</span></p></div></article>
-      <article class="pza doble entra"><h3>La siguiente cita, antes de que se levante</h3><p class="tenue">“Agéndalo el jueves a las diez.” Si está ocupado, te ofrece otros horarios.</p>
-        <div><ul class="horas"><li><b>9:00</b>Revisión</li><li class="nueva"><b>10:00</b>Ana T. Seguimiento</li><li><b>11:30</b>Ortodoncia</li></ul></div></article>
-      <article class="pza noche entra"><h3>Habla desde tu celular</h3><p class="tenue">Escaneas un código y listo. Sin instalar nada.</p><div><span class="orbe"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></div></article>
-      <article class="pza noche entra"><h3>La sala sabe quién sigue</h3><p class="tenue">Solo el turno, nunca el nombre.</p><div><p class="turno brillo">A-13</p><p class="tenue">Pasa al consultorio 1</p></div></article>
-      <article class="pza entra"><h3>Tú decides siempre</h3><p class="tenue">Repite lo que entendió y espera tu sí. No diagnostica: anota lo que tú dices.</p><div class="botones"><span class="boton" aria-hidden="true">Confirmar</span><span class="boton linea" aria-hidden="true">Cancelar</span></div></article>
+    <div class="hoja menta" id="whatsapp">
+      <div class="dice"><h3>WhatsApp automático <span class="estado ya">Disponible</span></h3><p>Tu chat contesta solo, aunque estés con un paciente o sea domingo en la noche.</p>
+        <ul class="incluye"><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Precios, horarios, ubicación y tratamientos</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Toma solicitudes de cita y recepción confirma</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>También en Instagram, y no necesitas página web</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Recordatorios y aviso de urgencias <span class="estado">En piloto</span></span></li></ul>
+        <p class="precio">$1,500 <small>un solo pago</small></p>
+        <div class="botones"><a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesan%20las%20respuestas%20autom%C3%A1ticas%20para%20mi%20cl%C3%ADnica%20dental">Cotizar WhatsApp</a></div></div>
+      <div class="visual"><div class="telefono"><p class="hora">Domingo, 23:40. Consultorio cerrado</p><p class="burbuja cliente">Hola, ¿cuánto cuesta una limpieza?</p><p class="burbuja">¡Hola! Te paso el precio y los horarios. ¿Qué día te acomoda?</p><p class="burbuja cliente">El martes en la mañana</p><p class="burbuja">Listo, se lo paso a recepción para que te confirme.</p></div></div>
     </div>
-    <div class="banda entra">
-      <div><h3>Buscamos las primeras clínicas.</h3><p>El software cuesta $4,900 de instalación y $990 al mes, y está en piloto. Pruébalo con datos inventados y dinos qué le falta para tu consultorio.</p></div>
-      <div class="botones"><a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20quiero%20saber%20del%20piloto%20del%20software%20para%20mi%20cl%C3%ADnica%20dental">Quiero ser piloto</a><a class="boton linea" href="asistente/">Probar la demo</a></div>
+
+    <div class="hoja violeta" id="asistente">
+      <div class="dice"><h3>Software para la clínica <span class="estado">En piloto</span></h3><p>Un programa que obedece tu voz, para que el paciente entienda y tú no captures.</p>
+        <ul class="incluye"><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Odontograma, radiografía, presupuesto, agenda y pagos</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>Te dice qué presupuestos y saldos retomar</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>La sala de espera ve el turno, nunca el nombre</span></li><li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg><span>No diagnostica: anota lo que dices y tú confirmas</span></li></ul>
+        <p class="precio">$990 <small>al mes + $4,900 de instalación</small></p>
+        <div class="botones"><a class="boton" href="asistente/">Probar la demo</a><a class="boton linea" href="https://wa.me/524427112888?text=Hola%20nuvia,%20quiero%20saber%20del%20piloto%20del%20software%20para%20mi%20cl%C3%ADnica%20dental">Quiero ser piloto</a></div></div>
+      <div class="visual pantalla">
+        <div class="vista" id="v-dientes">
+          <p class="frase"><span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="frase">“Caries en la 26, oclusal y mesial”</span></p>
+          <div class="caja"><div class="boca sola" id="boca" role="img" aria-label="Odontograma con dientes realistas, vistos de lado y por arriba"><noscript><img src="assets/demo-odontograma.webp?v=2" width="1600" height="900" alt=""></noscript></div></div>
+          <div class="opciones" id="dictados" hidden><button type="button" data-n="26" data-t="caries" data-c="oclusal,mesial" data-f="Caries en la 26, oclusal y mesial">Caries</button><button type="button" data-n="11" data-t="corona" data-f="Corona en la 11">Corona</button><button type="button" data-n="46" data-t="implante" data-f="Implante en la 46">Implante</button></div>
+        </div>
+        <div class="vista" id="v-placa">
+          <div class="placa" id="placa"><div class="lienzo"><img src="asistente/assets/radiografia.webp" srcset="asistente/assets/radiografia-chica.webp 1130w, asistente/assets/radiografia.webp 2260w" sizes="(max-width:759px) 180vw, 640px" width="2260" height="1020" alt="Radiografía panorámica real con los 32 dientes" loading="lazy" decoding="async"></div><span class="pieza" data-p="25" aria-hidden="true"></span></div>
+          <div class="opciones" id="acercar" hidden><button type="button" data-p="">Completa</button><button type="button" data-p="25">Pieza 25</button><button type="button" data-p="46">Pieza 46</button></div>
+        </div>
+        <div class="cambia" hidden><button type="button" data-v="v-dientes">Odontograma</button><button type="button" data-v="v-placa">Radiografía</button></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="seccion claro" id="servicios">
   <div class="ancho">
-    <div class="titulo entra"><h2>Cuánto cuesta.</h2><p class="tenue">Lo que pagas al empezar, lo que pagas cada mes y lo que va aparte.</p></div>
-    <div class="planes">
-      <article class="tarjeta plan entra">
-        <h3>Página web</h3>
-        <p class="tenue">Para que te encuentren y te pidan cita.</p>
-        <p class="precio"><small>desde</small> $4,000 <small>MXN</small></p>
-        <p class="mas">+ $500 al mes</p>
-        <ul class="incluye">
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Página de tu clínica con tus tratamientos</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Botón directo a tu WhatsApp</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Se ve bien en celular y computadora</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Diseño con tu logo, fotos y colores</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>2 rondas de ajustes antes de publicar</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Mensualidad con hosting, dominio y hasta 2 cambios al mes</li>
-        </ul>
-        <a class="boton linea" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesa%20una%20p%C3%A1gina%20web%20para%20mi%20cl%C3%ADnica%20dental">Cotizar web</a>
-      </article>
-      <article class="tarjeta plan entra">
-        <p class="etiqueta">Todo junto</p>
-        <h3>Completo</h3>
-        <p class="tenue">Tu página trae al paciente y WhatsApp le contesta.</p>
-        <p class="precio"><small>desde</small> $5,000 <small>MXN</small></p>
-        <p class="mas">+ $500 al mes</p>
-        <ul class="incluye">
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Todo lo de la página web</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Todo lo de WhatsApp automático</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Un solo contacto para las dos cosas</li>
-        </ul>
-        <a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesa%20el%20paquete%20completo%20para%20mi%20cl%C3%ADnica%20dental">Cotizar completo</a>
-      </article>
-      <article class="tarjeta plan entra">
-        <h3>WhatsApp automático</h3>
-        <p class="tenue">Para contestar al momento, aunque estés con un paciente.</p>
-        <p class="precio">$1,500 <small>MXN</small></p>
-        <p class="mas">un solo pago, sin mensualidad</p>
-        <ul class="incluye">
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>WhatsApp e Instagram</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Precios, horarios y tratamientos</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Ubicación</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>Solicitudes de cita</li>
-          <li><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.500L19 7.5"/></svg>30 días de ajustes incluidos</li>
-        </ul>
-        <a class="boton linea" href="https://wa.me/524427112888?text=Hola%20nuvia,%20me%20interesan%20las%20respuestas%20autom%C3%A1ticas%20para%20mi%20cl%C3%ADnica%20dental">Cotizar WhatsApp</a>
-      </article>
-    </div>
+    <div class="titulo entra"><h2>Cuánto cuesta.</h2><p class="tenue">Lo que pagas al empezar, cada mes y lo que va aparte. En pesos mexicanos.</p></div>
     <div class="costos entra"><table>
-      <caption>Todos los costos</caption>
       <thead><tr><td></td><th scope="col">Para empezar</th><th scope="col">Cada mes</th><th scope="col">Aparte</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Página web</th><td data-t="Para empezar">Desde $4,000. La mitad de anticipo.</td><td data-t="Cada mes">$500: hosting, dominio y 2 cambios.</td><td data-t="Aparte">Cambio extra: $300.</td></tr>
-        <tr><th scope="row">WhatsApp automático</th><td data-t="Para empezar">$1,500, con 30 días de ajustes.</td><td data-t="Cada mes">$0 a nuvia.</td><td data-t="Aparte">La plataforma de respuestas (ManyChat) y los mensajes que cobre Meta, directo a ellos. Cambio después de 30 días: $300.</td></tr>
-        <tr><th scope="row">Completo</th><td data-t="Para empezar">Desde $5,000. La mitad de anticipo.</td><td data-t="Cada mes">$500 por tu página.</td><td data-t="Aparte">Lo mismo que en cada servicio.</td></tr>
-        <tr><th scope="row">Software para la clínica</th><td data-t="Para empezar">$4,900 de instalación, un solo pago.</td><td data-t="Cada mes">$990.</td><td data-t="Aparte">En piloto: aún no está abierto a todos.</td></tr>
+        <tr><th scope="row">Página web</th><td data-t="Para empezar"><b>Desde $4,000</b> La mitad de anticipo</td><td data-t="Cada mes"><b>$500</b> Hosting, dominio y 2 cambios</td><td data-t="Aparte">Cambio extra: $300</td></tr>
+        <tr><th scope="row">WhatsApp automático</th><td data-t="Para empezar"><b>$1,500</b> Con 30 días de ajustes</td><td data-t="Cada mes"><b>$0</b> a nuvia</td><td data-t="Aparte">ManyChat y los mensajes que cobre Meta, directo a ellos. Cambio después de 30 días: $300</td></tr>
+        <tr class="junta"><th scope="row">Completo <span class="etiqueta">Página + WhatsApp</span></th><td data-t="Para empezar"><b>Desde $5,000</b> La mitad de anticipo</td><td data-t="Cada mes"><b>$500</b> por tu página</td><td data-t="Aparte">Lo mismo que en cada servicio</td></tr>
+        <tr><th scope="row">Software <span class="estado">En piloto</span></th><td data-t="Para empezar"><b>$4,900</b> Instalación, un solo pago</td><td data-t="Cada mes"><b>$990</b> </td><td data-t="Aparte">Aún no está abierto a todos</td></tr>
       </tbody></table></div>
-    <p class="nota tenue">Precios en pesos mexicanos. “Desde” es el precio base: el tuyo depende de cuántas secciones necesites y te lo damos por escrito.</p>
+    <p class="nota tenue">“Desde” es el precio base: el tuyo depende de cuántas secciones necesites y te lo damos por escrito.</p>
   </div>
 </section>
 
-<section class="seccion" id="como-trabajamos">
-  <div class="ancho dos arriba">
-    <div class="entra">
-      <h2>4 pasos sencillos.</h2>
-    </div>
-    <ol class="pasos">
-      <li class="entra"><b aria-hidden="true">1</b><h3>Platicamos 15 minutos</h3><p class="tenue">Nos cuentas cómo llegan tus pacientes y dónde se te atoran.</p></li>
-      <li class="entra"><b aria-hidden="true">2</b><h3>Recibes la propuesta</h3><p class="tenue">Qué incluye, cuánto cuesta y la cuenta de tus fugas con tus números.</p></li>
-      <li class="entra"><b aria-hidden="true">3</b><h3>Anticipo del 50%</h3><p class="tenue">Con eso empezamos.</p></li>
-      <li class="entra"><b aria-hidden="true">4</b><h3>Entregamos y publicamos</h3><p class="tenue">Tu página queda en línea en 20 días hábiles.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="seccion claro" id="preguntas">
-  <div class="ancho dos arriba">
-    <h2 class="entra">Preguntas frecuentes</h2>
-    <div class="preguntas" style="margin-top:0">
-      <details name="preguntas"><summary>¿Qué vende nuvia exactamente?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Tres cosas para clínicas dentales: páginas web, respuestas automáticas de WhatsApp e Instagram, y un software que se maneja con la voz. Las dos primeras ya se pueden contratar. El software está en piloto.</p></div></details>
-      <details name="preguntas"><summary>¿Qué paquete me conviene?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Si no tienes página, empieza por ahí. Si ya te escriben mucho y no alcanzas a contestar, WhatsApp automático. Si te pasan las dos cosas, Completo.</p></div></details>
-      <details name="preguntas"><summary>¿El software ya se puede contratar?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Todavía no está abierto a todos: está en piloto y buscamos las primeras clínicas. Su precio es de $4,900 MXN de instalación, un solo pago, y $990 MXN al mes. Hoy puedes probar la demostración con datos inventados y, si te interesa, platicamos cómo usarlo en tu clínica. No le pongas datos de pacientes reales.</p></div></details>
-      <details name="preguntas"><summary>¿Reemplaza a mi recepcionista?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>No. Contesta lo repetitivo. Las urgencias, los casos especiales y las decisiones se quedan con tu equipo.</p></div></details>
-      <details name="preguntas"><summary>¿Da diagnósticos?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>No. Muestra y anota lo que tú dices. El diagnóstico siempre es tuyo.</p></div></details>
-      <details name="preguntas"><summary>¿Necesito tener página para usar las respuestas automáticas?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>No. Funcionan en tu WhatsApp e Instagram aunque no tengas página web.</p></div></details>
-      <details name="preguntas"><summary>¿Cómo se paga?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Con un anticipo del 50% empezamos a trabajar. Lo demás queda por escrito en tu propuesta, antes de que pagues.</p></div></details>
-      <details name="preguntas"><summary>¿Cuánto tarda?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Tu página web queda lista en 20 días hábiles. Se cuentan desde que recibimos el anticipo y tu información completa.</p></div></details>
-      <details name="preguntas"><summary>¿Qué debo entregar?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Tu logo, si tienes, y fotos de tu clínica y tu equipo. También tus tratamientos, precios, horarios, ubicación y las preguntas que más te hacen. Nos lo mandas todo por WhatsApp.</p></div></details>
-      <details name="preguntas"><summary>¿Puedo pedir cambios?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Sí. Antes de publicar te enseñamos cómo va y ajustamos lo que haga falta. Después de publicar, la mensualidad incluye hasta 2 cambios al mes en tu página y cada cambio extra cuesta $300 MXN. Para algo nuevo y más grande, te decimos cuánto cuesta antes de hacerlo.</p></div></details>
-      <details name="preguntas"><summary>¿Qué incluye la mensualidad?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Son $500 MXN al mes por tu página web: hosting, dominio y hasta 2 cambios al mes. Las respuestas automáticas no tienen mensualidad: se pagan una sola vez e incluyen 30 días de ajustes. Después, cada cambio cuesta $300 MXN.</p></div></details>
-    </div>
-  </div>
-</section>
-
-<section class="cierre" id="empezar" data-escena="5">
-  <p class="palabra" aria-hidden="true">nuvia</p>
-  <div class="ancho pide"><h2>Empieza con 15 minutos.</h2><div><p class="tenue">Nos cuentas de tu clínica y te decimos por dónde se te va el dinero. Sin costo y sin compromiso.</p><div class="botones"><a class="boton luz" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20una%20cl%C3%ADnica%20dental%20y%20quiero%20agendar%20una%20llamada">Agendar llamada</a><a class="boton linea" href="#cotizar">Cotizar</a></div></div></div>
-</section>
-
-<section class="seccion" id="contacto">
+<section class="seccion" id="preguntas">
   <div class="ancho">
-    <div class="dos arriba">
-      <div class="entra">
-        <h2>Platícanos de tu clínica.</h2>
-        <dl class="platica">
-          <div><dt>Primera plática</dt><dd>15 minutos</dd></div>
-          <div><dt>Compromiso</dt><dd>Ninguno</dd></div>
-          <div><dt>Costo</dt><dd>$0</dd></div>
-        </dl>
-        <a class="boton" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20una%20cl%C3%ADnica%20dental%20y%20quiero%20info"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Escríbenos por WhatsApp</a>
-      </div>
-      <form class="tarjeta forma" id="cotizar" action="https://wa.me/524427112888" method="get" target="_blank">
+    <h2 class="entra" id="como-trabajamos">4 pasos sencillos.</h2>
+    <ol class="pasos">
+      <li class="entra"><b aria-hidden="true">1</b><h3>Platicamos 15 minutos</h3><p class="tenue">Nos cuentas dónde se te atoran los pacientes.</p></li>
+      <li class="entra"><b aria-hidden="true">2</b><h3>Recibes la propuesta</h3><p class="tenue">Qué incluye y cuánto cuesta, por escrito.</p></li>
+      <li class="entra"><b aria-hidden="true">3</b><h3>Anticipo del 50%</h3><p class="tenue">Con eso empezamos.</p></li>
+      <li class="entra"><b aria-hidden="true">4</b><h3>Entregamos</h3><p class="tenue">Tu página, en línea en 20 días hábiles.</p></li>
+    </ol>
+    <div class="preguntas"><h2 class="oculto">Preguntas frecuentes</h2>
+      <details name="preguntas"><summary>¿El software ya se puede contratar?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Está en piloto y buscamos las primeras clínicas. Hoy puedes probar la demostración con datos inventados y, si te interesa, platicamos cómo usarlo en tu clínica. No le pongas datos de pacientes reales.</p></div></details>
+      <details name="preguntas"><summary>¿Reemplaza a mi recepcionista o da diagnósticos?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>No. Contesta lo repetitivo y anota lo que tú dices. Las urgencias, las decisiones y el diagnóstico se quedan contigo y con tu equipo.</p></div></details>
+      <details name="preguntas"><summary>¿Cómo se paga y cuánto tarda?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Empezamos con un anticipo del 50% y lo demás queda por escrito en tu propuesta. Tu página queda lista en 20 días hábiles, desde que recibimos el anticipo y tu información completa.</p></div></details>
+      <details name="preguntas"><summary>¿Qué debo entregar?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Tu logo, si tienes, fotos de tu clínica, tratamientos, precios, horarios, ubicación y las preguntas que más te hacen. Todo por WhatsApp.</p></div></details>
+      <details name="preguntas"><summary>¿Puedo pedir cambios?<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div><p>Sí. Tienes 2 rondas de ajustes antes de publicar y hasta 2 cambios al mes incluidos en la mensualidad de tu página. WhatsApp incluye 30 días de ajustes. Después, cada cambio cuesta $300 MXN; si es algo más grande, te decimos el precio antes de hacerlo.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="cierre" id="contacto" data-escena="5">
+  <p class="palabra" aria-hidden="true">nuvia</p>
+  <div class="ancho">
+    <div class="invita"><h2>Empieza con 15 minutos.</h2><p class="tenue">Nos cuentas de tu clínica y te decimos por dónde se te va el dinero. Sin costo y sin compromiso.</p><a class="boton luz" href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20una%20cl%C3%ADnica%20dental%20y%20quiero%20info"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Escríbenos por WhatsApp</a></div>
+    <form class="tarjeta forma" id="cotizar" action="https://wa.me/524427112888" method="get" target="_blank">
         <h3>Cotiza en un minuto</h3>
         <label for="f-nombre">Tu nombre</label>
         <input id="f-nombre" name="nombre" autocomplete="given-name" required>
@@ -354,7 +234,17 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
         <button class="boton" type="submit"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>Cotizar por WhatsApp</button>
         <p class="tenue">Se abre WhatsApp con tu mensaje listo. Tú decides si lo envías.</p>
       </form>
+  </div>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <div>
+      <a class="logo" href="index.html" aria-label="nuvia, ir a Inicio">nuvia<i></i></a>
+      <p class="tenue">La agencia de IA para dentistas en México.</p>
     </div>
+    <nav aria-label="Pie de página"><ul><li><a href="#fugas">Fugas de dinero</a></li><li><a href="#que-hacemos">Qué hacemos</a></li><li><a href="#servicios">Precios</a></li><li><a href="#preguntas">Preguntas</a></li></ul></nav>
     <!-- PENDIENTE: cuando exista la cuenta, quita estas marcas de comentario y pon la URL
     <p class="redes"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.5 7.5v.01"/></svg><a href="URL DE LA CUENTA">Instagram</a></p>
     -->
@@ -367,32 +257,6 @@ try{const f=new FontFace('Logotipo',Uint8Array.from(atob('d09GMgABAAAAAAMEAAwAAA
         <p>Puedes pedir acceso, corrección o eliminación de tus datos, u oponerte a su uso, por el mismo medio en que nos escribiste. WhatsApp e Instagram tratan tus datos según sus propios avisos. Si este aviso cambia, lo publicaremos en esta página.</p>
       </div>
     </details>
-  </div>
-</section>
-</main>
-
-<footer class="pie">
-  <div class="ancho">
-    <div>
-      <a class="logo" href="index.html" aria-label="nuvia, ir a Inicio">nuvia<i></i></a>
-      <p class="tenue">La agencia de IA para dentistas en México.</p>
-    </div>
-    <nav aria-label="Pie de página">
-      <ul>
-        <li><a href="#que-hacemos">Qué hacemos</a></li>
-        <li><a href="#fugas">Fugas de dinero</a></li>
-        <li><a href="#asistente">Software</a></li>
-        <li><a href="#whatsapp">WhatsApp</a></li>
-        <li><a href="#ejemplo">Páginas web</a></li>
-        <li><a href="#servicios">Precios</a></li>
-        <li><a href="#preguntas">Preguntas frecuentes</a></li>
-      </ul>
-      <ul>
-        <li><a href="#cotizar">Cotizar</a></li>
-        <li><a href="https://wa.me/524427112888?text=Hola%20nuvia,%20tengo%20una%20cl%C3%ADnica%20dental%20y%20quiero%20info">WhatsApp</a></li>
-        <li><a href="#privacidad">Aviso de privacidad</a></li>
-      </ul>
-    </nav>
     <p class="tenue legal">© 2026 nuvia. Precios en pesos mexicanos, sujetos a cambio.<small>Radiografía: “X-ray of all 32 human teeth”, de <a href="https://commons.wikimedia.org/wiki/File:X-ray_of_all_32_human_teeth.jpg" target="_blank" rel="noopener">Ruhrfisch</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, recortada y con más contraste. Dientes: imágenes y modelo 3D simplificado, hechos con BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC BY-SA 2.1 Japón</a>.</small></p>
   </div>
 </footer>

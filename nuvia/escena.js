@@ -72,8 +72,8 @@ c+=ac*exp(-abs(W.y-corte)*20.)*1.8;c*=luz;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
     { ac: COL.rojo, solo: 1, sep: 1, alza: 0, r: [.1, 0], mr: [.9, .9, .5], ray: 0, mk: 0, a: { g: [0, 0, 0], gs: 1.5, m: [1.55, .15, .6], ms: 2.1 }, c: { g: [0, .5, 0], gs: .8, m: [.1, .75, .4], ms: 1.3 } },
     { ac: COL.menta, solo: 0, sep: 0, alza: 0, r: [.06, 0], mr: [.3, 0, 0], ray: 0, mk: 0, a: { g: [0, .60, 0], gs: 1.4, m: [0, 0, 0], ms: 2 }, c: { g: [0, .62, 0], gs: .82, m: [0, 0, 0], ms: 1.2 } },
     { ac: COL.violeta, solo: 0, sep: 0, alza: 1, r: [.92, .62], mr: [.3, 0, 0], ray: 0, mk: 1, a: { g: [1.95, .42, 0], gs: 2, m: [0, 0, 0], ms: 2 }, c: { g: [.12, .95, 0], gs: 1.2, m: [0, 0, 0], ms: 1.2 } },
-    { ac: COL.azul, solo: 1, sep: 1.7, alza: 1, r: [.92, .62], mr: [.12, 1.35, 0], ray: 1, mk: 0, a: { g: [1.95, .42, 0], gs: 2, m: [-1.65, 0, 0], ms: 4.1 }, c: { g: [.12, .95, 0], gs: 1.2, m: [0, .68, 0], ms: 2.2 } },
-    { ac: COL.menta, solo: 1, sep: 1.7, alza: 0, r: [.1, 0], mr: [.42, .5, -.06], ray: 0, mk: 0, a: { g: [0, 0, 0], gs: 1.5, m: [0, .30, 0], ms: 3.3 }, c: { g: [0, .4, 0], gs: .8, m: [0, .42, 0], ms: 2.2 } }
+    { ac: COL.azul, solo: 1, sep: 1.7, alza: 1, r: [.92, .62], mr: [.12, 1.35, 0], ray: 1, mk: 0, a: { g: [1.95, .42, 0], gs: 2, m: [1.6, 0, 0], ms: 4.1 }, c: { g: [.12, .95, 0], gs: 1.2, m: [0, .68, 0], ms: 2.2 } },
+    { ac: COL.menta, solo: 1, sep: 1.7, alza: 0, r: [.1, 0], mr: [.42, .5, -.06], ray: 0, mk: 0, a: { g: [0, 0, 0], gs: 1.5, m: [-1.5, .42, 0], ms: 3 }, c: { g: [0, .4, 0], gs: .8, m: [0, .42, 0], ms: 2.2 } }
   ];
   const pose = (t, ancho) => { const i = min(G.length - 2, Math.floor(t)), k = suave(sujeta(t - i)), A = G[i], B = G[i + 1], v = ancho ? 'a' : 'c', x = (q, w) => mezcla(A[q], B[q], w ?? k), o = { ac: lerp3(A.ac, B.ac, k), r: lerp3([...A.r, 0], [...B.r, 0], k), mr: lerp3(A.mr, B.mr, k) }; for (const q of ['solo', 'sep', 'alza', 'mk']) o[q] = x(q); o.ray = x('ray', sujeta((t - i - .62) / .38)); for (const q of ['gs', 'ms']) o[q] = mezcla(A[v][q], B[v][q], k); for (const q of ['g', 'm']) o[q] = lerp3(A[v][q], B[v][q], k); return o; };
 
@@ -85,11 +85,11 @@ c+=ac*exp(-abs(W.y-corte)*20.)*1.8;c*=luz;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
   /* En qué punto del guion va la página. null = ninguna escena a la vista */
   const lugar = () => {
     const H = innerHeight; let v = 0, algo = false;
-    for (const x of escenas) { const r = x.e.getBoundingClientRect(); x.r = r; if (r.bottom > 0 && r.top < H) algo = true; if (x.i && x.i < 5) v += sujeta((H * .92 - r.top) / (H * .82)); }
+    for (const x of escenas) { const r = x.e.getBoundingClientRect(); x.r = r; if (r.bottom > 0 && r.top < H) algo = true; if (x.i && x.i < 5) v += sujeta((H * .92 - r.top) / (H * .82)); /* la última escena tiene dos tiempos: marcar y radiografía */ if (x.i === 3) v += sujeta((-r.top - H * .16) / (H * .62)); }
     if (cierre && cierre.r.top < H && cierre.r.bottom > 0) return 5; return algo ? v : null;
   };
   /* El texto de cada escena entra y sale con el scroll */
-  const textos = () => { const H = innerHeight; for (const x of escenas) { if (!x.txt || !x.i || x.i === 5) continue; const r = x.txt.getBoundingClientRect(), c = x.e.getBoundingClientRect(), entra = x.i === 4 ? sujeta((H * .34 - c.top) / (H * .28)) : sujeta((H * .62 - c.top) / (H * .42)), sale = sujeta((c.bottom - r.bottom - H * .02) / (H * .16)), o = min(entra, x.i === 4 ? 1 : max(sale, 0)); x.txt.style.opacity = o; x.txt.style.transform = `translateY(${(1 - entra) * 46}px)`; x.txt.style.filter = o < .995 ? `blur(${(1 - o) * 9}px)` : ''; } };
+  const textos = () => { const H = innerHeight; for (const x of escenas) { if (!x.txt || !x.i || x.i === 5) continue; const r = x.txt.getBoundingClientRect(), c = x.e.getBoundingClientRect(), entra = sujeta((H * .62 - c.top) / (H * .42)), sale = sujeta((c.bottom - r.bottom - H * .02) / (H * .16)), o = min(entra, x.i === 3 ? 1 : max(sale, 0)); x.txt.style.opacity = o; x.txt.style.transform = `translateY(${(1 - entra) * 46}px)`; x.txt.style.filter = o < .995 ? `blur(${(1 - o) * 9}px)` : ''; } };
 
   const azar = i => { const x = sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
   const dibuja = (ahora) => {
@@ -101,6 +101,7 @@ c+=ac*exp(-abs(W.y-corte)*20.)*1.8;c*=luz;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
     t = meta === 5 || t > 4.5 ? meta : mezcla(t, meta, 1 - exp(-dt * 7)); entro = min(1, entro + dt / 1.5);
     mira = mira.map((x, i) => mezcla(x, raton[i], 1 - exp(-dt * 4)));
     const asp = ancho / alto, ga = asp > .95, o = pose(t, ga), ap = 1 - (1 - entro) ** 4;
+    if (meta === 5) o.m[1] -= cierre.r.top / innerHeight * 2 * D * TAN; /* el diente se mueve con su sección */
     const c = o.ac.map(x => Math.round(x * 255)).join(' '); if (c !== color) { color = c; raiz.style.setProperty('--luz', c); }
     const f = 1 / TAN, zn = .1, zf = 40, P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (zf + zn) / (zn - zf), -1, 0, 0, 2 * zf * zn / (zn - zf), 0]);
     /* cámara en z = D */ P[12] = -D * P[8]; P[13] = 0; P[14] = P[14] - D * P[10]; P[15] = D;

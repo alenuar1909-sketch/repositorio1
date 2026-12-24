@@ -75,13 +75,13 @@
         clearInterval(tecleo);
         if (antes) pon(antes, []);
         boca.classList.remove('foco');
-        const n = +b.dataset.n, texto = `“${b.textContent}”`, f = $('#frase');
+        const n = +b.dataset.n, texto = `“${b.dataset.f}”`, f = $('#frase');
         antes = n;
         const marca = () => {
           const s = pon(n, [{ tipo: b.dataset.t, caras: b.dataset.c ? b.dataset.c.split(',') : [] }]);
           boca.classList.add('foco');
-          const libre = boca.offsetWidth - boca.parentElement.clientWidth + 40;
-          boca.style.transform = libre > 1 ? `translateX(${-Math.max(0, Math.min(libre, s.offsetLeft - boca.offsetLeft + s.offsetWidth / 2 - innerWidth / 2 + 20))}px)` : '';
+          const libre = boca.offsetWidth - boca.parentElement.clientWidth, x = s.getBoundingClientRect().left - boca.getBoundingClientRect().left;
+          boca.style.transform = libre > 1 ? `translateX(${-Math.max(0, Math.min(libre, x + s.offsetWidth / 2 - boca.parentElement.clientWidth / 2))}px)` : '';
         };
         if (!animar) { f.textContent = texto; return marca(); }
         let k = 0;
@@ -99,6 +99,7 @@
     let ultimo = '';
     const mover = p => {
       ultimo = p;
+      if (!placa.clientWidth) return;
       placa.classList.toggle('cerca', Boolean(p));
       if (!p) { lienzo.style.transform = ''; return; }
       const e = lienzo.offsetWidth / 2260, z = innerWidth < 760 ? 1.9 : 2.5, W = lienzo.offsetWidth, H = lienzo.offsetHeight, m = lienzo.offsetLeft;
@@ -137,40 +138,48 @@
     if (!visto) { const o = new IntersectionObserver(v => { if (v[0].isIntersecting) { o.disconnect(); visto = true; cuenta(); } }, { threshold: .35 }); o.observe($('#saldo')); }
   }
 
-  /* Recorrido: en pantallas anchas avanza solo y se puede pausar o elegir un paso */
-  const zona = $('.recorrido');
-  const ancha = matchMedia('(min-width:760px)');
-  const armar = () => {
-    if (!zona || !ancha.matches || zona.classList.contains('vivo')) return;
-    const tramos = $$('.tramos > li', zona), pausa = document.createElement('button');
-    let actual = 0, corre = Boolean(animar), visible = false, reloj;
-    const ir = i => {
-      actual = i;
-      tramos.forEach((t, k) => { t.classList.toggle('activo', k === i); $('h3 button', t).setAttribute('aria-expanded', k === i); });
-    };
-    const sigue = () => {
-      clearInterval(reloj);
-      pausa.textContent = corre ? 'Pausar el recorrido' : 'Reproducir el recorrido';
-      if (corre && visible) reloj = setInterval(() => ir((actual + 1) % tramos.length), 4500);
-    };
-    tramos.forEach((t, i) => {
-      const h = $('h3', t), b = document.createElement('button');
-      b.type = 'button';
-      b.append(...h.childNodes);
-      h.append(b);
-      t.addEventListener('click', () => { corre = false; ir(i); sigue(); });
-    });
-    pausa.type = 'button';
-    pausa.className = 'pausa';
-    pausa.addEventListener('click', () => { corre = !corre; sigue(); });
-    $('.tramos', zona).after(pausa);
-    zona.classList.add('vivo');
-    ir(0);
-    sigue();
-    if ('IntersectionObserver' in window) new IntersectionObserver(v => { visible = v[0].isIntersecting; sigue(); }, { threshold: .3 }).observe(zona);
+  /* Fugas: una abierta a la vez. Sin JavaScript se ven todas */
+  const fugas = $$('.fugas > li');
+  const abreFuga = k => {
+    fugas.forEach((li, i) => { li.classList.toggle('activa', i === k); $('button', li).setAttribute('aria-expanded', i === k); $('.cuerpo', li).inert = i !== k; });
+    if (k >= 0) $('.rueda').style.setProperty('--n', k);
   };
-  armar();
-  ancha.addEventListener('change', armar);
+  fugas.forEach((li, i) => {
+    const h = $('h3', li), b = document.createElement('button');
+    b.type = 'button';
+    b.append(...h.childNodes);
+    h.append(b);
+    b.addEventListener('click', () => abreFuga(li.classList.contains('activa') ? -1 : i));
+  });
+  if (fugas.length) { $('.fugas').classList.add('lista'); abreFuga(0); }
+
+  /* Productos en pestañas. Los enlaces a #ejemplo, #whatsapp y #asistente abren la suya */
+  const tabs = $$('[role=tab]'), hojas = tabs.map(t => $('#' + t.getAttribute('aria-controls'))), ofrece = $('.ofrece');
+  const hoja = (k, foco) => {
+    tabs.forEach((t, i) => { t.setAttribute('aria-selected', i === k); t.tabIndex = i === k ? 0 : -1; hojas[i].hidden = i !== k; });
+    ofrece.style.setProperty('--c', tabs[k].dataset.c);
+    ofrece.style.setProperty('--k', k);
+    if (foco) tabs[k].focus();
+    dispatchEvent(new Event('resize'));
+  };
+  const porEnlace = h => { const k = hojas.findIndex(e => '#' + e.id === h); if (k < 0) return false; hoja(k); ofrece.scrollIntoView(); return true; };
+  if (tabs.length) {
+    hojas.forEach((h, i) => { h.setAttribute('role', 'tabpanel'); h.setAttribute('aria-labelledby', tabs[i].id); });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => hoja(i));
+      t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); hoja((i + d + tabs.length) % tabs.length, true); } });
+    });
+    tabs[0].parentElement.hidden = false;
+    ofrece.classList.add('contabs');
+    hoja(0);
+    if (location.hash) porEnlace(location.hash);
+    document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && porEnlace(a.getAttribute('href'))) e.preventDefault(); });
+    // Dentro del software: odontograma o radiografía
+    const cambia = $$('.cambia button'), vista = k => { cambia.forEach((b, i) => { b.setAttribute('aria-pressed', i === k); $('#' + b.dataset.v).hidden = i !== k; }); dispatchEvent(new Event('resize')); };
+    cambia.forEach((b, i) => b.addEventListener('click', () => vista(i)));
+    cambia[0].parentElement.hidden = false;
+    vista(0);
+  }
 
   /* El enlace al aviso de privacidad lo abre */
   const abrirAviso = () => { if (location.hash === '#privacidad') { const a = $('#privacidad'); if (a) a.open = true; } };
@@ -204,56 +213,25 @@
   addEventListener('resize', revisar);
   revisar();
 
-  /* Celular: puntos que indican en qué plan vas */
-  const planes = $('.planes');
-  if (planes) {
-    const puntos = document.createElement('div'), n = planes.children.length;
-    puntos.className = 'puntos';
-    puntos.setAttribute('aria-hidden', 'true');
-    puntos.innerHTML = '<i></i>'.repeat(n);
-    planes.after(puntos);
-    const marcar = () => {
-      const max = planes.scrollWidth - planes.clientWidth, i = max > 0 ? Math.round(planes.scrollLeft / max * (n - 1)) : 0;
-      [...puntos.children].forEach((p, k) => p.classList.toggle('on', k === i));
-      revisar();
-    };
-    planes.addEventListener('scroll', marcar, { passive: true });
-    marcar();
-  }
-
   /* ---------- Efectos ligados al scroll. Solo mueven lo que está a la vista ---------- */
   const viva = document.documentElement.classList.contains('viva') && 'IntersectionObserver' in window;
   const sujeta = x => Math.min(1, Math.max(0, x)), avance = $('.avance');
   if (viva) {
-    const vitrina = $('.vitrina'), vuela = $('.vuela'), caja = $('.placa'), fugas = $$('.fugas li'), rueda = $('.rueda');
-    let pedido = false, nivel = -1;
-    const mueve = () => {
-      pedido = false;
-      const H = innerHeight, r = [vuela, vitrina, caja, fugas[0].parentElement].map(e => e.getBoundingClientRect()), ve = b => b.bottom > -80 && b.top < H + 80;
-      const largo = document.documentElement.scrollHeight - H, mitades = ve(r[3]) ? fugas.map(e => { const b = e.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - H * .48); }) : null;
-      avance.style.transform = `scaleX(${sujeta(scrollY / largo)})`;
-      if (ve(r[0])) { vuela.style.setProperty('--v', sujeta((H * .55 - r[0].top) / (r[0].height * .9)).toFixed(3)); vuela.style.setProperty('--s', (1 - (1 - sujeta((H * 1.02 - r[1].top) / (H * .72))) ** 2).toFixed(3)); }
-      if (ve(r[2])) { const s = sujeta((H - r[2].top) / Math.min(H * .7, r[2].height + 60)); caja.style.setProperty('--s', s.toFixed(3)); if (s > .82) caja.classList.add('barre'); }
-      if (mitades) { const n = mitades.indexOf(Math.min(...mitades)); if (n !== nivel) { nivel = n; rueda.style.setProperty('--n', n); fugas.forEach((e, i) => e.classList.toggle('lejos', i !== n)); } }
-    };
+    let pedido = false;
+    const mueve = () => { pedido = false; avance.style.transform = `scaleX(${sujeta(scrollY / (document.documentElement.scrollHeight - innerHeight))})`; };
     const pide = () => { if (!pedido) { pedido = true; requestAnimationFrame(mueve); } };
     addEventListener('scroll', pide, { passive: true }); addEventListener('resize', pide); mueve();
 
     /* Títulos por palabra */
     const parte = h => { let i = 0; const pasa = n => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.data.split(/(\s+)/).forEach(t => { if (!t.trim()) return f.append(t); const s = document.createElement('span'); s.className = 'pal' + (n.classList.contains('brillo') ? ' brillo' : ''); s.style.setProperty('--i', i++); s.textContent = t; f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) pasa(c); } }; pasa(h); };
     const arma = new IntersectionObserver(v => v.forEach(x => { if (x.isIntersecting) { arma.unobserve(x.target); x.target.classList.remove('sinver'); } }), { rootMargin: '99999px 0px -12% 0px' });
-    $$('.seccion h2').filter(h => h.getBoundingClientRect().top > innerHeight).forEach(h => { parte(h); h.classList.add('sinver'); arma.observe(h); });
+    $$('.seccion h2:not(.oculto)').filter(h => h.getBoundingClientRect().top > innerHeight).forEach(h => { parte(h); h.classList.add('sinver'); arma.observe(h); });
 
-    /* Luz e inclinación que siguen al cursor */
-    if (matchMedia('(hover:hover)').matches) {
-      $$('.prod, .pza').forEach(e => {
-        e.addEventListener('pointermove', v => { const b = e.getBoundingClientRect(), x = (v.clientX - b.left) / b.width, y = (v.clientY - b.top) / b.height; e.style.setProperty('--mx', x * 100 + '%'); e.style.setProperty('--my', y * 100 + '%'); if (!e.matches('.entera')) gsap.to(e, { rotateY: (x - .5) * 9, rotateX: (.5 - y) * 7, duration: .5, ease: 'power2.out', overwrite: 'auto', opacity: 1, y: 0 }); });
-        e.addEventListener('pointerleave', () => { e.style.removeProperty('--mx'); e.style.removeProperty('--my'); gsap.to(e, { rotateY: 0, rotateX: 0, duration: .8, ease: 'power3.out', overwrite: 'auto', opacity: 1, y: 0 }); });
-      });
-      const tel = $('.tramos'); if (tel) $('.recorrido').addEventListener('pointermove', v => { tel.style.setProperty('--ry', (v.clientX / innerWidth - .5) * 16 + 'deg'); tel.style.setProperty('--rx', (.5 - v.clientY / innerHeight) * 10 + 'deg'); });
-    }
-    const ofrece = $('.ofrece'), tono = { azul: ['58 140 255', '18%'], menta: ['28 214 150', '50%'], violeta: ['124 92 255', '82%'] };
-    $$('.prod').forEach(e => { const k = Object.keys(tono).find(c => e.classList.contains(c)), pon = () => { ofrece.style.setProperty('--c', tono[k][0]); ofrece.style.setProperty('--x', tono[k][1]); }; e.addEventListener('pointerenter', pon); e.addEventListener('focusin', pon); });
+    /* La demostración se inclina con el cursor */
+    if (matchMedia('(hover:hover)').matches) $$('.visual').forEach(e => {
+      e.addEventListener('pointermove', v => { const b = e.getBoundingClientRect(); gsap.to(e, { rotateY: ((v.clientX - b.left) / b.width - .5) * 9, rotateX: (.5 - (v.clientY - b.top) / b.height) * 6, duration: .5, ease: 'power2.out', overwrite: 'auto' }); });
+      e.addEventListener('pointerleave', () => gsap.to(e, { rotateY: 0, rotateX: 0, duration: .8, ease: 'power3.out', overwrite: 'auto' }));
+    });
   }
 
   if (!animar || !('IntersectionObserver' in window)) return;
@@ -267,8 +245,7 @@
   };
 
   /* Entradas suaves: solo lo que aún no está a la vista */
-  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight && !(e.matches('.plan') && innerWidth < 760));
-  const gira = e => e.matches('.prod, .pza');
-  porEntrar.forEach(e => gsap.set(e, gira(e) ? { opacity: 0, y: 70, rotateX: -24, transformOrigin: '50% 100%' } : { opacity: 0, y: 32 }));
-  alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, rotateX: 0, duration: gira(e) ? 1 : .7, delay: gira(e) ? [...e.parentElement.children].indexOf(e) % 3 * .1 : 0, ease: 'power3.out', clearProps: 'opacity,transform' }), 0);
+  const porEntrar = $$('.entra').filter(e => e.getBoundingClientRect().top > innerHeight);
+  porEntrar.forEach(e => gsap.set(e, { opacity: 0, y: 32 }));
+  alVer(porEntrar, e => gsap.to(e, { opacity: 1, y: 0, duration: .7, ease: 'power3.out', clearProps: 'opacity,transform' }), 0);
 })();
