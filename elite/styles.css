@@ -90,7 +90,7 @@ html:not(.viva) #peli,.quieta #peli,.quieta .rotulos{display:none!important}
 .txs__desc>div{overflow:hidden}.txs__desc p{max-width:34em;color:var(--gris)}.txs__desc .link{margin:.3rem 0 1.2rem}.txs__desc .link:focus-visible{outline-offset:-3px}.txs__desc .pieza{display:none}
 .txs__media{position:relative;overflow:hidden}
 .txs__media,.pieza{background:radial-gradient(circle at 50% 46%,#3a2a20,#1d1a18 72%)}
-.pieza{position:relative;overflow:hidden}.pieza img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:clamp(20px,5%,60px)}
+.pieza{position:relative;overflow:hidden}.pieza img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;scale:1.06}
 .txs__media .pieza{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.txs__media .pieza.is-on{opacity:1;visibility:visible}
 .anim .pieza img:not(.c0){opacity:0;transform:var(--de,translateY(-26%));transition:none}
 .pieza--alineador{--de:translateY(26%)}.pieza--carillas{--de:translateY(9%) scale(1.09)}
