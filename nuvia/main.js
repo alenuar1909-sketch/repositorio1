@@ -128,7 +128,7 @@
       f.forEach((v, i) => { $(`#c-r${i + 1}`).textContent = pesos(v); });
       sube($('#c-total'), t);
       const meses = Math.floor(n('#c-plan') / 990);
-      $('#c-paga').textContent = meses > 1 ? `Un solo presupuesto de ${pesos(n('#c-plan'))} equivale a ${meses} mensualidades del software.` : '';
+      $('#c-paga').textContent = meses > 1 ? `Un solo tratamiento de ${pesos(n('#c-plan'))} que recuperes paga ${meses} meses del software.` : '';
       enviar.href = toco ? base + encodeURIComponent(`. La calculadora me dio ${pesos(t)} al mes.`) : base;
     };
     calc.addEventListener('input', () => { toco = true; cuenta(); });
@@ -142,14 +142,13 @@
   const fugas = $$('.fugas > li');
   const abreFuga = k => {
     fugas.forEach((li, i) => { li.classList.toggle('activa', i === k); $('button', li).setAttribute('aria-expanded', i === k); $('.cuerpo', li).inert = i !== k; });
-    if (k >= 0) $('.rueda').style.setProperty('--n', k);
   };
   fugas.forEach((li, i) => {
     const h = $('h3', li), b = document.createElement('button');
     b.type = 'button';
     b.append(...h.childNodes);
     h.append(b);
-    b.addEventListener('click', () => abreFuga(li.classList.contains('activa') ? -1 : i));
+    b.addEventListener('click', () => abreFuga(li.classList.contains('activa') && innerWidth < 760 ? -1 : i));
   });
   if (fugas.length) { $('.fugas').classList.add('lista'); abreFuga(0); }
 
