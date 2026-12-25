@@ -1,0 +1,6 @@
+Reconocimiento de voz de NUVIA
+
+motor.js        vosk-browser 0.0.8, licencia Apache 2.0. Modificado: la página entrega el modelo ya descargado y no se guarda otra copia.
+modelo-es-1.bin vosk-model-small-es-0.42, Copyright 2022-2050 AC Technologies LLC, licencia Apache 2.0. Sin cambios, solo reempaquetado.
+
+Texto de la licencia: https://www.apache.org/licenses/LICENSE-2.0
