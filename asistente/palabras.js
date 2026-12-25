@@ -14,6 +14,7 @@ const suena=t=>{t=' '+plano(t)+' ';for(const[a,b]of SUENA)t=t.split(' '+a+' ').j
 function frases(nombres){const l=[...SUELTAS];
   for(const v of VER)for(const a of['abre','muestra','muéstrame','enséñame','ve a'])l.push(a+' '+v);
   for(const p of piezas)l.push('en la '+p,'la pieza '+p,'borra la '+p,'agranda la '+p,'agranda la pieza '+p,'de la '+p+' ya quedó',p+' y',p+' oclusal',p+' mesial',p+' distal',p+' vestibular');
+  piezas.forEach((p,i)=>{for(const q of[piezas[i-1],piezas[i+1]])if(q)l.push(p+' '+q,p+' y '+q,p+' y la '+q);l.push('y la '+p)});
   for(const t of TRATA){l.push(t+' en la',t+' de la','la '+t+' de la','quita la '+t,'terminé la '+t+' de la','y '+t+' en la');for(const m of['ocho mil','siete mil quinientos'])l.push('la '+t+' en '+m)}
   for(const c of CARAS)l.push(c+' y '+t0,c);
   for(const m of MONTOS)l.push('un pago de '+m+' en efectivo','registra un pago de '+m+' con tarjeta','un abono de '+m+' por transferencia','descuento de '+m+' pesos','ponla en '+m);
@@ -23,7 +24,7 @@ function frases(nombres){const l=[...SUELTAS];
   const f=[...new Set(l.map(suena).filter(Boolean))];return['nubia','oye nubia',...f,...f.map(x=>'nubia '+x),'novia','lluvia','nuria','rubia','[unk]']}
 const t0='oclusal',EXACTAS=new Set([...SUELTAS.filter(x=>x.includes(' ')&&!/ que$/.test(x)),...VER.flatMap(v=>['abre','muestra','muéstrame','enséñame','ve a'].map(a=>a+' '+v))]);
 /* Lo que oyó, ya escrito como lo entiende cerebro.js */
-const escribe=(t,libre)=>{t=' '+String(t).replace(/\[unk\]/g,' ').replace(/\s+/g,' ').trim()+' ';for(const[a,b]of[...SUENA].sort((x,y)=>y[1].length-x[1].length))t=t.split(' '+b+' ').join(' '+a+' ');t=t.replace(/ por ?ciento /g,' por ciento ').trim();t=t.replace(/^(nuvia |nuria |novia )?(?:a|ha|han|la|y)? ?nota que /,(m,n)=>(n?'nuvia ':'')+'anota que ');return libre&&/^(se|si|así)$/.test(t)?'sí':libre&&/^(nos|los|mo)$/.test(t)?'no':t};
+const escribe=(t,libre)=>{t=' '+String(t).replace(/\[unk\]/g,' ').replace(/\s+/g,' ').trim()+' ';for(const[a,b]of[...SUENA].sort((x,y)=>y[1].length-x[1].length))t=t.split(' '+b+' ').join(' '+a+' ');t=t.replace(/ por ?ciento /g,' por ciento ').trim();t=t.replace(/^(nuvia |nuria |novia )?(?:a|ha|han|la|y)? ?nota que /,(m,n)=>(n?'nuvia ':'')+'anota que ');return libre&&/^(se|si)$/.test(t)?'sí':libre&&/^(nos|los|mo)$/.test(t)?'no':t};
 /* La lectura con órdenes siempre quiere oír una orden, hasta en una plática. Solo vale si la lectura libre oyó algo parecido. */
 const llano=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,''),CASI=/^(?:nuvia|nubia|nuria|rubia|novia|novias|lluvia|lluvias|lubia|livia|olivia|nube|nubes|nueva|nuevas|nueve|bolivia|obvia|subia|movia|bowie|via|gubia|muy|voy)$/,ANTES=/^(?:la|su|una?|mi|tu|con|de|del|mucha|esta|esa|las|sus|es)$/;
 const parecido=(a,b)=>{a=llano(a).replace(/ /g,'').replace(/v/g,'b').replace(/h/g,'');b=llano(b).replace(/ /g,'').replace(/v/g,'b').replace(/h/g,'');if(!a||!b)return 0;let f=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=f[0];f[0]=i;for(let j=1;j<=b.length;j++){const x=f[j];f[j]=Math.min(f[j]+1,f[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=x}}return 1-f[b.length]/Math.max(a.length,b.length)};
@@ -33,5 +34,9 @@ function coteja(g,l,final){if(!g)return g;if(!l)return final||!/\bnuvia\b/.test(
     if(!claro&&(k<0||(k&&ANTES.test(w[k-1]))))g=g.replace(/\bnuvia\b/g,' ').replace(/\s+/g,' ').trim()}
   if(final){const r=g.replace(/^nuvia /,''),k=(' '+l+' ').indexOf(' '+r+' ');if(r.includes(' ')&&k>=0&&l.length>k+r.length)return(g===r?'':'nuvia ')+l.slice(k)} // la libre oyó lo mismo y algo más: “…de Ana”
   return final&&parecido(g,l)<(EXACTAS.has(g.replace(/^nuvia /,''))?.3:api.LIMITE)?'':g}
-const api={frases,escribe,coteja,parecido,LIMITE:.55};if(typeof module!=='undefined')module.exports=api;else raiz.Palabras=api;
+/* Cuando NUVIA espera un sí o un no: una lista corta, con palabras parecidas para que no confirme de más. l es la lectura libre. */
+const RESPUESTAS=['sí','sí claro','sí por favor','no','confirmar','confirmo','correcto','dale','guárdalo','cancela','adelante','listo','maría','mes','aquí','así','y','qué','bien','ti','mi','ya','ahí','a ver','se','es','día','diosa','[unk]'];
+function responde(c,l){l=llano(l||'');if(/^(sí claro|sí por favor|confirmar|confirmo|correcto|dale|guárdalo|cancela|adelante|listo|no)$/.test(c))return parecido(c,l)>.3||!l?c:'';
+  if(c==='sí')return/^(aqui|ahi|ti|te|mi|que|bien)$/.test(l)?'':'sí';if(c==='se')return/^(|si|se|sen|el)$/.test(l)?'sí':'';return''}
+const api={RESPUESTAS,responde,frases,escribe,coteja,parecido,LIMITE:.55};if(typeof module!=='undefined')module.exports=api;else raiz.Palabras=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -21,6 +21,7 @@ function junta(l,k){let a='';for(const x of l){const t=((x[k]||x[0]).transcript|
 
 window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,alVigilar,alLista,valora}){
   const Nav=window.SpeechRecognition||window.webkitSpeechRecognition,propio=()=>window.Oido&&window.Oido.listo&&window.Oido.puede();if(!Nav&&!(window.Oido&&window.Oido.puede()))return null;
+  const plazo=()=>propio()?T.sigue*2.5:T.sigue; // el oído propio distingue bien un sí: puede esperar más la respuesta
   const nuevo=()=>{if(propio())return new window.Oido.Dictado();if(!Nav)throw new Error('cargando');return new Nav()};
   const ERR={'not-allowed':'Permite el micrófono en el navegador.','service-not-allowed':'El dictado está apagado en este equipo. En iPad o iPhone se enciende en Ajustes, General, Teclado, Activar dictado.','no-speech':'No te escuché. Toca y háblame otra vez.','network':'El dictado necesita internet.','audio-capture':'No encontré un micrófono.'};
   const T=Object.assign({silencio:12000,cierre:1500,final:650,quieta:1300,duda:1500,cuelga:2500,despierta:8000,sigue:8000,tope:45000,arranque:4000,vigilia:36e5,vida:/Apple/.test((window.navigator||{}).vendor||'')?1e9:50000,suelta:1500,respiro:200,ronda:250,negado:5000},window.VozTiempos);
@@ -57,9 +58,9 @@ window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,a
     pon(error&&!s?'error':'inactivo');alTerminar();let mas=false;
     if(error){if(!s&&!(q&&error===ERR['no-speech']))alError(error)}
     else if(m.t&&!(s&&m.v<2)){mas=alEscuchar(m.t,c)===true;
-      if(mas&&quiere)sigueHasta=Date.now()+T.sigue;
-      else if(mas&&seguidas++<3){sigue=true;pon('permiso');empieza(T.sigue);
-        if(guarda&&!guarda.acabo){r=guarda;guarda=null;n++;saca=todo;conecta(r,n,2);pon('escuchando');espera(T.sigue,()=>cierra())}else espera(200,()=>arranca(1))}
+      if(mas&&quiere)sigueHasta=Date.now()+plazo();
+      else if(mas&&seguidas++<3){sigue=true;pon('permiso');empieza(plazo());
+        if(guarda&&!guarda.acabo){r=guarda;guarda=null;n++;saca=todo;conecta(r,n,2);pon('escuchando');espera(plazo(),()=>cierra())}else espera(200,()=>arranca(1))}
       else seguidas=0}
     if(guarda)deja(guarda);
   }
@@ -102,7 +103,7 @@ window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,a
   function vigila(si,motivo){si=!!si;if(si===quiere)return;quiere=si;clearInterval(ronda);sigueHasta=0;if(si){uso=Date.now();fallas=turno=negadas=firmes=0;negado=false;ronda=setInterval(vuelta,T.ronda);vuelta()}else{calla();if(vivo()&&llamada){cands=[];antes='';cierra()}lista(false)}if(alVigilar)alVigilar(si,motivo||'')}
   function despierta(g,i,h){ // la escucha de guardia se vuelve la de la orden
     clearTimeout(g.quieto);guardia=null;r=g;uso=Date.now();sigueHasta=0;empieza(T.despierta);llamada=true;antes=h.antes.split(/\s+/).length<=8?h.antes:'';
-    saca=l=>{l=l.slice(i);const c=[];for(let k=0;k<5;k++){if(k&&!l.some(x=>x[k]))break;const t=junta(l,k),b=nombre(t);if(b)c.push(b.resto)}return c.length?c:[junta(l,0).split(/\s+/).slice(h.fin).join(' ')]};
+    saca=l=>{l=l.slice(i);const c=[];for(let k=0;k<5;k++){if(k&&!l.some(x=>x[k]))break;const t=junta(l,k),b=nombre(t);if(b)c.push(b.resto)}return c.length?c:g.propio?[junta(l,0)]:[junta(l,0).split(/\s+/).slice(h.fin).join(' ')]};
     conecta(g,++n,2);pon('escuchando');espera(T.despierta,()=>cierra());if(alLlamar&&alLlamar()===false){antes='';cierra()} // hay una ventana abierta
   }
   function oye(g,e,quieto){
@@ -110,7 +111,7 @@ window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,a
       for(let k=0;k<5&&x[k];k++){const h=nombre(x[k].transcript);if(!h)continue;
         const sola=!h.resto&&!k&&(h.saludo||/^(novia|lluvia|lubia|luvia|muvia|movia|tuvia)$/.test(h.pal));
         if(h.cierta?!k||h.inicio:fin&&(sola||(VERBO.test(plano(h.resto))&&juzga(h.resto).v===2))){despierta(g,i,h);const f=r&&r.onresult;if(f)f(e);return}}
-      if(fin&&Date.now()<sigueHasta){for(let k=0;k<5&&x[k];k++){const t=x[k].transcript.trim();if(t&&juzga(t,true).v===2){uso=Date.now();atendido(g);sigueHasta=0;alParcial(t);if(alEscuchar(t,[t])===true)sigueHasta=Date.now()+T.sigue;return}}}}
+      if(fin&&Date.now()<sigueHasta){for(let k=0;k<5&&x[k];k++){const t=x[k].transcript.trim();if(t&&juzga(t,true).v===2){uso=Date.now();atendido(g);sigueHasta=0;alParcial(t);if(alEscuchar(t,[t])===true)sigueHasta=Date.now()+plazo();return}}}}
   }
   function vuelta(){
     if(!quiere)return;if(vivo()||document.hidden||('speechSynthesis' in window&&speechSynthesis.speaking))return calla();

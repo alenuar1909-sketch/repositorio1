@@ -237,7 +237,7 @@ const H={
   invertir(){if(sinPlaca())return;vista='radiografia';lamina.inv=!lamina.inv;di('Imagen invertida.')},
   hallazgos(o){vista='odontograma';const l=[...(pend&&pend.lista||[])];for(const h of o.lista){const i=l.findIndex(x=>x.pieza===h.pieza&&x.tipo===h.tipo);if(i>=0)l[i]=h;else l.push(h)}
     leche=l[l.length-1].pieza>50;const boca={};for(const h of l)(boca[h.pieza]=boca[h.pieza]||[]).push(h);
-    pide(`Marqué ${nombres(l)}. ¿Confirmas?`,()=>{marca(yo(),l);return l.some(h=>CON[h.tipo])?'Guardado en el odontograma y agregado al presupuesto.':'Guardado en el odontograma.'},{lista:l,boca})},
+    const s=(o.sobra||[])[0],q={2:12,3:13}[s];pide(`Marqué ${nombres(l)}.${s!==undefined?` También oí “${s}”, que no es una pieza${q?`; si era la ${q}, di “y la ${q}”`:''}.`:''} ¿Confirmas?`,()=>{marca(yo(),l);return l.some(h=>CON[h.tipo])?'Guardado en el odontograma y agregado al presupuesto.':'Guardado en el odontograma.'},{lista:l,boca})},
   negado(){di('Entendí que no lo tiene, así que no marqué nada.')},
   faltaPieza(o){di(`¿En qué pieza? Di, por ejemplo, “${o.concepto==='caries'?'caries':o.concepto} en la 36”.`)},faltaDescuento(){di('¿De cuánto? Di, por ejemplo, “descuento del 10%”.')},
   borrarPieza(o){vista='odontograma';leche=o.piezas[0]>50;const l=o.piezas.filter(n=>yo().boca[n]);if(!l.length)return di('Esa pieza no tiene marcas.');pide(`¿Borro las marcas de la ${l.join(' y la ')}?${l.some(n=>yo().boca[n].some(h=>plan(yo(),clave(h,n)).s))?' Incluye tratamientos empezados o hechos.':''}`,()=>{l.forEach(n=>{yo().boca[n].forEach(h=>quitaPlan(yo(),clave(h,n)));delete yo().boca[n]});return 'Marcas borradas.'})},
@@ -288,7 +288,7 @@ function abrePac(i){E.act=i;leche=null;if(D)D.cierra();if(!D)turno=Math.max(turn
 const DEL_PAC={hallazgos:'clinico.editar',borrarPieza:'clinico.editar',nota:'clinico.editar',etapa:'clinico.editar',avance:'clinico.editar',encia:'clinico.editar',guardarEncias:'clinico.editar',agregar:'presupuesto.editar',quitar:'presupuesto.editar',precio:'presupuesto.editar',descuento:'presupuesto.editar',whatsapp:'presupuesto.ver',pdf:'presupuesto.ver',pago:'pagos.registrar',devolver:'pagos.anular',agendar:'agenda.editar',cancelarCita:'agenda.editar'};
 /* Con algo por confirmar solo se puede consultar, sumar hallazgos o responder */
 const LIBRES=['corregir','ordenes','gestos','noVigila','imagen','si','no','ver','zoom','mover','numeros','invertir','hallazgos','negado','nada','nose','faltaPieza','faltaDescuento'];
-const contexto=()=>({vista,real:!!D,pieza:D&&vista==='encias'?D.piezaEncia():null,pendiente:!!pend,lista:!!(pend&&pend.lista),opciones:!!opc,pacientes:E.pac.map(p=>p.nombre),hoy:Object.fromEntries(['sol','seg','conf','sal'].map(k=>[k,E.hoy[k].map(x=>x.n)]))});
+const contexto=()=>({vista,real:!!D,pieza:D&&vista==='encias'?D.piezaEncia():null,pendiente:!!pend,lista:!!(pend&&pend.lista),ultimo:pend&&pend.lista?pend.lista[pend.lista.length-1].tipo:null,opciones:!!opc,pacientes:E.pac.map(p=>p.nombre),hoy:Object.fromEntries(['sol','seg','conf','sal'].map(k=>[k,E.hoy[k].map(x=>x.n)]))});
 /* Le dice al micrófono si la frase ya se entiende, para contestar rápido o esperar el resto.
    Si está atendiendo una respuesta sin que la llamen, solo cuenta lo que responde a su pregunta: lo demás es plática. */
 let repite=false;
@@ -297,7 +297,7 @@ function valora(t,sigue){const o=entender(t,contexto()),k=o.tipo;if(k==='nose'||
 /* Una orden hablada. Devuelve true si conviene seguir escuchando: preguntó algo o no entendió. */
 const ocupada=()=>!!document.querySelector('dialog[open]:not(#dOpc)');let atenta=0;
 function hablada(t){if(ocupada())return false;const antes=repite;orden(t);repite=!pend&&!opc&&!antes&&/^(Escuché “|¿(?!Qué (necesitas|sigue)))/.test(resp);const si=!!(pend||opc||repite);
-  clearTimeout(atenta);document.body.classList.toggle('atenta',si&&voz.vigilando);if(si)atenta=setTimeout(()=>{document.body.classList.remove('atenta');repite=false;vigia()},8200);vigia();return si}
+  clearTimeout(atenta);document.body.classList.toggle('atenta',si&&voz.vigilando);if(si)atenta=setTimeout(()=>{document.body.classList.remove('atenta');repite=false;vigia()},PROPIO&&Oido.listo?20200:8200);vigia();return si}
 const cola=[];
 function orden(t){
   if(D&&D.guardando){cola.push(t);return}
@@ -344,6 +344,7 @@ function directo(f,t){if(D&&D.guardando){cola.push(()=>directo(f,t));return}try{
 $('barra').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();$('texto').value='';if(t)orden(t)};
 /* El oído propio: en iPhone, iPad y Safari, donde el dictado del navegador se queda sordo, y donde no hay dictado. Se descarga hasta que se usa la voz. */
 const PROPIO=!!(voz&&window.Oido&&Oido.puede()&&(/Apple/.test(navigator.vendor||'')||!(window.SpeechRecognition||window.webkitSpeechRecognition)||/[?&]oido=1/.test(location.search)));
+if(PROPIO)Oido.esperando=()=>!!pend;
 function afina(){if(!PROPIO||Oido.listo)return;Oido.prepara();const pon=t=>{const e=$('oidoVa');if(e)e.textContent=t;};pon('Preparando…');
   try{Oido.nombres(contexto().pacientes)}catch(e){}
   Oido.carga(x=>pon(x<1?`Preparando la escucha: ${Math.round(x*100)} %`:'Casi lista…')).then(()=>{pon('Lista. La voz se entiende en este equipo.');voz.cambia();vigia()},()=>pon('No se pudo descargar. Sigo con el dictado del navegador.'))}

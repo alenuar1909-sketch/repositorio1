@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const BASE=new URL('.',document.currentScript.src).href+'oido/',PESO=40e6;
-let motor=null,cargando=null,listo=false,num=0,nombres=[],avance=0,gram=null,libre=null,ctx=null,flujo=null,nodo=null,abriendo=null,activo=null,cierre=0,ultimo=0;
+let motor=null,cargando=null,listo=false,num=0,nombres=[],avance=0,gram=null,libre=null,corto=null,ctx=null,flujo=null,nodo=null,abriendo=null,activo=null,cierre=0,ultimo=0;
 const recs=new Map(),puede=()=>!!(window.Worker&&window.WebAssembly&&window.AudioContext&&window.AudioWorkletNode&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 async function baja(aviso){const url=BASE+'modelo-es-1.bin';let c=null,r=null;try{c=await caches.open('nuvia-oido-1');r=await c.match(url)}catch(e){}
   if(r){const b=await r.arrayBuffer();if(b.byteLength>3e7){aviso(1);return b}}
@@ -21,7 +21,7 @@ function carga(aviso){if(listo)return Promise.resolve(true);if(!puede())return P
 function lector(frases){const id='r'+(++num),x={id,atraso:0,texto:'',parcial:'',alFinal:null,recibe(m){if(m.event==='partialresult'){x.atraso--;x.parcial=m.result.partial||'';if(x.cambio)x.cambio()}else if(m.event==='result'){const t=m.result.text||'';if(t)x.texto=(x.texto+' '+t).trim();x.parcial='';if(x.pidio){x.pidio=false;const f=x.alFinal;x.alFinal=null;if(f)f()}else{x.atraso--;if(x.cambio)x.cambio(!!t)}}else if(m.event==='error'&&x.pidio){x.pidio=false;const f=x.alFinal;x.alFinal=null;if(f)f()}},
     oye(d){x.atraso++;motor.postMessage({action:'audioChunk',recognizerId:id,data:d,sampleRate:ctx.sampleRate},[d.buffer])},cierra(f){x.alFinal=f;x.pidio=true;motor.postMessage({action:'retrieveFinalResult',recognizerId:id})},quita(){recs.delete(id);motor.postMessage({action:'remove',recognizerId:id})},todo(){return(x.texto+' '+x.parcial).trim()}};
   recs.set(id,x);motor.postMessage({action:'create',recognizerId:id,sampleRate:ctx.sampleRate,grammar:frases?JSON.stringify(frases):undefined});return x}
-function lectores(){if(!gram){gram=lector(window.Palabras.frases(nombres))}if(!libre)libre=lector(null)}
+function lectores(){if(!gram){gram=lector(window.Palabras.frases(nombres))}if(!libre)libre=lector(null);if(!corto)corto=lector(window.Palabras.RESPUESTAS)}
 async function abre(){clearTimeout(cierre);
   const corre=async r=>{await Promise.race([r,new Promise(o=>setTimeout(o,1500))]);if(ctx.state!=='running'){const e=new Error('pausado');e.name='NotAllowedError';e.toque=true;throw e}};
   if(flujo&&flujo.getAudioTracks()[0].readyState==='live'){if(ctx.state!=='running')await corre(ctx.resume().catch(()=>{}));return}
@@ -38,28 +38,29 @@ const NOTA=/^(?:nuvia )?(?:anota|apunta|agrega una nota|escribe una nota)\b/,ene
 setInterval(()=>{if(activo&&Date.now()-ultimo>2500&&Date.now()-activo.desde>2500){const a=activo;suelta();a._corta()}},1000);
 /* Con el mismo trato que SpeechRecognition: start, stop, abort, onstart, onresult, onerror, onend */
 class Dictado{constructor(){this.propio=true;this.res=[];this.previos=[];this.ruido=.004;this.habla=false;this.calla=0;this.firma='';this.dura=0}
-  start(){this.vivo=true;abre().then(()=>{if(!this.vivo){if(!activo)this._descansa();return}lectores();activo=this;this.desde=Date.now();for(const x of[gram,libre]){x.texto=x.parcial='';x.cambio=null}gram.cambio=fin=>this._parcial(fin);libre.cambio=()=>this._parcial();if(this.onstart)this.onstart({})},
+  start(){this.vivo=true;abre().then(()=>{if(!this.vivo){if(!activo)this._descansa();return}lectores();activo=this;this.desde=Date.now();for(const x of[gram,libre,corto]){x.texto=x.parcial='';x.cambio=null}gram.cambio=fin=>this._parcial(fin);libre.cambio=()=>this._parcial();if(this.onstart)this.onstart({})},
     e=>{if(!this.vivo)return;this.vivo=false;const n=e&&e.name;apunta('no abrió: '+n);this._falla(e&&e.toque?'toque':n==='NotAllowedError'||n==='SecurityError'?'not-allowed':n==='NotFoundError'?'audio-capture':'aborted')})}
   _falla(error){if(this.onerror)this.onerror({error});if(this.onend)this.onend({})}
   _descansa(){clearTimeout(cierre);cierre=setTimeout(()=>{if(!activo)suelta()},400)} // la luz del micrófono no se queda prendida
-  _fin(){if(activo===this){activo=null;gram.cambio=libre.cambio=null;if(this.habla){gram.cierra();libre.cierra()}this._descansa()}}
+  _fin(){if(activo===this){activo=null;gram.cambio=libre.cambio=null;if(this.habla){gram.cierra();libre.cierra();if(this.espera)corto.cierra()}this._descansa()}}
   _corta(){if(!this.vivo)return;this.vivo=false;this._fin();if(this.onend)this.onend({})}
   abort(){if(!this.vivo){return}this.vivo=false;this._fin();setTimeout(()=>{if(this.onend)this.onend({})},0)}
   stop(){if(!this.vivo)return;if(this.habla&&activo===this)this._cierra(()=>this._corta());else this._corta()}
   _bloque(d){const e=energia(d),ms=d.length/ctx.sampleRate*1000,hay=e>Math.max(.003,this.ruido*(this.habla?1.6:2.1));this.nivel=e;
     this.ruido=e<this.ruido?this.ruido*.6+e*.4:this.ruido+(e-this.ruido)*(this.habla?.004:.03);
-    if(!this.habla){this.previos.push(d);if(this.previos.length>7)this.previos.shift();this.sube=hay?(this.sube||0)+1:0;if(this.sube<2)return;this.habla=true;this.calla=this.dura=0;const p=this.previos;this.previos=[];for(const x of p)this._da(x);return}
+    if(!this.habla){this.previos.push(d);if(this.previos.length>7)this.previos.shift();this.sube=hay?(this.sube||0)+1:0;if(this.sube<2)return;this.habla=true;this.calla=this.dura=0;const p=this.previos;this.previos=[];this.espera=!!(window.Oido.esperando&&window.Oido.esperando());for(const x of p)this._da(x);return}
     this.calla=hay?0:this.calla+ms;this.dura+=ms;this._da(d);
     if(!this.cerrando&&(this.calla>520||this.dura>25000))this._cierra()}
-  _da(d){d=d.map(x=>x*32768);if(libre.atraso<12)libre.oye(d.slice());gram.oye(d)} // en un equipo lento manda la lectura de órdenes
-  _opciones(final){const E=window.Palabras.escribe,l=E(libre.todo(),true),g=window.Palabras.coteja(E(gram.todo()),l,final);return[...new Set(NOTA.test(g)||NOTA.test(l)?[l,g]:[g,l])].filter(Boolean)}
+  _da(d){d=d.map(x=>x*32768);if(libre.atraso<12)libre.oye(d.slice());if(this.espera)corto.oye(d.slice());gram.oye(d)} // en un equipo lento manda la lectura de órdenes
+  _opciones(final){const E=window.Palabras.escribe,l=E(libre.todo(),true),g=window.Palabras.coteja(E(gram.todo()),l,final);if(final&&this.espera){const r=window.Palabras.responde(corto.todo(),l);if(r)return[r];if(/^(sí|así)$/.test(l)&&!/^(sí|se)$/.test(corto.todo()))return[]} // un sí guarda: tienen que coincidir
+    return[...new Set(NOTA.test(g)||NOTA.test(l)?[l,g]:[g,l])].filter(Boolean)}
   _parcial(fin){if(activo!==this||this.cerrando)return;if(fin&&this.habla){return this._cierra()}const o=this._opciones();if(!o.length)return;
     if(/(?:^| )nuvia$/.test(o[0])){this.nombre=this.nombre||Date.now();if(Date.now()-this.nombre<230)return}else this.nombre=0; // puede ser el principio de otra palabra: “nublado”
     const f=o.join('|');if(f===this.firma)return;this.firma=f;this._emite(o,false)}
   _emite(o,final){const i=this.res.length&&!this.res[this.res.length-1].isFinal?this.res.length-1:this.res.length;this.res[i]=Object.assign(o.map(t=>({transcript:t})),{isFinal:final});if(this.onresult)this.onresult({resultIndex:i,results:this.res})}
-  _cierra(f){if(this.cerrando)return;this.cerrando=true;let n=2;const ya=()=>{if(--n)return;const o=this._opciones(true);apunta(gram.todo(),libre.todo(),o[0]);for(const x of[gram,libre])x.texto=x.parcial='';this.cerrando=false;this.firma='';this.habla=this.calla>0?false:this.habla;this.sube=this.dura=this.nombre=0;
+  _cierra(f){if(this.cerrando)return;this.cerrando=true;let n=3;const ya=()=>{if(--n)return;const o=this._opciones(true);apunta(gram.todo(),libre.todo()+(this.espera?' · '+corto.todo():''),o[0]);for(const x of[gram,libre,corto])x.texto=x.parcial='';this.cerrando=false;this.firma='';this.habla=this.calla>0?false:this.habla;this.sube=this.dura=this.nombre=0;
       const pend=this.res.length&&!this.res[this.res.length-1].isFinal;if(this.vivo&&activo===this&&(o.length||pend))this._emite(o.length?o:['']  ,true);if(f)f()};
-    gram.cierra(ya);libre.cierra(ya)}
+    gram.cierra(ya);libre.cierra(ya);if(this.espera)corto.cierra(ya);else ya()}
 }
 window.Oido={bitacora,puede,carga,Dictado,get listo(){return listo},get avance(){return avance},get nivel(){return activo?activo.nivel||0:0},
   /* Los nombres de los pacientes entran a la lista de lo que puede oír */

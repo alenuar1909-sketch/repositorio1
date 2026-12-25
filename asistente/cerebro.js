@@ -106,7 +106,7 @@ function hora(t){
   return h*60+min;
 }
 function entender(texto,ctx){
-  ctx=ctx||{};texto=sinAdornos(texto);let t=limpiar(texto);for(const[a,b]of OIDO)t=t.replace(a,b);t=numeros(t);const ahora=ctx.ahora||Date.now(),n=t.split(' ').length;let m;
+  ctx=ctx||{};texto=sinAdornos(texto);let t=limpiar(texto);for(const[a,b]of OIDO)t=t.replace(a,b);t=numeros(t).replace(/\b(?:tareas?|areas|cariz|carios|aries|carecen|calles)( en)? (la |el |las )?(?=[1-8][1-8]\b)/g,'caries en $2');const ahora=ctx.ahora||Date.now(),n=t.split(' ').length;let m;
   if(!t)return{tipo:'nada'};
   const ps=piezas(t),ms=montos(t),con=concepto(t),hs=hallazgos(t),hr=hora(t),fe=fecha(t,ahora);
   const cita=/\b(citas?|agend\w*|turnos?|horarios?)\b/.test(t);
@@ -115,6 +115,7 @@ function entender(texto,ctx){
     if(m)return{tipo:'opcion',n:/^\d/.test(m[1])?+m[1]:'pst'.indexOf(m[1][0])+1};
   }
   if(ctx.lista&&/^(no|corrige|corregir|perdon|mejor|digo|era|es)\b/.test(t)&&!/^no (tiene|hay|veo|presenta)\b/.test(t)){const k=TIPOS.find(([,r])=>t.split(' ').some(w=>r.test(w))),c=[...new Set(t.split(' ').map(w=>CARAS[w]).filter(Boolean))];if(ps.length===1||k||c.length)return{tipo:'corregir',pieza:ps[0]||null,concepto:k?k[0]:null,caras:c}}
+  if(ctx.ultimo&&ps.length&&/^(y |tambien |,|en |la |el |las |los |pieza |\d\d( |$))+$/.test(t+' '))return{tipo:'hallazgos',lista:ps.map(p=>({pieza:p,tipo:ctx.ultimo,caras:[]}))}; // “y la 13”
   if(ctx.pendiente){
     if(/^(si|confirm\w*|guardar?(lo|la|los)?|correcto|dale|listo|ok|okey|acept\w*|adelante|envialo|mandalo)\b/.test(t)&&n<=5&&!hs.length)return{tipo:'si'};
     if(/^(no|cancel\w*|descart\w*|borralo|olvidalo)\b/.test(t)&&n<=4&&!cita)return{tipo:'no'};
@@ -211,7 +212,7 @@ function entender(texto,ctx){
   if(rx)return{tipo:'ver',vista:'radiografia'};
   if(hs.length){
     if(/\b(no (tiene|hay|veo|presenta|es)|sin|descartad[ao])\b/.test(t))return{tipo:'negado'};
-    return{tipo:'hallazgos',lista:hs}}
+    const sobra=t.split(' ').filter(w=>/^\d+$/.test(w)&&!pieza(w)).map(Number);return{tipo:'hallazgos',lista:hs,...(sobra.length?{sobra}:{})}}
   if(/\b(odontograma|dientes|boca|dentadura|muelas)\b/.test(t))return{tipo:'ver',vista:'odontograma'};
   if(noche.length)return noche.length>1?{tipo:'cual',nombres:noche}:{tipo:'paciente',nombre:noche[0]};
   if(ctx.real&&(m=t.match(/\b(consentimientos?|documentos?|estudios|expediente|historia|historial|antecedentes|notas)\b/)))return{tipo:'ver',vista:'expediente',pes:{c:'consentimientos',d:'documentos',e:/^est/.test(m[1])?'documentos':'historia',h:'historia',a:'historia',n:'notas'}[m[1][0]]};
