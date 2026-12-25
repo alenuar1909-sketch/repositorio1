@@ -331,10 +331,10 @@ voz=Voz({valora,alParcial:t=>{$('oido').textContent=t},alEscuchar:hablada,alTerm
   alEstado(e,sigue){mic.dataset.estado=e;if(['permiso','escuchando','procesando'].includes(e))oye(true);const t={permiso:'Abriendo el micrófono…',escuchando:'Te escucho…'}[e];if(t&&!sigue&&(e==='permiso'||!$('oido').textContent.trim()||/^“|…$/.test($('oido').textContent)))$('oido').textContent=t},
   alError:t=>{if(t){$('oido').textContent='';resp=t;$('respuesta').textContent=t}},
   alLlamar(){if(ocupada())return false;repite=false;if($('entrada'))empieza();document.querySelectorAll('dialog[open]').forEach(d=>d.id==='dOpc'&&d.close());oido='';$('oido').textContent='Te escucho…';$('respuesta').textContent='Dime.'},
-  alLista(si){document.body.classList.toggle('lista',si);vigia()},
+  alLista(si,toca){document.body.classList.toggle('lista',si);document.body.classList.toggle('toca',!si&&!!toca);vigia()},
   alVigilar(si,m){document.body.classList.toggle('vigila',si);const b=$('llama');if(b)b.checked=si;try{sessionStorage.setItem('nuvia-vigila',si?'1':'')}catch(e){}vigia();if(m){resp=m;$('respuesta').textContent=m}}});
 /* El botón que dice si “NUVIA” está encendida. La primera vez abre Opciones, donde se explica a dónde va el audio. */
-function vigia(){const b=$('vigia');if(!b)return;const si=!!(voz&&voz.vigilando),li=document.body.classList.contains('lista');b.setAttribute('aria-pressed',String(si));b.lastElementChild.textContent=!si?'Activar “NUVIA”':!li?'Un momento…':document.body.classList.contains('atenta')?'Te escucho':'Di “NUVIA”'}
+function vigia(){const b=$('vigia');if(!b)return;const si=!!(voz&&voz.vigilando),li=document.body.classList.contains('lista');b.setAttribute('aria-pressed',String(si));b.lastElementChild.textContent=!si?'Activar “NUVIA”':!li?(document.body.classList.contains('toca')?'Toca para seguir':'Un momento…'):document.body.classList.contains('atenta')?'Te escucho':'Di “NUVIA”'}
 function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();repite=false;$('oido').textContent='';voz.iniciar()}
 mic.onclick=habla;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!$('entrada')&&!e.target.closest('input,button,a')){e.preventDefault();habla()}});
@@ -349,7 +349,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="dOpc" class="hoja" ari
   <div class="filas"><button type="button" class="b" id="verOrdenes">Historial de órdenes</button><button type="button" class="b menta" id="cierraOpc">Listo</button></div></dialog>
   <aside id="manos" class="manos" hidden aria-label="Control con la mano"><video id="camara" muted playsinline></video><p id="manoTexto" role="status"></p><label>Sensibilidad<input type="range" id="manoSens" min=".5" max="2" step=".1" value="1"></label><div><button type="button" class="b chico" id="manoCal">Calibrar</button><button type="button" class="b chico menta" id="manoNo">Apagar cámara</button></div></aside>`);
 $('ajusta').insertAdjacentHTML('beforebegin','<button type="button" class="b vigia" id="vigia" aria-pressed="false"><i class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span></span></button>');vigia();if(!voz)$('vigia').hidden=true;
-$('vigia').onclick=()=>{let v='';try{v=localStorage.getItem('nuvia-aviso')}catch(e){}if(v||voz.vigilando)voz.vigila(!voz.vigilando);else $('dOpc').showModal()};
+$('vigia').onclick=()=>{if(voz.vigilando&&document.body.classList.contains('toca'))return;let v='';try{v=localStorage.getItem('nuvia-aviso')}catch(e){}if(v||voz.vigilando)voz.vigila(!voz.vigilando);else $('dOpc').showModal()};
 $('ajusta').onclick=()=>$('dOpc').showModal();
 try{if(voz&&sessionStorage.getItem('nuvia-vigila'))voz.vigila(true)}catch(e){}$('cierraOpc').onclick=()=>$('dOpc').close();$('verOrdenes').onclick=()=>{$('dOpc').close();H.ordenes({});pinta()};
 $('llama').onchange=e=>{try{localStorage.setItem('nuvia-aviso','1')}catch(x){}voz.vigila(e.target.checked)};$('mano').onchange=e=>{manos(e.target.checked);if(e.target.checked)$('dOpc').close()};
