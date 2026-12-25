@@ -344,7 +344,7 @@ function directo(f,t){if(D&&D.guardando){cola.push(()=>directo(f,t));return}try{
 $('barra').onsubmit=e=>{e.preventDefault();const t=$('texto').value.trim();$('texto').value='';if(t)orden(t)};
 /* El oído propio: en iPhone, iPad y Safari, donde el dictado del navegador se queda sordo, y donde no hay dictado. Se descarga hasta que se usa la voz. */
 const PROPIO=!!(voz&&window.Oido&&Oido.puede()&&(/Apple/.test(navigator.vendor||'')||!(window.SpeechRecognition||window.webkitSpeechRecognition)||/[?&]oido=1/.test(location.search)));
-if(PROPIO)Oido.esperando=()=>!!pend;
+if(PROPIO){Oido.esperando=()=>!!pend;Oido.quienes=()=>contexto().pacientes}
 function afina(){if(!PROPIO||Oido.listo)return;Oido.prepara();const pon=t=>{const e=$('oidoVa');if(e)e.textContent=t;};pon('Preparando…');
   try{Oido.nombres(contexto().pacientes)}catch(e){}
   Oido.carga(x=>pon(x<1?`Preparando la escucha: ${Math.round(x*100)} %`:'Casi lista…')).then(()=>{pon('Lista. La voz se entiende en este equipo.');voz.cambia();vigia()},()=>pon('No se pudo descargar. Sigo con el dictado del navegador.'))}

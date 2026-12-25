@@ -21,7 +21,9 @@ function carga(aviso){if(listo)return Promise.resolve(true);if(!puede())return P
 function lector(frases){const id='r'+(++num),x={id,atraso:0,texto:'',parcial:'',alFinal:null,recibe(m){if(m.event==='partialresult'){x.atraso--;x.parcial=m.result.partial||'';if(x.cambio)x.cambio()}else if(m.event==='result'){const t=m.result.text||'';if(t)x.texto=(x.texto+' '+t).trim();x.parcial='';if(x.pidio){x.pidio=false;const f=x.alFinal;x.alFinal=null;if(f)f()}else{x.atraso--;if(x.cambio)x.cambio(!!t)}}else if(m.event==='error'&&x.pidio){x.pidio=false;const f=x.alFinal;x.alFinal=null;if(f)f()}},
     oye(d){x.atraso++;motor.postMessage({action:'audioChunk',recognizerId:id,data:d,sampleRate:ctx.sampleRate},[d.buffer])},cierra(f){x.alFinal=f;x.pidio=true;motor.postMessage({action:'retrieveFinalResult',recognizerId:id})},quita(){recs.delete(id);motor.postMessage({action:'remove',recognizerId:id})},todo(){return(x.texto+' '+x.parcial).trim()}};
   recs.set(id,x);motor.postMessage({action:'create',recognizerId:id,sampleRate:ctx.sampleRate,grammar:frases?JSON.stringify(frases):undefined});return x}
-function lectores(){if(!gram){gram=lector(window.Palabras.frases(nombres))}if(!libre)libre=lector(null);if(!corto)corto=lector(window.Palabras.RESPUESTAS)}
+/* Un paciente recién dado de alta también se puede nombrar: la lista se renueva entre una frase y otra */
+const alDia=()=>{let l=null;try{l=window.Oido.quienes&&window.Oido.quienes()}catch(e){}if(!l)return true;const s=[...new Set(l)].slice(0,400);if(s.join()===nombres.join())return true;nombres=s;if(gram){gram.quita();gram=null}return false};
+function lectores(){alDia();if(!gram){gram=lector(window.Palabras.frases(nombres))}if(!libre)libre=lector(null);if(!corto)corto=lector(window.Palabras.RESPUESTAS)}
 async function abre(){clearTimeout(cierre);
   const corre=async r=>{await Promise.race([r,new Promise(o=>setTimeout(o,1500))]);if(ctx.state!=='running'){const e=new Error('pausado');e.name='NotAllowedError';e.toque=true;throw e}};
   if(flujo&&flujo.getAudioTracks()[0].readyState==='live'){if(ctx.state!=='running')await corre(ctx.resume().catch(()=>{}));return}
@@ -35,7 +37,8 @@ function suelta(){if(nodo){nodo.port.onmessage=null;try{nodo.fuente.disconnect()
 const bitacora=[],apunta=(...a)=>{bitacora.push([new Date().toTimeString().slice(0,8),...a.map(x=>x||'—')]);if(bitacora.length>40)bitacora.shift();if(window.Oido.alApuntar)window.Oido.alApuntar()};
 const NOTA=/^(?:nuvia )?(?:anota|apunta|agrega una nota|escribe una nota)\b/,energia=d=>{let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];return Math.sqrt(s/d.length)};
 /* Una llamada, Siri u otra app pueden quitar el sonido sin avisar: si dejan de llegar bloques, se cierra y voz.js vuelve a abrir */
-setInterval(()=>{if(activo&&Date.now()-ultimo>2500&&Date.now()-activo.desde>2500){const a=activo;suelta();a._corta()}},1000);
+setInterval(()=>{if(activo&&Date.now()-ultimo>2500&&Date.now()-activo.desde>2500){const a=activo;suelta();a._corta()}
+  else if(activo&&!activo.habla&&!activo.cerrando&&!alDia()){const a=activo;lectores();gram.cambio=fin=>a._parcial(fin)}},1000);
 /* Con el mismo trato que SpeechRecognition: start, stop, abort, onstart, onresult, onerror, onend */
 class Dictado{constructor(){this.propio=true;this.res=[];this.previos=[];this.ruido=.004;this.habla=false;this.calla=0;this.firma='';this.dura=0}
   start(){this.vivo=true;abre().then(()=>{if(!this.vivo){if(!activo)this._descansa();return}lectores();activo=this;this.desde=Date.now();for(const x of[gram,libre,corto]){x.texto=x.parcial='';x.cambio=null}gram.cambio=fin=>this._parcial(fin);libre.cambio=()=>this._parcial();if(this.onstart)this.onstart({})},
