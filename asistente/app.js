@@ -334,7 +334,7 @@ voz=Voz({valora,alParcial:t=>{$('oido').textContent=t},alEscuchar:hablada,alTerm
   alLista(si){document.body.classList.toggle('lista',si);vigia()},
   alVigilar(si,m){document.body.classList.toggle('vigila',si);const b=$('llama');if(b)b.checked=si;try{sessionStorage.setItem('nuvia-vigila',si?'1':'')}catch(e){}vigia();if(m){resp=m;$('respuesta').textContent=m}}});
 /* El botón que dice si “NUVIA” está encendida. La primera vez abre Opciones, donde se explica a dónde va el audio. */
-function vigia(){const b=$('vigia');if(!b)return;const si=!!(voz&&voz.vigilando),li=document.body.classList.contains('lista');b.setAttribute('aria-pressed',String(si));b.lastElementChild.textContent=!si?'Activar “NUVIA”':document.body.classList.contains('atenta')?'Te escucho':li?'Di “NUVIA”':'Conectando…'}
+function vigia(){const b=$('vigia');if(!b)return;const si=!!(voz&&voz.vigilando),li=document.body.classList.contains('lista');b.setAttribute('aria-pressed',String(si));b.lastElementChild.textContent=!si?'Activar “NUVIA”':!li?'Un momento…':document.body.classList.contains('atenta')?'Te escucho':'Di “NUVIA”'}
 function habla(){if(!voz){resp='Este navegador no tiene dictado. Escribe la orden o usa Chrome.';$('respuesta').textContent=resp;$('texto').focus();return}if(voz.activo)return voz.parar();repite=false;$('oido').textContent='';voz.iniciar()}
 mic.onclick=habla;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!$('entrada')&&!e.target.closest('input,button,a')){e.preventDefault();habla()}});
