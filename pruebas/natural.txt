@@ -1,0 +1,61 @@
+# Cómo habla de verdad un dentista | lo que debe entender NUVIA, escrito en su forma corta (varias órdenes con " + ") | contexto opcional: pend, abierto, rx, opc, encias
+Nuvia, le encontré una caries en la treinta y seis | caries en la 36
+Nuvia, tiene caries en la quince, en la catorce y en la trece | caries en la 15 14 13
+Nuvia, trae una caries grande en la cuarenta y seis por oclusal | caries en la 46 oclusal
+Nuvia, ponle una corona a la veintiséis | corona en la 26
+Nuvia, hay que hacerle endodoncia y corona en la dieciséis | endodoncia y corona en la 16
+Nuvia, la treinta y ocho hay que sacarla | extracción en la 38
+Nuvia, la veinticuatro y la veinticinco están picadas | caries en la 24 25
+Nuvia, le falta la muela treinta y siete | falta la 37
+Nuvia, tiene una resina vieja en la catorce y caries en la quince | resina en la 14 y caries en la 15
+Nuvia, veo caries mesial en la once y distal en la doce | caries en la 11 mesial y caries en la 12 distal
+Nuvia, tiene fracturado el diente veintiuno | fractura en la 21
+Nuvia, marca caries del cuarenta y cuatro al cuarenta y siete | caries en la 44 45 46 47
+Nuvia, abre la agenda y agenda una cita para mañana a las cuatro | abre la agenda + cita mañana a las 4
+Nuvia, caries en la treinta y seis y abre el presupuesto | caries en la 36 + abre el presupuesto
+Nuvia, quiero ver la radiografía | abre la radiografía
+Nuvia, enséñame los rayos equis del paciente | abre la radiografía
+Nuvia, cuánto le va a salir todo | abre el presupuesto
+Nuvia, cuánto me debe este paciente | abre la cuenta
+Nuvia, me acaba de pagar mil quinientos con tarjeta | pago de 1500 con tarjeta
+Nuvia, dejó quinientos pesos en efectivo | pago de 500 en efectivo
+Nuvia, hazle un diez por ciento de descuento | descuento del 10%
+Nuvia, hazle cita para el jueves a las cinco de la tarde | cita el jueves a las 5 de la tarde
+Nuvia, que venga la próxima semana el martes a las diez | cita el martes a las 10 de la mañana
+Nuvia, pásale la cita al viernes a las doce | mueve la cita al viernes a las 12
+Nuvia, quién sigue | hoy
+Nuvia, pasa al siguiente paciente | siguiente paciente
+Nuvia, ábreme el expediente de Ana Torres | abre a Ana Torres
+Nuvia, busca a Luis Medina por favor | abre a Luis Medina
+Nuvia, apunta que le duele cuando mastica del lado derecho | anota que le duele cuando mastica del lado derecho
+Nuvia, escribe que es alérgica a la penicilina | anota que es alérgica a la penicilina
+Nuvia, mándale el presupuesto por WhatsApp | manda el presupuesto por whatsapp
+Nuvia, enséñale el presupuesto y mándaselo por WhatsApp | abre el presupuesto + manda el presupuesto por whatsapp
+Nuvia, quítale la caries de la quince | borra la caries de la 15
+Nuvia, me equivoqué, borra lo último | deshacer
+Nuvia, ya terminé la resina de la catorce | ya quedó la resina de la 14
+Nuvia, hoy empezamos la endodoncia de la dieciséis | empezamos la endodoncia de la 16
+Nuvia, agrégale una limpieza | agrega una limpieza
+Nuvia, también quiere blanqueamiento | agrega un blanqueamiento
+Nuvia, la corona déjasela en ocho mil | la corona en 8000
+Nuvia, hazme más grande la treinta y seis | agranda la 36 | rx
+sí, así está bien | si | pend
+sí, guárdalo por favor | si | pend
+ajá, correcto | si | pend
+va, está perfecto | si | pend
+no, me equivoqué | no | pend
+no, espérate, cancélalo | no | pend
+no, era la treinta y siete | corrige la 37 | pend
+y también en la cuarenta y seis | y la 46 | pend
+y ponle corona en la catorce | corona en la 14 | pend
+la segunda | opcion 2 | opc
+el de las cinco | opcion 2 | opc
+Nuvia, tengo citas mañana | la agenda de mañana
+Nuvia, qué pacientes tengo hoy | hoy
+Nuvia, cancélale la cita | cancela la cita
+Nuvia, cómo va su tratamiento | abre el plan
+Nuvia, regrésame a la ficha | abre la ficha
+Nuvia, sin caries en la treinta y seis | no tiene caries en la 36
+Nuvia, primer molar inferior izquierdo con caries | caries en la 36
+Nuvia, incisivo central superior derecho fracturado | fractura en la 11
+Nuvia, caries en las dos muelas del juicio de abajo | caries en la 48 38

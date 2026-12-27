@@ -1,0 +1,60 @@
+Nuvia, tiene una cariecita en la veintiséis | caries en la 26
+Nuvia, la treinta y cinco trae una resina ya fea | resina en la 35
+Nuvia, en la cuarenta y seis y en la cuarenta y siete hay caries | caries en la 46 47
+Nuvia, a la catorce hay que hacerle endodoncia y ponerle corona | endodoncia y corona en la 14
+Nuvia, veo picada la diecisiete por distal | caries en la 17 distal
+Nuvia, apúntame una extracción en la veintiocho | extracción en la 28
+Nuvia, el veintidós está fracturado | fractura en la 22
+Nuvia, no tiene la cuarenta y seis | falta la 46
+Nuvia, caries en la veinticuatro, veinticinco y veintisiete | caries en la 24 25 27
+Nuvia, pon sellador en la dieciséis, veintiséis, treinta y seis y cuarenta y seis | sellador en la 16 26 36 46
+Nuvia, segundo molar inferior derecho con caries oclusal | caries en la 47 oclusal
+Nuvia, implante en la cuarenta y seis y corona en la cuarenta y siete | implante en la 46 y corona en la 47
+Nuvia, resina en la once por mesial | resina en la 11 mesial
+Nuvia, revisé la quince y tiene caries | caries en la 15
+Nuvia, caries en la dieciséis y enséñame la radiografía | caries en la 16 + abre la radiografía
+Nuvia, muéstrame el presupuesto y hazle el diez por ciento de descuento | abre el presupuesto + descuento del 10%
+Nuvia, registra un pago de quinientos en efectivo y dale cita para el martes a las cinco | pago de 500 en efectivo + cita el martes a las 5
+Nuvia, abre el expediente de Mariana Ríos | abre a Mariana Ríos
+Nuvia, quiero ver a Luis Medina | abre a Luis Medina
+Nuvia, ahora sigue Ana Torres | abre a Ana Torres
+Nuvia, enséñame la panorámica | abre la radiografía
+Nuvia, vamos al presupuesto | abre el presupuesto
+Nuvia, cuánto le sale todo el tratamiento | abre el presupuesto
+Nuvia, cuánto queda debiendo | abre la cuenta
+Nuvia, pagó ochocientos en efectivo | pago de 800 en efectivo
+Nuvia, el paciente dejó un anticipo de dos mil con tarjeta | pago de 2000 con tarjeta
+Nuvia, hazle descuento del veinte por ciento | descuento del 20%
+Nuvia, agéndalo para el viernes a las cuatro y media | cita el viernes a las 4 y media
+Nuvia, necesita venir en una semana | agéndalo en una semana
+Nuvia, dale cita mañana a las nueve de la mañana | cita mañana a las 9 de la mañana
+Nuvia, cambia la cita al miércoles a las tres | mueve la cita al miércoles a las 3
+Nuvia, cancela la cita de este paciente | cancela la cita
+Nuvia, quién viene después | hoy
+Nuvia, enséñame la agenda del viernes | la agenda del viernes
+Nuvia, qué hay para mañana | la agenda de mañana
+Nuvia, anota que tiene sensibilidad del lado izquierdo | anota que tiene sensibilidad del lado izquierdo
+Nuvia, apunta que está tomando antibiótico | anota que está tomando antibiótico
+Nuvia, escríbele en sus notas que le da miedo la aguja | anota que le da miedo la aguja
+Nuvia, manda el presupuesto a su WhatsApp | manda el presupuesto por whatsapp
+Nuvia, quita la corona de la once | borra la corona de la 11
+Nuvia, borra la caries de la treinta y seis | borra la caries de la 36
+Nuvia, regresa, me equivoqué | deshacer
+Nuvia, deshaz lo que hiciste | deshacer
+Nuvia, ya quedó la extracción de la treinta y ocho | ya quedó la extracción de la 38
+Nuvia, hoy terminé la endodoncia de la dieciséis | ya quedó la endodoncia de la 16
+Nuvia, agrega un blanqueamiento al presupuesto | agrega un blanqueamiento
+Nuvia, la limpieza en ochocientos | la limpieza en 800
+Nuvia, qué le falta a este paciente | abre el plan
+Nuvia, enséñame la boca | abre el odontograma
+Nuvia, acerca la veinticinco | agranda la 25 | rx
+sí, está bien | si | pend
+sí, perfecto | si | pend
+okey, guárdalo | si | pend
+no, cancela | no | pend
+no, espera | no | pend
+no, es la quince | corrige la 15 | pend
+y en la dieciséis también | y la 16 | pend
+y una resina en la veinticuatro | resina en la 24 | pend
+la segunda opción | opcion 2 | opc
+el primero | opcion 1 | opc

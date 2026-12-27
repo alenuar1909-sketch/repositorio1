@@ -216,11 +216,14 @@ const H={
   ordenes(o){const u=ordenes[ordenes.length-1];if(o.ultima)return di(u?`${u.t?'Pediste “'+u.t+'”. ':''}${u.r}`:'Todavía no has pedido nada.');vista='ordenes';di('Estas son tus órdenes.')},
   noVigila(){if(voz)voz.vigila(false);di('Listo. Toca el micrófono cuando me necesites.')},gestos(o){const no=D&&o.on&&D.apagada('gestos');if(no)return di(no);manos(o.on)},
   imagen(o){if(sinPlaca())return;if(!D||!D.otraPlaca(o.dir))return di('No hay otra imagen.');vista='radiografia';lamina={...lamina,z:1,x:.5,y:.5,pieza:null};di('Listo.')},
-  nada(){di('No te escuché. Inténtalo otra vez.')},nose(){di(`Escuché “${oido.slice(0,80)}”, pero no conozco esa orden. Dilo de otra forma o di “ayuda”.`)},fin(){di('Aquí estoy.')},
-  si(){const f=pend;pend=null;let r;if(f.directo)r=f.hacer();else cambia(()=>{r=f.hacer()});di(r||'Guardado.')},
+  nada(){di('No te escuché. Inténtalo otra vez.')},nose(){const q=Cerebro.propone(oido);if(q)return pide(`Escuché “${oido.slice(0,80)}”. ¿Quieres “${q}”?`,null,{orden:q});di(`Escuché “${oido.slice(0,80)}”, pero no lo entendí. Dilo de otra forma o di “ayuda”.`)},
+  varias(o){hechas='';luego=o.lista.slice(1);ejecuta(o.lista[0],oido)},
+  cualOpcion(){di(opc&&opc.p?'¿Cuál? Di el número.':'¿Cuál? Di el número o la hora.')},
+  faltaQue(o){falta={pieza:o.pieza};di(`¿Qué tiene la ${o.pieza}? Di, por ejemplo, “caries” o “corona”.`)},faltaPago(){falta={pago:true};di('¿De cuánto es el pago?')},fin(){di('Aquí estoy.')},
+  si(){const f=pend;pend=null;let r;if(f.orden)return ejecuta(entender(f.orden,contexto()),f.orden);if(f.directo)r=f.hacer();else cambia(()=>{r=f.hacer()});di(r||'Guardado.')},
   cual(o){const l=E.pac.filter(p=>o.nombres.includes(p.nombre));opc={p:l.slice(0,6).map(p=>p.id)};vista='pacientes';di(`Hay ${l.length} pacientes que coinciden. Di el número o toca su nombre.`)},
   cualHoy(o){di(`Hay más de uno: ${o.nombres.slice(0,4).join(', ')}. Di nombre y apellido, o abre su ficha.`)},
-  no(){pend=null;opc=null;di('Cancelado. No guardé nada.')},
+  no(){const f=pend,k=luego.length;pend=null;opc=null;luego=[];di(f&&f.orden?'Va. Dímelo de otra forma.':'Cancelado. No guardé nada.'+(k?' Tampoco hice lo que seguía.':''))},
   deshacer(){regresa(hist,futuro,'Deshice')},rehacer(){regresa(futuro,hist,'Rehíce')},
   sinSoporte(o){di(`Todavía no sé registrar ${o.que}. No guardé nada.`)},
   pdf(){vista='presupuesto';if(!partidas(yo()).length)return di('Primero arma el presupuesto.');if(D){D.emitir();return di('Revisa el presupuesto y toca Emitir.')}papel();di('Aquí está el presupuesto. Elige guardar como PDF.');setTimeout(()=>print(),400)},
@@ -235,11 +238,11 @@ const H={
   mover(o){if(sinPlaca())return;lamina.z=Math.max(lamina.z,1.6);const d=.28/lamina.z;lamina.x+=o.dir==='derecha'?d:o.dir==='izquierda'?-d:0;lamina.y+=o.dir==='abajo'?d:o.dir==='arriba'?-d:0;lamina.pieza=null;di('Listo.')},
   numeros(){if(D)return di('En las radiografías de tus pacientes todavía no numero las piezas.');vista='radiografia';lamina.num=!lamina.num;di(lamina.num?'Piezas numeradas.':'Quité los números.')},
   invertir(){if(sinPlaca())return;vista='radiografia';lamina.inv=!lamina.inv;di('Imagen invertida.')},
-  hallazgos(o){vista='odontograma';const l=[...(pend&&pend.lista||[])];for(const h of o.lista){const i=l.findIndex(x=>x.pieza===h.pieza&&x.tipo===h.tipo);if(i>=0)l[i]=h;else l.push(h)}
+  hallazgos(o){vista='odontograma';const l=[...(pend&&pend.lista||[])];reciente={id:yo().id,pieza:o.lista[o.lista.length-1].pieza};for(const h of o.lista){const i=l.findIndex(x=>x.pieza===h.pieza&&x.tipo===h.tipo);if(i>=0)l[i]=h;else l.push(h)}
     leche=l[l.length-1].pieza>50;const boca={};for(const h of l)(boca[h.pieza]=boca[h.pieza]||[]).push(h);
     const s=(o.sobra||[])[0],q={2:12,3:13}[s];pide(`Marqué ${nombres(l)}.${s!==undefined?` También oí “${s}”, que no es una pieza${q?`; si era la ${q}, di “y la ${q}”`:''}.`:''} ¿Confirmas?`,()=>{marca(yo(),l);return l.some(h=>CON[h.tipo])?'Guardado en el odontograma y agregado al presupuesto.':'Guardado en el odontograma.'},{lista:l,boca})},
   negado(){di('Entendí que no lo tiene, así que no marqué nada.')},
-  faltaPieza(o){di(`¿En qué pieza? Di, por ejemplo, “${o.concepto==='caries'?'caries':o.concepto} en la 36”.`)},faltaDescuento(){di('¿De cuánto? Di, por ejemplo, “descuento del 10%”.')},
+  faltaPieza(o){falta={concepto:o.concepto};di(`¿En qué pieza? Di, por ejemplo, “${o.concepto==='caries'?'caries':o.concepto} en la 36”.`)},faltaDescuento(){falta={descuento:true};di('¿De cuánto? Di, por ejemplo, “descuento del 10%”.')},
   borrarPieza(o){vista='odontograma';leche=o.piezas[0]>50;const l=o.piezas.filter(n=>yo().boca[n]);if(!l.length)return di('Esa pieza no tiene marcas.');pide(`¿Borro las marcas de la ${l.join(' y la ')}?${l.some(n=>yo().boca[n].some(h=>plan(yo(),clave(h,n)).s))?' Incluye tratamientos empezados o hechos.':''}`,()=>{l.forEach(n=>{yo().boca[n].forEach(h=>quitaPlan(yo(),clave(h,n)));delete yo().boca[n]});return 'Marcas borradas.'})},
   agregar(o){vista='presupuesto';const k=otra(yo(),o.concepto);if(!k)return di('Ya está en el presupuesto.');cambia(()=>yo().extras.push(k));di(`Agregué ${CON[o.concepto][0].toLowerCase()}. Total ${dinero(cuentas(yo()).total)}.`)},
   quitar(o){vista='presupuesto';const p=yo();const ex=p.extras.filter(k=>k.split('.')[0]===o.concepto),q1=ex.find(k=>plan(p,k).s!=='hecho');if(ex.length&&!q1)return di('Ese tratamiento ya está hecho, así que no lo quité.');if(q1){cambia(()=>{yo().extras=yo().extras.filter(x=>x!==q1);quitaPlan(yo(),q1)});return di(`Lo quité. Total ${dinero(cuentas(yo()).total)}.`)}
@@ -266,10 +269,10 @@ const H={
     if(o.fecha!==null&&o.min!==null&&libre(enDia(o.fecha,Math.round(o.min/15)*15)))t=enDia(o.fecha,Math.round(o.min/15)*15);
     const pedida=o.min!==null,ex=t!==null;if(!ex)t=huecos(Math.max(o.fecha||0,suma(hoy,o.fecha===hoy?0:1)),o.min===null?660:o.min,1)[0];if(!t)return di('No encontré horarios libres en los próximos 30 días.');
     pide(`${pedida&&!ex?'Esa hora no está libre. ':''}¿Agendo a ${i.n} para ${i.que.toLowerCase()} el ${largo(t)} a las ${hm(minDe(t))}?`,()=>{E.hoy.sol=E.hoy.sol.filter(x=>x.n!==o.nombre);const id=uid(),p=i.n.split(' ');E.citas.push({id,pac:0,quien:p[0]+' '+p[1][0]+'.',t,dur:DUR,que:i.que});nueva=id;irA(t);return `Listo. ${p[0]} tiene cita el ${largo(t)} a las ${hm(minDe(t))}.`})},
-  agendar(o){vista='agenda';const saltar=(miCita()||{}).id,hoy=cero(Date.now()),ofrece=(t,l)=>{if(!l.length)return di('No encontré horarios libres en los próximos 30 días.');opc={l,que:o.que};irA(l[0]);di(t+' '+l.map((x,i)=>`${i+1}, ${largo(x)} a las ${hm(minDe(x))}`).join('. ')+'. Di el número.',t+' Elige un horario:')};
+  agendar(o){vista='agenda';const saltar=(miCita()||{}).id,hoy=cero(Date.now()),ofrece=(t,l)=>{if(!l.length)return di('No encontré horarios libres en los próximos 30 días.');opc={l,que:o.que};ofrecida={id:yo().id,f:o.fecha,a:Date.now()};irA(l[0]);di(t+' '+l.map((x,i)=>`${i+1}, ${largo(x)} a las ${hm(minDe(x))}`).join('. ')+'. Di el número.',t+' Elige un horario:')};
     if(o.fecha!==null&&o.fecha>suma(hoy,366))return di('Solo puedo agendar dentro del próximo año.');
     if(o.min===null)return ofrece('Tengo estos horarios.',huecos(o.fecha||suma(hoy,1),null,3,saltar));
-    let f=o.fecha;if(f===null)f=enDia(hoy,o.min)>Date.now()?hoy:suma(hoy,1);const min=Math.round(o.min/15)*15,t=enDia(f,min),a=abre(f);
+    let f=o.fecha;if(f===null&&ofrecida&&ofrecida.id===yo().id&&Date.now()-ofrecida.a<12e4)f=ofrecida.f;if(f===null)f=enDia(hoy,o.min)>Date.now()?hoy:suma(hoy,1);const min=Math.round(o.min/15)*15,t=enDia(f,min),a=abre(f);
     if(libre(t,saltar))return agenda(t,o.que);
     ofrece(t<=Date.now()?'Esa hora ya pasó.':!a?`El ${DIA[new Date(f).getDay()]} no abrimos.`:min<a[0]||min+DUR>a[1]?`Ese día atendemos de ${hm(a[0])} a ${hm(a[1])}.`:`El ${largo(f)} a las ${hm(min)} está ocupado.`,huecos(Math.max(f,hoy),min,3,saltar))},
   opcion(o){if(opc&&opc.p){const id=opc.p[o.n-1];if(!id)return di('Esa opción no está.');opc=null;return abrePac(E.pac.findIndex(p=>p.id===id))}if(!opc||!opc.l[o.n-1])return di('Esa opción no está. Di uno de los números en pantalla.');agenda(opc.l[o.n-1],opc.que)},
@@ -283,33 +286,39 @@ const H={
   llamar(){vista='sala';if(D){const c=fila()[0];if(!c)return di('Ya no hay más turnos en espera.');cambia(()=>{E.citas.find(x=>x.id===c.id).llamada=true;E.turno=c.id});return di(`Turno ${D.codigo(c).replace('-',' ')}, pasa a ${D.consultorios[c.con-1]||'consulta'}.`)}
     if(turno>=E.pac.length-1)return di('Ya no hay más turnos en espera.');turno++;di(`Turno ${E.pac[turno].codigo.replace('-',' ')}, pasa al consultorio 1.`)}
 };
-function abrePac(i){E.act=i;leche=null;if(D)D.cierra();if(!D)turno=Math.max(turno,i);vista=deja('ficha')?'ficha':'inicio';opc=null;lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false};enlace='';di(`Paciente: ${yo().nombre}.${yo().alergia?' Atención, alergia a '+yo().alergia.toLowerCase()+'.':''}`)}
+function abrePac(i){E.act=i;falta=reciente=ofrecida=null;leche=null;if(D)D.cierra();if(!D)turno=Math.max(turno,i);vista=deja('ficha')?'ficha':'inicio';opc=null;lamina={z:1,x:.5,y:.5,pieza:null,num:false,inv:false};enlace='';di(`Paciente: ${yo().nombre}.${yo().alergia?' Atención, alergia a '+yo().alergia.toLowerCase()+'.':''}`)}
 /* Qué permiso pide cada orden y cuáles necesitan un paciente abierto */
 const DEL_PAC={hallazgos:'clinico.editar',borrarPieza:'clinico.editar',nota:'clinico.editar',etapa:'clinico.editar',avance:'clinico.editar',encia:'clinico.editar',guardarEncias:'clinico.editar',agregar:'presupuesto.editar',quitar:'presupuesto.editar',precio:'presupuesto.editar',descuento:'presupuesto.editar',whatsapp:'presupuesto.ver',pdf:'presupuesto.ver',pago:'pagos.registrar',devolver:'pagos.anular',agendar:'agenda.editar',cancelarCita:'agenda.editar'};
 /* Con algo por confirmar solo se puede consultar, sumar hallazgos o responder */
 const LIBRES=['corregir','ordenes','gestos','noVigila','imagen','si','no','ver','zoom','mover','numeros','invertir','hallazgos','negado','nada','nose','faltaPieza','faltaDescuento'];
-const contexto=()=>({vista,real:!!D,pieza:D&&vista==='encias'?D.piezaEncia():null,pendiente:!!pend,lista:!!(pend&&pend.lista),ultimo:pend&&pend.lista?pend.lista[pend.lista.length-1].tipo:null,opciones:!!opc,pacientes:E.pac.map(p=>p.nombre),hoy:Object.fromEntries(['sol','seg','conf','sal'].map(k=>[k,E.hoy[k].map(x=>x.n)]))});
+/* La conversación: qué acaba de preguntar, de qué pieza se hablaba, qué fecha se ofreció y qué órdenes esperan turno */
+let falta=null,reciente=null,ofrecida=null,luego=[],hechas='';
+const contexto=()=>({vista,real:!!D,pieza:D&&vista==='encias'?D.piezaEncia():null,pendiente:!!pend,lista:!!(pend&&pend.lista),ultimo:pend&&pend.lista?pend.lista[pend.lista.length-1].tipo:null,opciones:!!opc,horas:opc&&opc.l?opc.l.map(minDe):null,falta:falta,reciente:reciente&&reciente.id===yo().id?reciente.pieza:null,pacientes:E.pac.map(p=>p.nombre),hoy:Object.fromEntries(['sol','seg','conf','sal'].map(k=>[k,E.hoy[k].map(x=>x.n)]))});
 /* Le dice al micrófono si la frase ya se entiende, para contestar rápido o esperar el resto.
    Si está atendiendo una respuesta sin que la llamen, solo cuenta lo que responde a su pregunta: lo demás es plática. */
 let repite=false;
-function valora(t,sigue){const o=entender(t,contexto()),k=o.tipo;if(k==='nose'||k==='nada')return{v:0};if(k.startsWith('falta'))return{v:sigue?0:1};
-  if(sigue&&!repite&&!(pend?['si','no','corregir',...(pend.lista?['hallazgos']:[])]:['opcion','agendar','fin']).includes(k))return{v:0};return{v:2,ms:k==='nota'?2500:k==='hallazgos'?1100:0}}
+function valora(t,sigue){const o=entender(t,contexto()),k=o.tipo;if(k==='nose'||k==='nada')return{v:0};if(k.startsWith('falta'))return{v:sigue&&!repite?0:1};
+  if(sigue&&!repite&&!(pend?['si','no','corregir',...(pend.lista?['hallazgos']:[])]:falta?['hallazgos','descuento','pago']:opc?['opcion','cualOpcion','agendar']:['fin']).includes(k)&&!Cerebro.dirigida(t,o))return{v:0};return{v:2,ms:k==='nota'?2500:k==='hallazgos'||k==='varias'?1100:0}}
 /* Una orden hablada. Devuelve true si conviene seguir escuchando: preguntó algo o no entendió. */
 const ocupada=()=>!!document.querySelector('dialog[open]:not(#dOpc)');let atenta=0;
-function hablada(t){if(ocupada())return false;const antes=repite;orden(t);repite=!pend&&!opc&&!antes&&/^(Escuché “|¿(?!Qué (necesitas|sigue)))/.test(resp);const si=!!(pend||opc||repite);
-  clearTimeout(atenta);document.body.classList.toggle('atenta',si&&voz.vigilando);if(si)atenta=setTimeout(()=>{document.body.classList.remove('atenta');repite=false;vigia()},PROPIO&&Oido.listo?20200:8200);vigia();return si}
+function hablada(t){if(ocupada())return false;const antes=repite,fin=entender(t,contexto()).tipo;orden(t);repite=!pend&&!opc&&!antes&&/^(Escuché “|¿(?!Qué (necesitas|sigue)))/.test(resp);const si=!!(pend||opc||repite||falta||voz.vigilando&&!['fin','noVigila'].includes(fin)); // con “NUVIA” encendida la conversación sigue abierta unos segundos
+  clearTimeout(atenta);document.body.classList.toggle('atenta',si&&voz.vigilando);if(si)atenta=setTimeout(()=>{document.body.classList.remove('atenta');repite=false;falta=null;vigia()},20200);vigia();return si}
 const cola=[];
 function orden(t){
   if(D&&D.guardando){cola.push(t);return}
-  oido=t;const o=entender(t,contexto());
-  if(pend&&(!LIBRES.includes(o.tipo)||(o.tipo==='hallazgos'&&!pend.lista)))di('Primero confirma o cancela: '+pend.texto);
-  else{if(!['opcion','nada','nose','si','no'].includes(o.tipo))opc=null;
+  oido=t;const o=entender(t,contexto());falta=null;if(pend&&pend.orden&&!['si','no','nada'].includes(o.tipo))pend=null;
+  ejecuta(o,t);if(o.tipo!=='ordenes')apunta(t,espera?espera[1]||espera[0]:resp);sigueLuego();pinta();
+}
+/* Varias órdenes en una frase van en fila: si una pide confirmar, las demás esperan al sí */
+function sigueLuego(){while(luego.length&&!pend&&!opc&&!falta&&!(D&&D.guardando)){const o=luego.shift(),a=resp;oido='';ejecuta(o,'');if(!pend&&a&&a!==resp&&resp.length+a.length<140){resp=a+' '+resp;$('respuesta').textContent=resp}}}
+function ejecuta(o,t){
+  if(pend&&(!LIBRES.includes(o.tipo)||(o.tipo==='hallazgos'&&!pend.lista))){if(o.tipo==='fin')return di('Falta confirmar: '+pend.texto);luego.push(...(o.tipo==='varias'?o.lista:[o]));di('Eso va después. Primero: '+pend.texto)}
+  else{if(!['opcion','cualOpcion','nada','nose','si','no'].includes(o.tipo))opc=null;
     const per=DEL_PAC[o.tipo],otros=per&&o.tipo!=='nota'?menciona(t,E.pac.map(p=>p.nombre)):[];
     if(per&&D&&!D.puede(per))di('Tu cuenta no tiene permiso para hacer eso.');
     else if(per&&otros.length&&!otros.includes(yo().nombre)&&yo().id)di(`Tienes abierto a ${yo().nombre} y nombraste a ${otros[0]}. Abre primero su ficha.`);
     else if(per&&!yo().id){vista='pacientes';di('Primero abre un paciente.')}
-    else try{H[o.tipo](o)}catch(e){if(!e.aviso)throw e;pend=null;di(e.aviso)}}
-  if(o.tipo!=='ordenes')apunta(t,espera?espera[1]||espera[0]:resp);pinta();
+    else try{H[o.tipo](o)}catch(e){if(!e.aviso)throw e;pend=null;luego=[];di(e.aviso)}}
 }
 
 /* ---------- Conexión con el celular ---------- */
@@ -351,7 +360,7 @@ function afina(){if(!PROPIO||Oido.listo)return;Oido.prepara();const pon=t=>{cons
 if(PROPIO&&/[?&]voz=1/.test(location.search)){const p=document.createElement('pre');p.id='bitacora';p.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:.6em;max-height:30vh;overflow:auto;background:#000d;color:#fff;font:11px/1.4 monospace;white-space:pre-wrap';p.textContent='Bitácora de voz (solo en este equipo)';document.body.append(p);Oido.alApuntar=()=>{p.textContent=Oido.bitacora.slice().reverse().map(x=>x.join(' | ')).join('\n')}}
 /* Opciones: palabra “NUVIA”, control con la mano e historial */
 document.body.insertAdjacentHTML('beforeend',`<dialog id="dOpc" class="hoja" aria-labelledby="tOpc"><h2 id="tOpc">Opciones</h2>
-  <label class="opc"><input type="checkbox" id="llama"${voz?'':' disabled'}><span><strong>Llamarla diciendo “NUVIA”</strong><small>${voz?(PROPIO?'La voz se entiende aquí mismo: el audio no sale de este equipo. La primera vez descarga unos 44 MB; mientras llegan usa el dictado del navegador, de Apple o Google.':'Mientras esté encendida, el navegador manda lo que oye en el consultorio a su servicio de dictado: Google en Chrome, Apple en Safari.')+' Avísale al paciente. Se detiene si cambias de pestaña y se apaga tras una hora sin usarse. Cuando te pregunta algo, espera tu respuesta unos segundos sin que repitas su nombre.':'Este navegador no tiene dictado.'}</small><small id="oidoVa" role="status"></small></span></label>
+  <label class="opc"><input type="checkbox" id="llama"${voz?'':' disabled'}><span><strong>Llamarla diciendo “NUVIA”</strong><small>${voz?(PROPIO?'La voz se entiende aquí mismo: el audio no sale de este equipo. La primera vez descarga unos 44 MB; mientras llegan usa el dictado del navegador, de Apple o Google.':'Mientras esté encendida, el navegador manda lo que oye en el consultorio a su servicio de dictado: Google en Chrome, Apple en Safari.')+' Avísale al paciente. Se detiene si cambias de pestaña y se apaga tras una hora sin usarse. Después de cada orden sigue atenta unos 20 segundos: puedes seguir hablando sin repetir su nombre.':'Este navegador no tiene dictado.'}</small><small id="oidoVa" role="status"></small></span></label>
   <label class="opc"><input type="checkbox" id="mano"><span><strong>Control con la mano</strong><small>Usa la cámara para mover y acercar radiografías sin tocar la pantalla. La imagen no se graba ni sale de este equipo. No puede guardar ni cambiar nada. La primera vez descarga unos 22 MB.</small></span></label>
   <div class="filas"><button type="button" class="b" id="verOrdenes">Historial de órdenes</button><button type="button" class="b menta" id="cierraOpc">Listo</button></div></dialog>
   <aside id="manos" class="manos" hidden aria-label="Control con la mano"><video id="camara" muted playsinline></video><p id="manoTexto" role="status"></p><label>Sensibilidad<input type="range" id="manoSens" min=".5" max="2" step=".1" value="1"></label><div><button type="button" class="b chico" id="manoCal">Calibrar</button><button type="button" class="b chico menta" id="manoNo">Apagar cámara</button></div></aside>`);
@@ -384,7 +393,7 @@ const tic=()=>{const d=new Date();$('hora').textContent=hm(d.getHours()*60+d.get
 if(D)window.Nuvia={
   mensaje(m){msj=m;enlace=wa(pacDe(m))+encodeURIComponent(m.texto);vista='whatsapp';di('El mensaje está listo. Revísalo antes de enviarlo.');pinta()},
   recarga(n){const id=yo().id;E=n;E.act=E.pac.findIndex(p=>p.id===id);hist=[];futuro=[];if(opc&&opc.p)opc=null;for(const k in D.precios)CON[k][1]=D.precios[k];pinta()},
-  listo(error){const e=espera;espera=null;if(error){pend=null;di(error)}else if(e)di(...e);pinta();const t=cola.shift();if(typeof t==='function')t();else if(t!==undefined)orden(t)},
+  listo(error){const e=espera;espera=null;if(error){pend=null;luego=[];di(error)}else if(e)di(...e);if(!error)sigueLuego();pinta();if(D.guardando)return;const t=cola.shift();if(typeof t==='function')t();else if(t!==undefined)orden(t)},
   ocupado:()=>!!pend,pinta,pide(t,f){pide(t,f,{directo:true})},directo,choca,cuentas,dinero,largo,hm,uid,partidas,HALL,HECHO,CON,AVANCE,clave,plan,rotulo,arcos,dib,subBoca,cab,
   marca:(n,tipo,caras)=>pend?di('Primero confirma o cancela: '+pend.texto):directo(()=>marca(yo(),[{pieza:n,tipo,caras}]),`Pieza ${n}: ${HALL[tipo].toLowerCase()}. Guardado.`),
   borra:(n,k)=>directo(()=>{const p=yo();p.boca[n]=p.boca[n].filter(h=>clave(h,n)!==k);if(!p.boca[n].length)delete p.boca[n];quitaPlan(p,k)},'Marca borrada.'),avance:(k,s)=>directo(()=>ponPlan(yo(),k,{s}),`Quedó como “${AVANCE[s].toLowerCase()}”.`),

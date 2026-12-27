@@ -35,7 +35,7 @@ async function abre(){clearTimeout(cierre);
 function suelta(){if(nodo){nodo.port.onmessage=null;try{nodo.fuente.disconnect();nodo.disconnect()}catch(e){}nodo=null}if(flujo){const f=flujo;flujo=null;f.getTracks().forEach(t=>t.stop())}}
 /* Lo último que oyó cada lectura. Solo en memoria, para revisar fallas con ?voz=1 */
 const bitacora=[],apunta=(...a)=>{bitacora.push([new Date().toTimeString().slice(0,8),...a.map(x=>x||'—')]);if(bitacora.length>40)bitacora.shift();if(window.Oido.alApuntar)window.Oido.alApuntar()};
-const NOTA=/^(?:nuvia )?(?:anota|apunta|agrega una nota|escribe una nota)\b/,energia=d=>{let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];return Math.sqrt(s/d.length)};
+const energia=d=>{let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];return Math.sqrt(s/d.length)};
 /* Una llamada, Siri u otra app pueden quitar el sonido sin avisar: si dejan de llegar bloques, se cierra y voz.js vuelve a abrir */
 setInterval(()=>{if(activo&&Date.now()-ultimo>2500&&Date.now()-activo.desde>2500){const a=activo;suelta();a._corta()}
   else if(activo&&!activo.habla&&!activo.cerrando&&!alDia()){const a=activo;lectores();gram.cambio=fin=>a._parcial(fin)}},1000);
@@ -51,17 +51,20 @@ class Dictado{constructor(){this.propio=true;this.res=[];this.previos=[];this.ru
   stop(){if(!this.vivo)return;if(this.habla&&activo===this)this._cierra(()=>this._corta());else this._corta()}
   _bloque(d){const e=energia(d),ms=d.length/ctx.sampleRate*1000,hay=e>Math.max(.003,this.ruido*(this.habla?1.6:2.1));this.nivel=e;
     this.ruido=e<this.ruido?this.ruido*.6+e*.4:this.ruido+(e-this.ruido)*(this.habla?.004:.03);
-    if(!this.habla){this.previos.push(d);if(this.previos.length>7)this.previos.shift();this.sube=hay?(this.sube||0)+1:0;if(this.sube<2)return;this.habla=true;this.calla=this.dura=0;const p=this.previos;this.previos=[];this.espera=!!(window.Oido.esperando&&window.Oido.esperando());for(const x of p)this._da(x);return}
+    if(!this.habla){this.previos.push(d);if(this.previos.length>7)this.previos.shift();this.sube=hay?(this.sube||0)+1:0;if(this.sube<2)return;this.habla=true;this.calla=this.dura=this.crece=0;this.dicho='';const p=this.previos;this.previos=[];this.espera=!!(window.Oido.esperando&&window.Oido.esperando());for(const x of p)this._da(x);return}
     this.calla=hay?0:this.calla+ms;this.dura+=ms;this._da(d);
-    if(!this.cerrando&&(this.calla>520||this.dura>25000))this._cierra()}
+    if(!this.cerrando&&(this.calla>this._pausa()||this.dura>25000))this._cierra()}
+  /* Cuánto silencio es “ya acabé”: poco si contesta una pregunta, más si dicta y mucho si la frase quedó a medias (“caries en la…”).
+     Si las palabras siguen llegando, todavía está hablando aunque el nivel sea bajo. */
+  _pausa(){const t=this.dicho||'';if(Date.now()-this.crece<350)return 1e9;return/(?:^| )(?:y|e|o|en|la|el|las|los|de|del|a|al|un|una|que|por|para|con|su|pieza|tiene|treinta|cuarenta|a las)$/.test(t)?1500:this.espera?520:/^(?:nuvia )?(?:anota|apunta|escribe)/.test(t)?1200:t?720:520}
   _da(d){d=d.map(x=>x*32768);if(libre.atraso<12)libre.oye(d.slice());if(this.espera)corto.oye(d.slice());gram.oye(d)} // en un equipo lento manda la lectura de órdenes
   _opciones(final){const E=window.Palabras.escribe,l=E(libre.todo(),true),g=window.Palabras.coteja(E(gram.todo()),l,final);if(final&&this.espera){const r=window.Palabras.responde(corto.todo(),l);if(r)return[r];if(/^(sí|así)$/.test(l)&&!/^(sí|se)$/.test(corto.todo()))return[]} // un sí guarda: tienen que coincidir
-    return[...new Set(NOTA.test(g)||NOTA.test(l)?[l,g]:[g,l])].filter(Boolean)}
-  _parcial(fin){if(activo!==this||this.cerrando)return;if(fin&&this.habla){return this._cierra()}const o=this._opciones();if(!o.length)return;
+    return[...new Set(window.Palabras.elige(g,l))].filter(Boolean)}
+  _parcial(fin){if(activo!==this||this.cerrando)return;const o=this._opciones();if(!o.length)return;
     if(/(?:^| )nuvia$/.test(o[0])){this.nombre=this.nombre||Date.now();if(Date.now()-this.nombre<230)return}else this.nombre=0; // puede ser el principio de otra palabra: “nublado”
-    const f=o.join('|');if(f===this.firma)return;this.firma=f;this._emite(o,false)}
+    const f=o.join('|');if(f===this.firma)return;this.firma=f;this.dicho=o[0];this.crece=Date.now();this._emite(o,false)}
   _emite(o,final){const i=this.res.length&&!this.res[this.res.length-1].isFinal?this.res.length-1:this.res.length;this.res[i]=Object.assign(o.map(t=>({transcript:t})),{isFinal:final});if(this.onresult)this.onresult({resultIndex:i,results:this.res})}
-  _cierra(f){if(this.cerrando)return;this.cerrando=true;let n=3;const ya=()=>{if(--n)return;const o=this._opciones(true);apunta(gram.todo(),libre.todo()+(this.espera?' · '+corto.todo():''),o[0]);for(const x of[gram,libre,corto])x.texto=x.parcial='';this.cerrando=false;this.firma='';this.habla=this.calla>0?false:this.habla;this.sube=this.dura=this.nombre=0;
+  _cierra(f){if(this.cerrando)return;this.cerrando=true;let n=3;const ya=()=>{if(--n)return;const o=this._opciones(true);apunta(gram.todo(),libre.todo()+(this.espera?' · '+corto.todo():''),o[0]);for(const x of[gram,libre,corto])x.texto=x.parcial='';this.cerrando=false;this.firma=this.dicho='';this.habla=this.calla>0?false:this.habla;this.sube=this.dura=this.nombre=0;
       const pend=this.res.length&&!this.res[this.res.length-1].isFinal;if(this.vivo&&activo===this&&(o.length||pend))this._emite(o.length?o:['']  ,true);if(f)f()};
     gram.cierra(ya);libre.cierra(ya);if(this.espera)corto.cierra(ya);else ya()}
 }

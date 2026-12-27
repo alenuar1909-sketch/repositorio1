@@ -21,10 +21,10 @@ function junta(l,k){let a='';for(const x of l){const t=((x[k]||x[0]).transcript|
 
 window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,alVigilar,alLista,valora}){
   const Nav=window.SpeechRecognition||window.webkitSpeechRecognition,propio=()=>window.Oido&&window.Oido.listo&&window.Oido.puede();if(!Nav&&!(window.Oido&&window.Oido.puede()))return null;
-  const plazo=()=>propio()?T.sigue*2.5:T.sigue; // el oído propio distingue bien un sí: puede esperar más la respuesta
+  const plazo=()=>T.sigue;let trozo=null,cabo=0; // la conversación queda abierta este tiempo
   const nuevo=()=>{if(propio())return new window.Oido.Dictado();if(!Nav)throw new Error('cargando');return new Nav()};
   const ERR={'not-allowed':'Permite el micrófono en el navegador.','service-not-allowed':'El dictado está apagado en este equipo. En iPad o iPhone se enciende en Ajustes, General, Teclado, Activar dictado.','no-speech':'No te escuché. Toca y háblame otra vez.','network':'El dictado necesita internet.','audio-capture':'No encontré un micrófono.'};
-  const T=Object.assign({silencio:12000,cierre:1500,final:650,quieta:1300,duda:1500,cuelga:2500,despierta:8000,sigue:8000,tope:45000,arranque:4000,vigilia:36e5,vida:/Apple/.test((window.navigator||{}).vendor||'')?1e9:50000,suelta:1500,respiro:200,ronda:250,negado:5000},window.VozTiempos);
+  const T=Object.assign({silencio:12000,cierre:1500,final:650,quieta:1300,duda:1500,cuelga:2500,despierta:14000,sigue:20000,tope:45000,arranque:4000,vigilia:36e5,vida:/Apple/.test((window.navigator||{}).vendor||'')?1e9:50000,suelta:1500,respiro:200,ronda:250,negado:5000},window.VozTiempos);
   /* Un solo micrófono a la vez. Soltarlo tarda, sobre todo en Safari; si se abre otro antes de que el navegador avise que
      terminó, el nuevo parece encendido pero queda sordo. Por eso todo lo que abre pasa por aquí y espera ese aviso. */
   const SAFARI=/Apple/.test((window.navigator||{}).vendor||'');let saliendo=null,sigueCon=null;
@@ -102,7 +102,7 @@ window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,a
   const calla=()=>{const g=guardia;guardia=null;if(g){clearTimeout(g.quieto);lista(false);deja(g)}};
   function vigila(si,motivo){si=!!si;if(si===quiere)return;quiere=si;clearInterval(ronda);sigueHasta=0;if(si){uso=Date.now();fallas=turno=negadas=firmes=0;negado=false;ronda=setInterval(vuelta,T.ronda);vuelta()}else{calla();if(vivo()&&llamada){cands=[];antes='';cierra()}lista(false)}if(alVigilar)alVigilar(si,motivo||'')}
   function despierta(g,i,h){ // la escucha de guardia se vuelve la de la orden
-    clearTimeout(g.quieto);guardia=null;r=g;uso=Date.now();sigueHasta=0;empieza(T.despierta);llamada=true;antes=h.antes.split(/\s+/).length<=8?h.antes:'';
+    clearTimeout(g.quieto);guardia=null;r=g;uso=Date.now();sigueHasta=0;trozo=null;empieza(T.despierta);llamada=true;antes=h.antes.split(/\s+/).length<=8?h.antes:'';
     saca=l=>{l=l.slice(i);const c=[];for(let k=0;k<5;k++){if(k&&!l.some(x=>x[k]))break;const t=junta(l,k),b=nombre(t);if(b)c.push(b.resto)}return c.length?c:g.propio?[junta(l,0)]:[junta(l,0).split(/\s+/).slice(h.fin).join(' ')]};
     conecta(g,++n,2);pon('escuchando');espera(T.despierta,()=>cierra());if(alLlamar&&alLlamar()===false){antes='';cierra()} // hay una ventana abierta
   }
@@ -111,7 +111,12 @@ window.Voz=function({alEscuchar,alParcial,alTerminar,alError,alEstado,alLlamar,a
       for(let k=0;k<5&&x[k];k++){const h=nombre(x[k].transcript);if(!h)continue;
         const sola=!h.resto&&!k&&(h.saludo||/^(novia|lluvia|lubia|luvia|muvia|movia|tuvia)$/.test(h.pal));
         if(h.cierta?!k||h.inicio:fin&&(sola||(VERBO.test(plano(h.resto))&&juzga(h.resto).v===2))){despierta(g,i,h);const f=r&&r.onresult;if(f)f(e);return}}
-      if(fin&&Date.now()<sigueHasta){for(let k=0;k<5&&x[k];k++){const t=x[k].transcript.trim();if(t&&juzga(t,true).v===2){uso=Date.now();atendido(g);sigueHasta=0;alParcial(t);if(alEscuchar(t,[t])===true)sigueHasta=Date.now()+plazo();return}}}}
+      if(fin&&Date.now()<sigueHasta){for(let k=0;k<5&&x[k];k++){let t=x[k].transcript.trim();if(!t)continue;
+        /* Una pausa a media frase la parte en dos: “caries en la…” “…treinta y seis”. Se prueba junta con lo que quedó sin entender. */
+        const jun=trozo&&Date.now()-trozo.a<6000?trozo.t+' '+t:'';if(jun&&juzga(jun,true).v===2&&(juzga(t,true).v<2||CUELGA.test(plano(trozo.t))))t=jun;
+        else if(juzga(t,true).v<2){if(!k){const m=jun||t;trozo={t:m.split(/\s+/).slice(-30).join(' '),a:Date.now()};alParcial(t);if(CUELGA.test(plano(t)))sigueHasta=Math.max(sigueHasta,Date.now()+6000)}continue}
+        clearTimeout(cabo);if(CUELGA.test(plano(t))&&!k){trozo={t,a:Date.now()};alParcial(t);sigueHasta=Math.max(sigueHasta,Date.now()+6000);cabo=setTimeout(()=>{if(trozo&&trozo.t===t&&!vivo()){trozo=null;if(alEscuchar(t,[t])===true)sigueHasta=Date.now()+plazo()}},T.cuelga);break}
+        {trozo=null;uso=Date.now();atendido(g);sigueHasta=0;alParcial(t);if(alEscuchar(t,[t])===true)sigueHasta=Date.now()+plazo();return}}}}
   }
   function vuelta(){
     if(!quiere)return;if(vivo()||document.hidden||('speechSynthesis' in window&&speechSynthesis.speaking))return calla();
